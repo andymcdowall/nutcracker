@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker: The Christmas Party</title>
+<meta name="claude:search" content="A low-poly first-person shooter mission at a Christmas party, seen from the floor. The game's first mission. An opening cutscene shows Drosselmeyer giving Clara the Nutcracker, Fritz breaking him, and Clara tucking him into her doll's bed under the tree. You wake there with only your sabre while giant guests waltz overhead and mice slip in under the music. Fight across the floor to the punch table to get your musket back, cross the dance floor again to stop the miners gnawing the tree, and beat the Rat Major. Sabre, musket, ornament grenades and rat traps. Mouse and keyboard or phone touch controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/style.css">
+<style>
+/* this mission's colours and its own HUD pieces; everything shared is in engine/style.css */
+:root{--night:#120806}
+#map{width:132px;height:98px}
+#treeB{position:absolute;left:50%;top:100px;width:min(320px,44vw);transform:translateX(-50%);text-align:center;font-size:13px;color:var(--gold)}
+#treeB[hidden]{display:none}
+#treeB .bar i{background:linear-gradient(90deg,#1f7a3a,#6fdc7c)}
+@media (max-height:440px){#map{width:100px;height:74px}#treeB{top:88px;font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="map" class="panel" width="132" height="98" aria-label="Map of the party floor" data-hud="side"></canvas>
+<div id="treeB" hidden data-hud>The Christmas tree<div class="bar"><i id="treeI"></i></div></div>
+<div id="err" hidden></div>
+<script src="engine/load.js" data-level="party" data-engine="solids" data-shared="big-parlor cast" data-extra="opening.js"></script>
+</body>
+</html>

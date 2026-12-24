@@ -1,0 +1,31 @@
+# Pas de deux (Intrada), Op. 71 No. 14, Act 2: the great falling-scale theme - looping version for the game
+# Source: full ballet score (Broude reprint) printed p. 419 (pdf p. 420), bars 2-9 (p. 419 bars 2-6 and p. 420 bars 1-3) (Andante maestoso, quarter = 69). Not in the
+# Loop: no notes changed. The last bar already leads back to the first (it ends on the chord that resolves into bar 1).
+# suite score. Read at 600 dpi, Dec 24.
+#   tune = cellos (tenor clef, ff), played at their written pitch (the earlier version played it an octave up)
+#   harp = Harp II's chords on every beat (Harp I's running arpeggios are left out to keep it light)
+#   pz   = violins I and II and violas, 8th notes on beats 1 and 3
+#   cb   = double basses, 8th notes on beats 1 and 3
+# Corrected from the earlier version: the harmony under the falling scale is C (bass C, with A and E above) going to D7, not
+# G-C-D7; bar 3 sits on G then D7 over A; bar 4 goes G to E minor. The bass line is C D | G G | G A | G E.
+# Bars 5-8: bar 5 (ff) is the falling scale again from E (E, E D, C B, A G) over A minor to B7 (basses divisi A, then B);
+#   bars 6-8 (mf) are the cellos' answer over an E pedal: E, then A G, E (dotted) F sharp E, A G, E F sharp E and a rising
+#   triplet G B E, with the upper strings plucking E minor and A minor (over E) on beats 1 and 3.
+# Not certain in bars 5-8: the violas' notes and the beat-3 chord of bar 8 (taken as E minor over B), the harp chords (follow
+#   the strings). The second phrase (cellos ff from B, then letter A) is not done yet.
+# Not certain: the inner notes of the harp chords (the scan blurs the rolled chords), and the violas in bar 4.
+key: G major
+time: 4/4
+tempo: Andante maestoso, quarter = 69
+bpm: 66
+bars: 8 (printed pp. 419-420, bars 2-9)
+voices: tune/triangle/.11 harp/harp/.03 pz/pluck/.05 cb/pluck/.09
+# bar | tune | harp | pz | cb
+1  | G4:1 F#4:.5 E4:.5 D4:.5 C4:.5 B3:.75 A3:.25 | C3+E3+A3+E4:1 C3+E3+A3+E4:1 D3+A3+D4:1 D3+A3+D4:1 | A3+C4+E4:.5 R:1.5 A3+D4:.5 R:1.5 | C2:.5 R:1.5 D2:.5 R:1.5
+2  | G3:1.5 R:.5 R:1 C4:.5 B3:.5 | G2+D3+B3+D4:1 G2+D3+B3+D4:1 G2+D3+A3+D4:1 G2+D3+A3+D4:1 | D3+G3+D4:.5 R:1.5 A3+D4:.5 R:1.5 | G2:.5 R:1.5 G2:.5 R:1.5
+3  | G3:1.5 A3:.5 F#3:1 C4:.5 B3:.5 | G2+D3+C4+D4:1 G2+D3+C4+D4:1 A2+D3+D4:1 A2+D3+D4:1 | D3+C4:.5 R:1.5 A3+D4:.5 R:1.5 | G2:.5 R:1.5 A2:.5 R:1.5
+4  | G3:1.5 F#3:.5 G3:2 | G2+D3+B3+D4:1 G2+D3+B3+D4:1 E2+B2+E4:1 E2+B2+E4:1 | D3+B3+D4:.5 R:1.5 E3+B3+E4:.5 R:1.5 | G2:.5 R:1.5 E2:.5 R:1.5
+5  | E4:1 E4:.5 D4:.5 C4:.5 B3:1 A3:.25 G3:.25 | A2+E3+A3+C4:1 A2+E3+A3+C4:1 B2+F#3+A3+D#4:1 B2+F#3+A3+D#4:1 | A3+C4+E4:.5 R:1.5 B3+D#4+F#3:.5 R:1.5 | A1+A2:.5 R:1.5 B1+B2:.5 R:1.5
+6  | E3:1.5 R:.5 R:1 A3:.5 G3:.5 | E3+G3+B3+E4:1 E3+G3+B3+E4:1 E3+A3+C4+E4:1 E3+A3+C4+E4:1 | G3+B3+E4:.5 R:1.5 A3+C4+E4:.5 R:1.5 | E2:.5 R:1.5 E2:.5 R:1.5
+7  | E3:.75 F#3:.25 E3:1 R:1 A3:.5 G3:.5 | E3+G3+B3+E4:1 E3+G3+B3+E4:1 E3+A3+C4+E4:1 E3+A3+C4+E4:1 | G3+B3+E4:.5 R:1.5 A3+C4+E4:.5 R:1.5 | E2:.5 R:1.5 E2:.5 R:1.5
+8  | E3:.75 F#3:.25 E3:2.5 G3:.1667 B3:.1667 E4:.1666 | E3+G3+B3+E4:1 E3+G3+B3+E4:1 B2+E3+G3+B3:1 B2+E3+G3+B3:1 | G3+B3+E4:.5 R:1.5 G3+B3+E4:.5 R:1.5 | E2:.5 R:1.5 B1:.5 R:1.5

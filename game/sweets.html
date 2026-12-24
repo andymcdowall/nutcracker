@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker: The Land of Sweets</title>
+<meta name="claude:search" content="The last mission of a low-poly Nutcracker game: a celebration with no fighting in the Land of Sweets. Clara and the prince come through the angels' portal, the Sugar Plum Fairy welcomes them, and her court dances on seven candy stages round a sugar plaza: the Spanish chocolate dance, Arabian coffee, Chinese tea, the Trepak, the Reed Flutes, Mother Ginger and her Polichinelles, and the Waltz of the Flowers, each to its own Tchaikovsky music. Walk up to watch each dance, cheer the dancers with showers of sugar sparkles, then step into the middle for the pas de deux before Clara wakes under the tree on Christmas morning. Works with mouse and keyboard or touch controls on a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/style.css">
+<style>
+/* this mission's colours and its own HUD pieces; everything shared is in engine/style.css */
+:root{--night:#3a1a3a;--ice:#ffe0f0;--ink:#fff6fb;--deep:#5a2a5a;--card-a:#7a3a6a;--card-b:#3a1a3a;--glow:rgba(255,180,220,.2);--shade:rgba(58,26,58,.9);--text:#fff0f8}
+#hp .bar,#ammo,#cross,#score{display:none!important}
+#danceCard{font-size:13px;line-height:1.45;color:var(--ink);padding:6px 10px;margin-top:6px}
+#danceCard b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#ffd0e8;margin-bottom:2px}
+#danceCard .done{color:#fff7b0}
+#watchM{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(280px,46vw);text-align:center;font-size:13px;color:var(--ink);text-shadow:0 1px 0 #000}
+#watchM .bar{border-color:#ffd0e8}
+#watchM .bar i{background:linear-gradient(90deg,#ff8ab8,#ffe27a)}
+#theEnd{position:fixed;inset:0;z-index:13;display:grid;place-items:center;align-content:center;gap:8px;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.4s;padding:16px}
+#theEnd h1{font-family:"Cinzel Decorative",Georgia,serif;color:#e8b84a;margin:0;text-shadow:0 3px 0 #000;font-size:clamp(44px,11vw,92px)}
+#theEnd p{margin:0;font-weight:800;color:#fff3d6;text-shadow:0 2px 0 #000;max-width:680px;font-size:clamp(12px,2.1vw,16px)}
+@media (max-height:440px){#danceCard{font-size:11px;line-height:1.3}#danceCard b{font-size:10px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="theEnd"><h1>The End</h1><p>The Christmas Party · Inside the Walls · Inside the Clock · The Great Battle · Clara's Ride · Behind Rat Lines · Last Stand in the Snow Forest · The Rat King Returns · The Land of Sweets</p><p>Music by Pyotr Ilyich Tchaikovsky, The Nutcracker, 1892. Merry Christmas.</p></div>
+<div id="err" hidden></div>
+<script src="engine/load.js" data-level="sweets" data-shared="cast"></script>
+</body>
+</html>

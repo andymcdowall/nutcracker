@@ -1,0 +1,72 @@
+# Arabian Dance (Le Cafe / Danse arabe), Op. 71 No. 12b / Op. 71a No. 5
+# Source: suite score pp. 65-67 (same engraving as the full ballet score pp. 331-334). Read part by part at 500 dpi, Dec 24.
+# Bars 1-29: the cello and viola ostinato alone (bars 1-4), the clarinets' and cor anglais' answering figure (bars 5-13), then the
+# violins' theme from bar 14 over the clarinets' held notes.
+# All notes at sounding pitch: clarinets in B flat sound a tone lower, cor anglais in F a fifth lower. So the clarinets' written
+# G-E / B-C sound F-D / A-B flat, and their long written E and A from bar 15 on sound D and G: the winds hold the same G-D drone
+# as the ostinato.
+#   vln1 = Violins I (con sordini, the tune)      vln2 = Violins II, a third or sixth below
+#   cl1, cl2 = Clarinets I and II                  ca = cor anglais (bars 5-11)
+#   ost  = cellos G2-G3 with violas D3-D4 a fifth above, in even 16ths
+# Corrected from the earlier one-tune version: bar 28 ends on B flat, not A (Violins II have G under it).
+# Not certain: Violins II in bar 21 (taken as the violins' G), and the clarinets' entry note in bar 15 (G taken, as in bars 16-29).
+key: G minor
+time: 3/8
+tempo: Allegretto
+bpm: 54
+bars: 1-47 (suite pp. 65-67)
+voices: vln1/sine/.09 vln2/sine/.05 cl1/sine/.035 cl2/sine/.03 ca/triangle/.035 ost/triangle/.05
+# Bars 30-37 (p. 66, third system): the violins' theme goes on (cresc., then mf), with the quintuplet turn of bar 27 again in
+#   bar 34 and a trill-like turn on B flat over F sharp in bar 37; the clarinets keep holding D and G.
+# Bars 38-39 (p. 67): the violins' G held, the tambourine's roll. Bars 40-47: the answering figure of bars 5-12 again, now on the
+#   bassoons (in the cl1 and cl2 voices, at the same pitch) with the cor anglais; the clarinets' last D and G are cut off in bar 40.
+# Not certain: the rhythm of bar 31 (dotted 8th, 16th, 8th) and the turn in bar 37 (eight short notes read as four 32nds and a
+#   quintuplet). The tambourine is left out.
+# bar | vln1 | vln2 | cl1 | cl2 | ca | ost
+1  | R:1.5 | R:1.5 | R:1.5 | R:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+2  | R:1.5 | R:1.5 | R:1.5 | R:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+3  | R:1.5 | R:1.5 | R:1.5 | R:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+4  | R:1.5 | R:1.5 | R:1.5 | R:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+5  | R:1.5 | R:1.5 | F4:1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+6  | R:1.5 | R:1.5 | F4:1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+7  | R:1.5 | R:1.5 | F4:.5 Eb4:.1 F4:.1 Eb4:.1 F4:.1 Eb4:.1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+8  | R:1.5 | R:1.5 | D4:1.5 | Bb3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+9  | R:1.5 | R:1.5 | F4:1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+10 | R:1.5 | R:1.5 | F4:1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+11 | R:1.5 | R:1.5 | F4:.5 Eb4:.1 F4:.1 Eb4:.1 F4:.1 Eb4:.1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+12 | R:1.5 | R:1.5 | D4:1.5 | Bb3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+13 | R:1.5 | R:1.5 | D4:1.5 | Bb3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+14 | Bb4:1 C5:.5 | G4:1 A4:.5 | D4:1.5 | Bb3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+15 | D5:.5 D5:1 | Bb4:.5 Bb4:1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+16 | D5:.75 R:.125 C5:.125 D5:.5 | Bb4:.75 R:.125 A4:.125 Bb4:.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+17 | C5:.5 Bb4:1 | A4:.5 G4:1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+18 | C5:1 D5:.5 | A4:1 Bb4:.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+19 | Bb4:.5 A4:.1 Bb4:.1 A4:.1 Bb4:.1 A4:.1 G4:.5 | G4:.5 F#4:.1 G4:.1 F#4:.1 G4:.1 F#4:.1 G4:.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+20 | G4:1.5 | G4:1.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+21 | G4:.5 R:1 | G4:.5 R:1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+22 | Bb4:1 C5:.5 | G4:1 A4:.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+23 | D5:.5 D5:1 | Bb4:.5 Bb4:1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+24 | D5:.75 R:.125 C5:.125 D5:.5 | Bb4:.75 R:.125 A4:.125 Bb4:.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+25 | C5:.5 Bb4:1 | A4:.5 G4:1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+26 | C5:1 D5:.5 | A4:1 Bb4:.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+27 | Eb5:.5 Eb5:.1 F5:.1 Eb5:.1 F5:.1 Eb5:.1 D5:.5 | C5:.5 C5:.1 D5:.1 C5:.1 D5:.1 C5:.1 Bb4:.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+28 | D5:.5 C5:.25 D5:.25 C5:.25 Bb4:.25 | Bb4:.5 A4:.25 Bb4:.25 A4:.25 G4:.25 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+29 | C5:.5 Bb4:1 | A4:.5 G4:1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+30 | D5:.5 D5:1 | Bb4:.5 Bb4:1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+31 | D5:.75 C5:.25 D5:.5 | Bb4:.75 A4:.25 Bb4:.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+32 | C5:.5 Bb4:1 | A4:.5 G4:1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+33 | C5:1 D5:.5 | A4:1 Bb4:.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+34 | Eb5:.5 Eb5:.1 F5:.1 Eb5:.1 F5:.1 Eb5:.1 D5:.5 | C5:.5 C5:.1 D5:.1 C5:.1 D5:.1 C5:.1 Bb4:.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+35 | D5:.5 C5:.25 D5:.25 C5:.25 Bb4:.25 | Bb4:.5 A4:.25 Bb4:.25 A4:.25 G4:.25 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+36 | C5:.5 Bb4:1 | A4:.5 G4:1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+37 | Bb4:.5 A4:.125 Bb4:.125 A4:.125 Bb4:.125 A4:.1 Bb4:.1 A4:.1 Bb4:.1 A4:.1 | G4:.5 F#4:.125 G4:.125 F#4:.125 G4:.125 F#4:.1 G4:.1 F#4:.1 G4:.1 F#4:.1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+38 | G4:1.5 | G4:.5 R:1 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+39 | G4:.5 R:1 | R:1.5 | D4:1.5 | G3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+40 | R:1.5 | R:1.5 | F4:1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+41 | R:1.5 | R:1.5 | F4:1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+42 | R:1.5 | R:1.5 | F4:.5 Eb4:.1 F4:.1 Eb4:.1 F4:.1 Eb4:.1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+43 | R:1.5 | R:1.5 | D4:1.5 | Bb3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+44 | R:1.5 | R:1.5 | F4:1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+45 | R:1.5 | R:1.5 | F4:1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+46 | R:1.5 | R:1.5 | F4:.5 Eb4:.1 F4:.1 Eb4:.1 F4:.1 Eb4:.1 D4:.5 | A3:1 Bb3:.5 | C4:1 D4:.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25
+47 | R:1.5 | R:1.5 | D4:1.5 | Bb3:1.5 | R:1.5 | G2+D3:.25 G3+D4:.25 G3+D4:.25 G2+D3:.25 G2+D3:.25 G3+D4:.25

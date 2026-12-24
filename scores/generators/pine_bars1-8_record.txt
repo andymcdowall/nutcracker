@@ -1,0 +1,30 @@
+# Journey through the snowy pine forest, Op. 71 No. 8 (Scène), Act 1 Tableau II: "Une forêt de sapins en hiver"
+# Source: full ballet score printed pp. 197-200 (Andante, quarter = 72), the 8-bar phrase from p. 198 bar 1 to p. 200 bar 2. Not in the suite.
+# Every note is written at the pitch it SOUNDS. Read part by part at high zoom, Dec 24.
+# Voices:
+#   tune  = the "cantabile" winds in unison: cor anglais (in F), clarinets (in B flat), horns I-IV (in F), converted to concert pitch
+#           (horns and cor anglais sound a fifth lower, clarinets a tone lower). The three agree in every bar read.
+#   vln   = Violins I, the falling counter-line against the rising tune (E D C | D, then E with an A flat in bars 4-6)
+#   inner = Violins II and violas together
+#   harp  = Harps I and II: one rising arpeggio per beat (a 32nd-note triplet in the bass, then four 32nds up), notes as printed
+#           on p. 198; bars 4-8 follow the same pattern on the chords the strings and harps spell there
+#   bass  = cellos and double basses pizzicato (basses an octave lower)
+key: C major
+time: 3/4
+tempo: Andante, quarter = 72
+bpm: 72
+bars: pp. 198-200, the 8-bar phrase
+voices: tune/triangle/.085/1 vln/sine/.05 inner/sine/.04 harp/harp/.03 bass/pluck/.1
+1 | C4:1 D4:1 E4:1 | E4:1 D4:1 C4:1 | C4+G3:1 A3+F3:1 G3+E3:1 | C3:.0833 E3:.0833 G3:.0834 C4:.125 E4:.125 G4:.125 C5:.375 C3:.0833 F3:.0833 A3:.0834 D4:.125 F4:.125 A4:.125 D5:.375 C3:.0833 G3:.0833 C4:.0834 E4:.125 G4:.125 C5:.125 E5:.375 | C2+C3:.5 C2+C3:.5 C2+C3:1 C2+C3:1
+2 | D4:3 | D4:3 | A3+F3:3 | C3:.0833 F3:.0833 A3:.0834 D4:.125 F4:.125 A4:.125 D5:.375 F3:.0833 A3:.0833 D4:.0834 F4:.125 A4:.125 D5:.125 F5:.375 F3:.0833 A3:.0833 D4:.0834 F4:.125 A4:.125 D5:.125 F5:.375 | C2+C3:.5 C2+C3:.5 C2+C3:1 C2+C3:1
+3 | D4:1 E4:1 F4:1 | F4:1 E4:1 D4:1 | D4+A3:1 C4+G3:1 A3+F3:1 | C3:.0833 F3:.0833 A3:.0834 D4:.125 F4:.125 A4:.125 D5:.375 C3:.0833 G3:.0833 C4:.0834 E4:.125 G4:.125 C5:.125 E5:.375 C3:.0833 F3:.0833 A3:.0834 F4:.125 A4:.125 D5:.125 F5:.375 | C2+C3:.5 C2+C3:.5 C2+C3:1 C2+C3:1
+4 | E4:1.5 E4:.5 F4:.5 D4:.5 | E4:2 Ab3:1 | C4+G3:2 C4+F3:1 | C3:.0833 E3:.0833 G3:.0834 C4:.125 E4:.125 G4:.125 C5:.375 C3:.0833 E3:.0833 G3:.0834 C4:.125 E4:.125 G4:.125 C5:.375 C3:.0833 F3:.0833 Ab3:.0834 C4:.125 F4:.125 Ab4:.125 C5:.375 | C2+C3:.5 C2+C3:.5 C2+C3:1 C2+C3:1
+5 | E4:1.5 E4:.5 F4:.5 D4:.5 | E4:2 Ab3:1 | C4+G3:2 C4+F3:1 | C3:.0833 E3:.0833 G3:.0834 C4:.125 E4:.125 G4:.125 C5:.375 C3:.0833 E3:.0833 G3:.0834 C4:.125 E4:.125 G4:.125 C5:.375 C3:.0833 F3:.0833 Ab3:.0834 C4:.125 F4:.125 Ab4:.125 C5:.375 | C2+C3:.5 C2+C3:.5 C2+C3:1 C2+C3:1
+6 | E4:1.5 E4:.5 F4:.5 D4:.5 | E4:2 Ab3:1 | C4+G3:2 C4+F3:1 | C3:.0833 E3:.0833 G3:.0834 C4:.125 E4:.125 G4:.125 C5:.375 C3:.0833 E3:.0833 G3:.0834 C4:.125 E4:.125 G4:.125 C5:.375 C3:.0833 F3:.0833 Ab3:.0834 C4:.125 F4:.125 Ab4:.125 C5:.375 | C2+C3:.5 C2+C3:.5 C2+C3:1 C2+C3:1
+7 | E4:.5 G4:.5 A3:.5 D4:.5 E4:.5 F4:.5 | E4:.5 C4:.5 D4:2 | C4+A3:1 C4+G3:2 | C3:.0833 E3:.0833 G3:.0834 C4:.125 E4:.125 G4:.125 C5:.375 C3:.0833 F3:.0833 A3:.0834 C4:.125 F4:.125 A4:.125 C5:.375 D3:.0833 F3:.0833 A3:.0834 D4:.125 F4:.125 A4:.125 D5:.375 | C2+C3:.5 G2+G3:.5 F2+F3:1 D2+D3:1
+8 | E4:1 D4:2 | C4:2 D4:1 | C4+F3:2 B3+F3:1 | G2:.0833 D3:.0833 G3:.0834 B3:.125 D4:.125 F4:.125 G4:.375 G2:.0833 D3:.0833 G3:.0834 B3:.125 D4:.125 F4:.125 G4:.375 G2:.0833 D3:.0833 G3:.0834 B3:.125 D4:.125 F4:.125 G4:.375 | G2+G3:.5 G1+G2:.5 R:.5 G1+G2:.5 G2+G3:.5 G1+G2:.5
+# What changed (Dec 24): the old version took the violins' falling counter-line for the tune and repeated it; the tune is the rising
+# wind line (horns and clarinets read at concert pitch). Now the counter-line, the inner strings, the harp arpeggios and the moving
+# bass of bars 7-8 (C G F D, then a G pedal) are all played as written.
+# unclear: bar 3's second violin and viola notes; bar 7's wind 8ths (A3 could be B3); the harp chords of bars 4-8 (only p. 198's
+# arpeggios were read note by note; the rest follow the chords that the strings play: C, then F minor on beat 3, then C F D minor, G7).

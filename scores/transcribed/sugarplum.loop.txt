@@ -1,0 +1,43 @@
+# Dance of the Sugar Plum Fairy (Danse de la Fee-Dragee), Op. 71 No. 14 Var. 2 / Op. 71a No. 3 - score bars 1-20 - looping version for the game
+# Source: suite score pp. 48-50 (same engraving as the full ballet score pp. 451-453). Read part by part at 500 dpi, Dec 24.
+# Loop: no notes changed. The last bar already leads back to the first (it ends on the chord that resolves into bar 1).
+# Every note is written at the pitch it SOUNDS, except the celesta, which sounds an octave above its written notes; the game plays it
+# as written so it does not get shrill. The bass clarinet in B flat (treble clef) sounds a ninth lower, converted here.
+#   cel  = celesta right hand (bars 5-16 the tune with its lower note in bars 5-8; bars 17-20 its chords)
+#   celL = celesta left hand (bars 17-20)
+#   pizz = violins I, II and violas pizzicato, the off-beat chords      bcl = the bass clarinet's run and line
+#   bass = cellos and basses pizzicato on the beat
+# Bars 1-4: the pizzicato introduction (E minor, then G-C#-A# and D#-C-A: bar 2 differs from bar 6). Bars 5-12: the tune.
+# Bars 13-16: the tune again, as bars 5-8 (the score repeats them; the bass clarinet's run in bar 16 is left out).
+# Bars 17-20 (letter A): the celesta's falling sequence of chords, F#7 to B, E7 to A minor, D7 to G, then the rising B arpeggio,
+#   with the cellos' and basses' B on beat 2 of bar 20.
+# Left out in bars 17-20: the winds' descending chromatic line (cor anglais, clarinets, bassoons) and the divided violins.
+# Not certain: the celesta chord after the arpeggio in bar 20 (E6 B5, a third note may be missing), and the inner celesta notes in
+# bars 9-16 (the tune alone is played there). The rest of the dance (bars 21 on, the cadenza and the reprise) is not done yet.
+key: E minor
+time: 2/4
+tempo: Andante non troppo
+bpm: 72
+bars: score 1-20 (suite pp. 48-50)
+voices: cel/bell/.075/-1 celL/bell/.05/-1 pizz/pluck/.05 bcl/triangle/.06 bass/pluck/.11
+# bar | cel | celL | pizz | bcl | bass
+1  | R:2 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
+2  | R:2 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 D#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
+3  | R:2 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
+4  | R:2 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 D#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
+5  | R:.5 G6+B5:.25 E6:.25 G6+B5:.5 F#6+A5:.5 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
+6  | D#6+F#5:.5 E6+G5:.5 D6+G5:.25 D6+G5:.25 D6+G5:.5 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 G#4+D4+B3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
+7  | C#6+G5:.25 C#6+G5:.25 C#6+G5:.5 C6+F#5:.25 C6+F#5:.25 C6+F#5:.5 | R:2 | R:.5 A#4+E4+C#4:.5 R:.5 C5+F#4+D#4:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
+8  | B5+E5:.25 E6+G5:.25 C6+E5:.25 E6+G5:.25 B5+E5:.5 R:.5 | R:2 | B4+G4+B3:.5 C5+F#4+A3:.5 B4+G4+B3:.5 R:.5 | R:1.5 E4:.125 D4:.125 C4:.125 B3:.125 | E4:.5 E4:.5 E4:.5 R:.5
+9  | R:.5 G5:.25 E5:.25 G5:.5 F#5:.5 | R:2 | R:.5 C4+G3+E3:.5 R:.5 D#4+C4+F#3:.5 | Bb3:1 A3:1 | A#2:.5 R:.5 A2:.5 R:.5
+10 | C#6:.5 B5:.5 G6:.25 G6:.25 G6:.5 | R:2 | R:.5 E4+B3+E3:.5 R:.5 C#4+A#3+F#3:.5 | G3:1 F#3:1 | G2:.5 R:.5 F#2:.5 R:.5
+11 | F6:.25 F6:.25 F6:.5 E6:.25 E6:.25 E6:.5 | R:2 | R:.5 F4+D4+A3:.5 R:.5 E4+C#4+G3:.5 | F#3:.5 R:1.5 | B2:.5 R:.5 B1:.5 R:.5
+12 | D#6:.25 F#6:.25 E6:.25 F#6:.25 D#6:.5 R:.5 | R:2 | D#4+A3+F#3:.5 E4+A3+F#3:.5 D#4+A3+F#3:.5 R:.5 | R:2 | B2:.5 C3:.5 B2:.5 R:.5
+13 | R:.5 G6+B5:.25 E6:.25 G6+B5:.5 F#6+A5:.5 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
+14 | D#6+F#5:.5 E6+G5:.5 D6+G5:.25 D6+G5:.25 D6+G5:.5 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 G#4+D4+B3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
+15 | C#6+G5:.25 C#6+G5:.25 C#6+G5:.5 C6+F#5:.25 C6+F#5:.25 C6+F#5:.5 | R:2 | R:.5 A#4+E4+C#4:.5 R:.5 C5+F#4+D#4:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
+16 | B5+E5:.25 E6+G5:.25 C6+E5:.25 E6+G5:.25 B5+E5:.5 R:.5 | R:2 | B4+G4+B3:.5 C5+F#4+A3:.5 B4+G4+B3:.5 R:.5 | R:2 | E4:.5 E4:.5 E4:.5 R:.5
+17 | R:.5 E6+A#5:.25 C#6+F#5:.25 E6+A#5:.5 D#6+B5:.5 | R:.5 C#5+F#4:.25 E5+A#4:.25 C#5+F#4:.5 F#5+B4:.5 | R:2 | R:2 | R:2
+18 | R:.5 D6+G#5:.25 B5+E5:.25 D6+G#5:.5 C6+A5:.5 | R:.5 B4+E4:.25 D5+G#4:.25 B4+E4:.5 E5+A4:.5 | R:2 | R:2 | R:2
+19 | R:.5 C6+F#5:.25 A5+D5:.25 C6+F#5:.5 B5+G5:.5 | R:.5 A4+D4:.25 C5+F#4:.25 A4+D4:.5 D5+G4:.5 | R:2 | R:2 | R:2
+20 | R:.5 B5:.125 D#6:.125 F#6:.125 B6:.125 E6+B5:.5 R:.5 | R:.5 B5:.125 G5:.125 E5:.125 B4:.125 G5+E5:.5 R:.5 | R:2 | R:2 | R:1.5 B2>:.5

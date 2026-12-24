@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker: Behind Rat Lines</title>
+<meta name="claude:search" content="A low-poly first-person stealth shooter set in a dark, snowy pine forest at night. You play the Nutcracker prince fighting guerrilla style behind enemy lines after the Rat King's rats seize the forest clearing where angels will open a portal to the Land of Sweets. Sneak through the trees, hide in snowy bushes, pick off lantern patrols with a scoped silenced pistol, ambush camps with powder kegs and silent sabre takedowns, stop the horn rats from calling reinforcements, and take back the clearing from the Rat Captain. Six weapons: musket, cork shotgun, sabre, peppermint repeater, toy cannon and scoped silenced pistol. Intro and ending cutscenes. Works with mouse and keyboard or touch controls on a phone. Holiday toy soldier game, browser FPS, stealth mission.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/style.css">
+<style>
+/* this mission's colours and its own HUD pieces; everything shared is in engine/style.css */
+:root{--night:#03050b;--ice:#bfe6ff;--ink:#eef3ff;--deep:#0d1630;--card-a:#14234a;--card-b:#070c1c;--glow:rgba(120,170,255,.18);--shade:rgba(3,5,11,.93);--text:#dfe8ff}
+#stealth{position:absolute;left:16px;bottom:16px;font-size:15px;color:#9fe3a8;text-shadow:0 2px 0 #000}
+#stealth.sus{color:#ffd76a}#stealth.seen{color:#ff6b6b}
+#stealth small{display:block;font-size:12px;color:#a9bbe0}
+body.touch #stealth{left:50%;bottom:auto;top:44px;transform:translateX(-50%);text-align:center}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="stealth" data-hud>Hidden<small id="stealthS"></small></div>
+<div id="err" hidden></div>
+<script src="engine/load.js" data-level="guerrilla" data-shared="cast"></script>
+</body>
+</html>

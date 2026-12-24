@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker: Clara's Sleigh</title>
+<meta name="claude:search" content="A low-poly first-person rail-shooter style escort mission on a rocking horse. Ride beside Clara's sleigh down a winding snowy forest road toward a river crossing, shooting rats on gingerbread sleds with a musket and batting their sugar cranberry bombs back with a sabre. Ride through ravines past rats lobbing bombs from the cliff tops, then wreck a giant gingerbread war sled before the bridge. Mouse and keyboard or phone touch controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/style.css">
+<style>
+/* this mission's colours and its own HUD pieces; everything shared is in engine/style.css */
+:root{--night:#0b1026;--pink:#ff7ab0;--ice:#ffe8f2}
+#radar{width:112px;height:112px;border-radius:50%;border:2px solid #e8b84a99;background:#0b1026aa}
+#claraP{font-size:13px;color:var(--gold)}
+#claraP .bar i{background:linear-gradient(90deg,#ff5f9e,#ffc2da)}
+#prog{height:5px;border-radius:3px;background:#ffffff33;margin-top:4px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--gold)}
+#sub{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(560px,80vw);text-align:center;font-size:17px;color:#ffd6e6;opacity:0;transition:opacity .3s;text-shadow:0 2px 4px #000}
+#sub b{color:var(--pink)}
+#warn{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:clamp(20px,4.5vw,30px);color:#ff6b7a;opacity:0;text-shadow:0 2px 4px #000}
+#swingP{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:18px;color:#ffd6e6;opacity:0;transition:opacity .1s;text-shadow:0 2px 4px #000}
+@media (max-height:440px){#radar{width:80px;height:80px}#claraP{font-size:11px}#sub{font-size:14px;bottom:30%}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="claraP" data-hud="side">Clara&#39;s sleigh<div class="bar"><i id="claraI"></i></div><div id="prog"><i id="progI"></i></div></div>
+<canvas id="radar" width="112" height="112" data-hud="side" aria-label="Radar"></canvas>
+<div id="warn" data-hud></div>
+<div id="swingP" data-hud>Bomb incoming: swing the sabre!</div>
+<div id="sub" data-hud></div>
+<div id="err" hidden></div>
+<script src="engine/load.js" data-level="clara"></script>
+</body>
+</html>
