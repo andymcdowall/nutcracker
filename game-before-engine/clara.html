@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker: Snow Forest</title>
+<meta name="claude:search" content="A low-poly first-person escort mission for a toy nutcracker soldier. Ride a rocking horse down a snowy forest road beside Clara's sleigh while rats on gingerbread sleds attack from the sides and behind, lobbing sugar cranberry bombs that you shoot down or bat back with a sabre. Works with mouse and keyboard or phone touch controls. Holiday shooter, on-rails escort level, toy soldier action game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#18233f;--red:#b3122e;--gold:#e8b84a;--ink:#f6ecd9;--deep:#3a0712;--pink:#ff8fb8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
+#pad{position:fixed;inset:0;z-index:2}
+.screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,rgba(120,150,210,.35),rgba(16,24,48,.92) 65%)}
+.screen[hidden]{display:none}
+.card{width:min(580px,100%);max-height:100%;overflow:auto;text-align:center;padding:26px 22px;border:3px solid var(--gold);border-radius:18px;background:linear-gradient(180deg,#5a0b1d,#2a0510);box-shadow:0 0 0 6px var(--deep),0 20px 60px #000a}
+h1,h2{font-family:"Cinzel Decorative",Georgia,serif;color:var(--gold);line-height:1.05;margin:0 0 10px;text-shadow:0 3px 0 #000}
+h1{font-size:clamp(30px,7vw,46px)}h2{font-size:clamp(28px,6vw,40px)}
+.card p{margin:0 0 14px;color:#f3dcc0}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;text-align:left;margin:12px auto 18px;max-width:400px;font-size:15px}
+.keys b{color:var(--gold);white-space:nowrap}
+button{font:800 17px Nunito,sans-serif;cursor:pointer;border:0}
+.big{min-height:52px;padding:12px 30px;border-radius:999px;background:var(--gold);color:#2a0510;box-shadow:0 4px 0 #8a6010;margin:4px}
+.big.alt{background:#f3dcc0}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6010}
+.big:focus-visible,#touch button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.small{font-size:13px;color:#d9b98f;margin-top:14px}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;font-weight:800;text-shadow:0 2px 0 #000}
+#hud[hidden]{display:none}
+#hp{position:absolute;left:16px;top:14px;width:min(200px,36vw)}
+.lab{font-size:13px;color:var(--gold)}
+.bar{height:15px;border:2px solid var(--gold);border-radius:9px;background:#2a0510;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e0213f,#ff6b6b);transition:width .15s}
+#radar{position:absolute;left:16px;top:56px;width:112px;height:112px;border-radius:50%;border:2px solid #e8b84a99;background:#0b1026aa}
+#clara{position:absolute;left:50%;top:12px;width:min(380px,44vw);transform:translateX(-50%);text-align:center}
+#clara .bar i{background:linear-gradient(90deg,#ff5f9e,#ffc2da)}
+#obj{font-size:13px;color:var(--ink);margin-top:3px}
+#prog{height:5px;border-radius:3px;background:#ffffff33;margin-top:4px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--gold)}
+#boss{margin-top:8px;font-size:13px;color:var(--gold)}
+#boss[hidden]{display:none}
+#boss .bar i{background:linear-gradient(90deg,#a0602a,#e0a060)}
+#score{position:absolute;right:16px;top:12px;text-align:right;font-size:14px}
+#score b{display:block;font-size:26px;color:var(--gold);line-height:1.1}
+#ammo{position:absolute;right:18px;bottom:16px;font-size:22px;color:var(--gold)}
+#ammo small{font-size:13px;color:var(--ink);display:block;text-align:right}
+#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border:2px solid #ffffffcc;border-radius:50%}
+#cross::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;border-radius:50%}
+#cross.hit{border-color:#ff4a5a;transform:scale(1.35)}
+#cross::before{content:"";position:absolute;left:50%;top:50%;width:0;height:0}
+#cross.no{border-color:transparent}
+#cross.no::before,#cross.no::after{width:28px;height:4px;margin:-2px -14px;border-radius:2px;background:#ff3050;box-shadow:0 0 0 1px #0008}
+#cross.no::before{transform:rotate(45deg)}#cross.no::after{transform:rotate(-45deg)}
+#banner{position:absolute;left:0;right:0;top:27%;text-align:center;font-family:"Cinzel Decorative",serif;font-size:clamp(26px,6vw,44px);color:var(--gold);opacity:0;transition:opacity .4s;padding:0 12px}
+#banner small{display:block;font-family:Nunito,sans-serif;font-size:16px;color:var(--ink)}
+#sub{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(560px,80vw);text-align:center;font-size:17px;color:#ffd6e6;opacity:0;transition:opacity .3s}
+#sub b{color:var(--pink)}
+#warn{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:clamp(20px,4.5vw,30px);color:#ff6b7a;opacity:0}
+#swingP{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:18px;color:#ffd6e6;opacity:0;transition:opacity .1s}
+#hurt{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(220,0,30,.75))}
+#touch{position:fixed;inset:0;z-index:6;pointer-events:none}
+#touch[hidden]{display:none}
+#stick{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff14;opacity:0}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#e8b84acc}
+#touch button{position:absolute;pointer-events:auto;border-radius:50%;color:#2a0510;background:#e8b84add;box-shadow:0 3px 0 #8a6010;touch-action:none}
+#tFire{right:22px;bottom:86px;width:92px;height:92px;background:#e0213fdd!important;color:#fff!important;box-shadow:0 3px 0 #6d0616!important}
+#tSword{right:128px;bottom:30px;width:74px;height:74px;font-size:14px;background:#cfe3ffdd!important}
+#tReload{right:126px;bottom:116px;width:54px;height:54px;font-size:12px}
+#tJump{right:34px;bottom:192px;width:54px;height:54px;font-size:13px}
+#tPause{right:16px;top:86px;width:44px;height:44px;font-size:14px}
+#hint{position:fixed;left:16px;bottom:16px;z-index:5;font-size:13px;color:#ffffffaa;pointer-events:none}
+#err{position:fixed;inset:auto 0 0 0;z-index:30;padding:12px;background:#000c;color:#ffb3b3;font-size:14px}
+@media (prefers-reduced-motion:reduce){#banner,.bar i,#sub{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="pad"></div>
+<div id="hurt"></div>
+
+<div id="hud" hidden>
+  <div id="hp"><div class="lab">Nutcracker</div><div class="bar"><i id="hpI"></i></div></div>
+  <canvas id="radar" width="112" height="112"></canvas>
+  <div id="clara">
+    <div class="lab">Clara's sleigh</div><div class="bar"><i id="claraI"></i></div>
+    <div id="obj">Escort Clara to the river crossing</div>
+    <div id="prog"><i id="progI"></i></div>
+    <div id="boss" hidden>Gingerbread war sled<div class="bar"><i id="bossI"></i></div></div>
+  </div>
+  <div id="score">Sleds wrecked<b id="scoreN">0</b></div>
+  <div id="cross"></div>
+  <div id="banner"></div>
+  <div id="warn"></div>
+  <div id="swingP">Bomb incoming: swing the sabre!</div>
+  <div id="sub"></div>
+  <div id="ammo"><span id="ammoN">8</span> / 8<small id="ammoS">musket</small></div>
+</div>
+<div id="hint"></div>
+
+<div id="touch" hidden>
+  <div id="stick"><div id="knob"></div></div>
+  <button id="tFire" aria-label="Fire">FIRE</button>
+  <button id="tSword" aria-label="Swing sabre">SABRE</button>
+  <button id="tReload" aria-label="Reload">LOAD</button>
+  <button id="tJump" aria-label="Hop">HOP</button>
+  <button id="tPause" aria-label="Pause">II</button>
+</div>
+
+<div class="screen" id="startS">
+  <div class="card">
+    <h1>Nutcracker: Snow Forest</h1>
+    <p>Clara's sleigh has to reach the river crossing before the Mouse King's rats cut the road. Ride beside her on your rocking horse and keep the gingerbread sleds off her. The rats throw sugar cranberry bombs: shoot them down, or bat them back with your sabre.</p>
+    <div class="keys" id="keys"></div>
+    <button class="big" id="playB">Ride out!</button>
+    <div class="small" id="bestL">One road, one sleigh, a lot of rats.</div>
+  </div>
+</div>
+
+<div class="screen" id="pauseS" hidden>
+  <div class="card"><h2>Paused</h2><p>Clara is waiting at the reins.</p><button class="big" id="resumeB">Resume</button></div>
+</div>
+
+<div class="screen" id="endS" hidden>
+  <div class="card"><h2 id="endT">Across the River!</h2><p id="endP"></p>
+    <button class="big" id="cpB" hidden>Retry from the roadblock</button>
+    <button class="big alt" id="againB">Ride again</button></div>
+</div>
+
+<div id="err" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+if (!window.THREE) { $('err').hidden = false; $('err').textContent = 'The 3D library did not load. Check your connection and reload.'; }
+else {
+
+/* ---------- basics ---------- */
+let isTouch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && !matchMedia('(pointer:fine)').matches;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const SKY = 0x8ea3c4, SEAT = 3.7, GRAV = 18, LANE = 22;
+
+const renderer = new THREE.WebGLRenderer({ logarithmicDepthBuffer: true, canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isTouch ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.autoClear = false;
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 40, 190);
+const camera = new THREE.PerspectiveCamera(74, innerWidth / innerHeight, 0.1, 600);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+
+const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .85, metalness: 0, flatShading: true }, o));
+const B = c => new THREE.MeshBasicMaterial({ color: c });
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; }
+function canvasTex(w, h, draw, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+  return t;
+}
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0xe4ecff, 0x6a7a99, .95));
+const sun = new THREE.DirectionalLight(0xfff0dd, .6); sun.position.set(-50, 80, 30); scene.add(sun);
+const flashL = new THREE.PointLight(0xffc070, 0, 16, 2); scene.add(flashL);
+
+/* ---------- the road (a winding path, sampled every 1 unit) ---------- */
+const PX = [], PZ = [];
+{
+  const f = u => 64 * Math.sin(u * .0047) + 22 * Math.sin(u * .013 + 1) + 26 * Math.sin(u * .022 + 2) + 10 * Math.sin(u * .037 + .5) - 22 * Math.sin(1) - 26 * Math.sin(2) - 10 * Math.sin(.5);
+  let lx = 0, lz = 0, acc = 0; PX.push(0); PZ.push(0);
+  for (let u = .25; u <= 1560; u += .25) {
+    const x = f(u), z = -u; acc += Math.hypot(x - lx, z - lz); lx = x; lz = z;
+    while (acc >= 1) { acc -= 1; PX.push(x); PZ.push(z); }
+  }
+}
+const L = PX.length - 1;
+const TX = new Float32Array(L + 1), TZ = new Float32Array(L + 1);
+for (let i = 0; i <= L; i++) {
+  const a = Math.max(0, i - 2), b = Math.min(L, i + 2); const dx = PX[b] - PX[a], dz = PZ[b] - PZ[a], l = Math.hypot(dx, dz);
+  TX[i] = dx / l; TZ[i] = dz / l;
+}
+// position at arc length s, lateral offset d (positive = right of travel)
+function pathPos(s, d = 0, out = {}) {
+  const i = clamp(Math.floor(s), 0, L - 1), f = s - i;
+  const tx = TX[i] + (TX[i + 1] - TX[i]) * clamp(f, 0, 1), tz = TZ[i] + (TZ[i + 1] - TZ[i]) * clamp(f, 0, 1);
+  const x = PX[i] + (PX[i + 1] - PX[i]) * f, z = PZ[i] + (PZ[i + 1] - PZ[i]) * f;
+  out.x = x - tz * d; out.z = z + tx * d; out.tx = tx; out.tz = tz; return out;
+}
+// nearest arc length and offset for a world point, searching near a guess
+function locate(x, z, guess, out = {}) {
+  let bi = 0, bd = 1e18; const g = Math.round(guess);
+  for (let i = Math.max(0, g - 40); i <= Math.min(L, g + 40); i++) { const dx = x - PX[i], dz = z - PZ[i], dd = dx * dx + dz * dz; if (dd < bd) { bd = dd; bi = i; } }
+  const dx = x - PX[bi], dz = z - PZ[bi];
+  out.s = bi + dx * TX[bi] + dz * TZ[bi]; out.d = -dx * TZ[bi] + dz * TX[bi]; return out;
+}
+const yawAlong = (tx, tz) => Math.atan2(tx, tz); // for models whose front is local +z
+
+const RIVER_S = L - 50, END_S = L - 14, BAR_S = Math.round(L * .44), WAR_S = Math.round(L * .76), HOLD_S = RIVER_S - 22;
+
+/* ---------- ground, road, trees ---------- */
+const snowTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#eef3fb'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rnd(170, 210)},${rnd(190, 220)},255,${rnd(.08, .22)})`; g.fillRect(rnd(0, w), rnd(0, h), rnd(1, 4), rnd(1, 3)); }
+  for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(rnd(0, w), rnd(0, h), 1.5, 1.5); }
+}, [260, 260]);
+const mid = pathPos(L / 2);
+const ground = mesh(new THREE.PlaneGeometry(2600, 2600), new THREE.MeshStandardMaterial({ map: snowTex, roughness: 1 }), mid.x, 0, mid.z);
+ground.rotation.x = -Math.PI / 2;
+
+{ // packed-snow road ribbon with sleigh tracks, skipping the river
+  const tex = canvasTex(128, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, 'rgba(200,212,232,0)'); gr.addColorStop(.18, 'rgba(200,212,232,.85)'); gr.addColorStop(.82, 'rgba(200,212,232,.85)'); gr.addColorStop(1, 'rgba(200,212,232,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(140,158,190,.55)'; [.36, .64].forEach(p => g.fillRect(p * w - 2, 0, 4, h));
+    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(150,168,198,.35)'; g.beginPath(); g.ellipse(rnd(.25, .75) * w, rnd(0, h), 4, 6, 0, 0, 7); g.fill(); }
+  });
+  tex.wrapT = THREE.RepeatWrapping;
+  const pos = [], uv = [], idx = []; const p = {};
+  const segs = [[0, RIVER_S - 16], [RIVER_S + 16, L]];
+  for (const [a, b] of segs) {
+    const base = pos.length / 3;
+    let n = 0;
+    for (let s = a; s <= b; s += 2) {
+      pathPos(s, -8, p); pos.push(p.x, .04, p.z); pathPos(s, 8, p); pos.push(p.x, .04, p.z);
+      uv.push(0, s / 12, 1, s / 12);
+      if (n) { const k = base + (n - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+      n++;
+    }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const road = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 1 })); road.renderOrder = 1; scene.add(road);
+}
+
+{ // pine forest (instanced) kept clear of the road
+  const spots = [];
+  const farFromRoad = (x, z) => { for (let i = 0; i <= L; i += 6) { const dx = x - PX[i], dz = z - PZ[i]; if (dx * dx + dz * dz < 25 * 25) return false; } return true; };
+  const p = {};
+  for (let s = -60; s < L + 80; s += 3.6) for (const side of [-1, 1]) for (let k = 0; k < 2; k++) {
+    const d = side * (25 + Math.pow(Math.random(), 1.7) * 85);
+    pathPos(clamp(s + rnd(-2, 2), 0, L), d, p);
+    if (s < 0) { p.x += TX[0] * s; p.z += TZ[0] * s; }
+    if (s > L) { p.x += TX[L] * (s - L); p.z += TZ[L] * (s - L); }
+    if (Math.abs(s - RIVER_S) < 18 && Math.random() < .8) continue;
+    if (farFromRoad(p.x, p.z)) spots.push([p.x, p.z, rnd(.8, 1.7), rnd(0, 6.28)]);
+  }
+  const birchTex = canvasTex(32, 128, (g, w, h) => { g.fillStyle = '#eeeae2'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2622'; for (let i = 0; i < 22; i++) g.fillRect(rnd(0, w - 8), rnd(0, h), rnd(4, 12), rnd(1.5, 3.5)); });
+  const snowM = M(0xf3f7ff), cyl = (r1, r2, h, x, y, z, rz = 0, rx = 0) => new THREE.CylinderGeometry(r1, r2, h, 6).rotateZ(rz).rotateX(rx).translate(x, y, z);
+  const ico = (r, x, y, z, sy = 1) => new THREE.IcosahedronGeometry(r, 0).scale(1, sy, 1).translate(x, y, z);
+  const cone = (r, h, y) => new THREE.ConeGeometry(r, h, 7).translate(0, y, 0);
+  const TYPES = [
+    { w: .34, name: 'pine', parts: [[cyl(.7, 1, 7, 0, 3.5, 0), M(0x5a3a22)], [cone(6, 11, 10), M(0x1f4d3a)], [cone(4.2, 8, 16), M(0x24583f)], [cone(2.5, 5.5, 21), M(0x2b6347)], [cone(1.5, 2.8, 23.4), snowM], [cyl(4.9, 6.1, 1, 0, 5.2, 0), snowM]] },
+    { w: .24, name: 'spruce', parts: [[cyl(.4, .6, 6, 0, 3, 0), M(0x4a3020)], [cone(3.4, 9, 8), M(0x183a3c)], [cone(2.8, 8, 13), M(0x1d4446)], [cone(2.1, 7, 18), M(0x1d4446)], [cone(1.3, 6, 23), M(0x22504f)], [cone(.8, 2.6, 26.6), snowM], [cyl(2.6, 3.3, .7, 0, 4.6, 0), snowM]] },
+    { w: .14, name: 'birch', parts: [[cyl(.42, .55, 18, 0, 9, 0), new THREE.MeshStandardMaterial({ map: birchTex, roughness: .9 })], [cyl(.14, .22, 6, 1.6, 12, 0, -.7), M(0x3a3430)], [cyl(.14, .22, 5, -1.4, 14, .3, .8), M(0x3a3430)],
+      [ico(3.4, 0, 18.5, 0, .8), M(0xc9b46a)], [ico(2.6, 2.4, 16, .8, .8), M(0xd8c47a)], [ico(2.4, -2.2, 16.6, -.8, .8), M(0xbfa85a)], [ico(2.2, 0, 20.4, .3, .45), snowM]] },
+    { w: .1, name: 'oak', parts: [[cyl(1, 1.6, 10, 0, 5, 0), M(0x3a2a20)], [cyl(.35, .7, 9, 3, 12, 0, -.75), M(0x3a2a20)], [cyl(.35, .7, 8, -2.8, 12.5, .5, .8), M(0x3a2a20)], [cyl(.3, .6, 7, 0, 13, 2.4, 0, .7), M(0x3a2a20)],
+      [ico(1.1, 6, 15.2, 0, .5), snowM], [ico(1, -5.6, 15.4, .5, .5), snowM], [ico(.9, 0, 15.6, 4.8, .5), snowM], [ico(1.2, 0, 10.3, 0, .4), snowM]] },
+    { w: .18, name: 'snow ghost', parts: [[ico(5.2, 0, 5, 0, 1.1), M(0xe6eef9)], [ico(4.1, .3, 11, 0, 1.15), M(0xeef3fc)], [ico(2.9, -.2, 16, .2, 1.2), M(0xf3f7ff)], [ico(1.6, 0, 19.6, 0, 1.3), snowM], [ico(1.8, 2.6, 7.5, 2, .9), M(0x2b5a45)]] }
+  ];
+  const dummy = new THREE.Object3D();
+  const byType = TYPES.map(() => []);
+  spots.forEach(sp => { let r = Math.random(), t = 0; while (t < TYPES.length - 1 && (r -= TYPES[t].w) > 0) t++; byType[t].push(sp); });
+  TYPES.forEach((T, ti) => {
+    const list = byType[ti]; if (!list.length) return;
+    const mats = list.map(([x, z, sc, r]) => { dummy.position.set(x, 0, z); dummy.rotation.y = r; dummy.scale.set(sc, sc * rnd(.9, 1.1), sc); dummy.updateMatrix(); return dummy.matrix.clone(); });
+    for (const [geo, mat] of T.parts) { const im = new THREE.InstancedMesh(geo, mat, list.length); im.frustumCulled = false; mats.forEach((m, i) => im.setMatrixAt(i, m)); scene.add(im); }
+  });
+  // low snowy shrubs at the forest edge
+  const shrubSpots = [];
+  for (let s = 0; s < L; s += 7) for (const side of [-1, 1]) { if (Math.abs(s - RIVER_S) < 22 || Math.random() < .35) continue; pathPos(s + rnd(-3, 3), side * rnd(24, 30), p); if (farFromRoad(p.x, p.z)) shrubSpots.push([p.x, p.z]); }
+  [[ico(1.6, 0, .9, 0, .7), M(0x2e5a40)], [ico(1.2, .8, 1.5, .3, .45), snowM], [ico(1.1, -1.2, .8, .6, .7), M(0x35664a)]].forEach(([geo, mat]) => {
+    const im = new THREE.InstancedMesh(geo, mat, shrubSpots.length); im.frustumCulled = false;
+    shrubSpots.forEach(([x, z], i) => { dummy.position.set(x, 0, z); dummy.rotation.y = (x * 7 + z) % 6; dummy.scale.setScalar(1 + ((x * 13 + z * 3) % 1 + 1) % 1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
+    scene.add(im);
+  });
+  // snow drifts along the road edge
+  const drift = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), M(0xf4f8ff), 260); drift.frustumCulled = false;
+  for (let i = 0; i < 260; i++) { const s = rnd(0, L); if (Math.abs(s - RIVER_S) < 20) { dummy.scale.set(0, 0, 0); } else { pathPos(s, (Math.random() < .5 ? -1 : 1) * rnd(19, 24), p); dummy.position.set(p.x, -.3, p.z); dummy.scale.set(rnd(2, 4), rnd(.7, 1.4), rnd(2, 5)); dummy.rotation.y = rnd(0, 6); } dummy.updateMatrix(); drift.setMatrixAt(i, dummy.matrix); }
+  scene.add(drift);
+}
+
+// the river, the bridge and the Sugar Plum beacon beyond it
+const bridgeParts = [];
+{
+  const p = pathPos(RIVER_S), yaw = yawAlong(p.tx, p.tz);
+  const g = new THREE.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = yaw; scene.add(g);
+  const river = mesh(new THREE.PlaneGeometry(900, 24), M(0x9cc7ea, { roughness: .15, metalness: .15 }), 0, .06, 0, g);
+  river.rotation.x = -Math.PI / 2;
+  const wood = M(0x7a4a22), cane = M(0xf4f4f4);
+  mesh(new THREE.BoxGeometry(10, .7, 36), wood, 0, .55, 0, g);
+  for (let z = -16; z <= 16; z += 4) { mesh(new THREE.BoxGeometry(10.4, .2, .5), M(0x5a3418), 0, .95, z, g); [-5, 5].forEach(x => mesh(new THREE.BoxGeometry(.5, 2.4, .5), wood, x, 1.9, z, g)); }
+  [-5, 5].forEach(x => mesh(new THREE.BoxGeometry(.35, .35, 36), wood, x, 3, 0, g));
+  [-18, 18].forEach(z => [-5.6, 5.6].forEach(x => { mesh(new THREE.CylinderGeometry(.45, .45, 6, 8), cane, x, 3, z, g); mesh(new THREE.TorusGeometry(.9, .45, 6, 10, Math.PI), M(0xd4213a), x + .9 * Math.sign(-x), 6, z, g).rotation.y = Math.PI / 2; }));
+  for (let i = 0; i < 14; i++) { const c = mesh(new THREE.IcosahedronGeometry(rnd(1.4, 3), 0), M(0xe6f2ff, { roughness: .3 }), 0, .2, 0); const q = pathPos(RIVER_S + rnd(-8, 8), (Math.random() < .5 ? -1 : 1) * rnd(12, 120)); c.position.set(q.x, .15, q.z); c.scale.y = .25; }
+  const e = pathPos(END_S + 40);
+  const beamTex = canvasTex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, 'rgba(255,170,220,.9)'); gr.addColorStop(1, 'rgba(255,170,220,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const beam = mesh(new THREE.CylinderGeometry(6, 9, 260, 16, 1, true), new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), e.x, 130, e.z);
+  window._beam = beam;
+}
+
+// roadblock: logs and candy canes across the road
+const barricade = new THREE.Group();
+{
+  const p = pathPos(BAR_S); barricade.position.set(p.x, 0, p.z); barricade.rotation.y = yawAlong(p.tx, p.tz); scene.add(barricade);
+  const bark = M(0x6a4024);
+  for (let i = 0; i < 5; i++) {
+    const side = i % 2 ? 1 : -1;
+    const l = mesh(new THREE.CylinderGeometry(1, 1.1, 10, 8), bark, side * 4.2, 1 + Math.floor(i / 2) * 1.6, rnd(-.4, .4), barricade);
+    l.rotation.z = Math.PI / 2; l.rotation.y = rnd(-.15, .15); l.userData.side = side;
+  }
+  for (let i = 0; i < 6; i++) { const c = mesh(new THREE.CylinderGeometry(.3, .3, 5, 6), new THREE.MeshStandardMaterial({ map: canvasTex(16, 64, (g) => { for (let y = 0; y < 64; y += 16) { g.fillStyle = '#f4f4f4'; g.fillRect(0, y, 16, 8); g.fillStyle = '#d4213a'; g.fillRect(0, y + 8, 16, 8); } }) }), rnd(-8, 8), 2.2, rnd(-1.5, 1.5), barricade); c.rotation.z = rnd(-.6, .6); c.rotation.x = rnd(-.4, .4); c.userData.side = c.position.x < 0 ? -1 : 1; }
+}
+
+/* ---------- snowfall ---------- */
+const SNOW = 1400, snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(SNOW * 3);
+for (let i = 0; i < SNOW; i++) { snowPos[i * 3] = rnd(-40, 40); snowPos[i * 3 + 1] = rnd(0, 30); snowPos[i * 3 + 2] = rnd(-40, 40); }
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: .16, transparent: true, opacity: .9, depthWrite: false }));
+snow.frustumCulled = false; scene.add(snow);
+let blizzard = 0;
+
+/* ---------- the rocking horse you ride ---------- */
+const horse = new THREE.Group(); scene.add(horse);
+const horseRock = new THREE.Group(); horse.add(horseRock);
+{
+  const red = M(0xb3122e), gold = M(0xe8b84a, { metalness: .5, roughness: .4 }), dapple = M(0xf3ead6), mane = M(0x3a2414), saddle = M(0x1d2a5a);
+  const rockGeo = new THREE.TorusGeometry(5, .16, 5, 24, 1.15); rockGeo.rotateZ(-Math.PI / 2 - .575); rockGeo.rotateY(Math.PI / 2);
+  [-.55, .55].forEach(x => { const r = mesh(rockGeo, red, x, 5, 0, horseRock); });
+  mesh(new THREE.BoxGeometry(1.3, .12, .3), gold, 0, .4, 1.7, horseRock); mesh(new THREE.BoxGeometry(1.3, .12, .3), gold, 0, .4, -1.7, horseRock);
+  [[-.35, 1], [.35, 1], [-.35, -1], [.35, -1]].forEach(([x, z]) => { const l = mesh(new THREE.BoxGeometry(.22, 1.8, .22), dapple, x, .95, z, horseRock); l.rotation.x = z * .2; });
+  mesh(new THREE.BoxGeometry(.95, .9, 2.6), dapple, 0, 2.05, 0, horseRock);
+  mesh(new THREE.BoxGeometry(1.0, .25, 1.0), saddle, 0, 2.55, -.15, horseRock);
+  mesh(new THREE.BoxGeometry(1.05, .5, .12), red, 0, 2.2, -.15, horseRock);
+  const neck = mesh(new THREE.BoxGeometry(.6, 1.4, .7), dapple, 0, 2.85, 1.35, horseRock); neck.rotation.x = .5;
+  const head = mesh(new THREE.BoxGeometry(.55, .6, 1.2), dapple, 0, 3.45, 1.95, horseRock); head.rotation.x = .25;
+  mesh(new THREE.BoxGeometry(.5, .35, .2), M(0x2a1a10), 0, 3.3, 2.55, horseRock);
+  [-.18, .18].forEach(x => { mesh(new THREE.ConeGeometry(.1, .35, 4), dapple, x, 3.85, 1.7, horseRock); mesh(new THREE.SphereGeometry(.07, 5, 4), B(0x111111), x * 1.6, 3.55, 2.15, horseRock); });
+  for (let i = 0; i < 6; i++) { const m = mesh(new THREE.BoxGeometry(.18, .32, .28), mane, 0, 3.55 - i * .2, 1.6 - i * .2, horseRock); m.rotation.x = .5; }
+  const tail = mesh(new THREE.BoxGeometry(.2, .9, .25), mane, 0, 1.95, -1.45, horseRock); tail.rotation.x = -.5;
+  [0x3a6be0, 0xd4213a, 0x1f7a4a].forEach((c, i) => { const s = mesh(new THREE.SphereGeometry(.13, 6, 4), M(c), .49, 1.9 + (i % 2) * .3, -.7 + i * .6, horseRock); });
+  const rein = mesh(new THREE.BoxGeometry(.6, .05, 1.1), gold, 0, 3.0, 1.45, horseRock); rein.rotation.x = .5;
+}
+
+/* ---------- Clara's sleigh ---------- */
+const sleighG = new THREE.Group(); scene.add(sleighG);
+const sleighBody = M(0xc4183a), reindeerLegs = [];
+{
+  const gold = M(0xe8b84a, { metalness: .5, roughness: .35 }), plush = M(0x1d2a5a);
+  const runGeo = new THREE.TorusGeometry(.8, .1, 5, 10, Math.PI * 1.2);
+  [-1.15, 1.15].forEach(x => { mesh(new THREE.BoxGeometry(.18, .18, 4.6), gold, x, .15, 0, sleighG); const c = mesh(runGeo, gold, x, .95, 2.3, sleighG); c.rotation.y = Math.PI / 2; c.rotation.z = -.4; [-1.4, 0, 1.4].forEach(z => mesh(new THREE.BoxGeometry(.12, .7, .12), gold, x, .55, z, sleighG)); });
+  mesh(new THREE.BoxGeometry(2.4, 1.1, 3.8), sleighBody, 0, 1.4, -.1, sleighG);
+  mesh(new THREE.BoxGeometry(2.45, .14, 3.85), gold, 0, 1.98, -.1, sleighG);
+  mesh(new THREE.BoxGeometry(2.4, 1.8, .5), sleighBody, 0, 2.3, -1.85, sleighG);
+  const curl = mesh(new THREE.TorusGeometry(.6, .22, 6, 10, Math.PI), sleighBody, 0, 2.0, 1.8, sleighG); curl.rotation.y = Math.PI / 2;
+  mesh(new THREE.BoxGeometry(2.1, .4, 1.6), plush, 0, 2.05, -.8, sleighG);
+  // Clara
+  mesh(new THREE.ConeGeometry(.62, 1.4, 8), M(0xf2c6d8), 0, 2.8, -.8, sleighG);
+  mesh(new THREE.BoxGeometry(1.9, .35, 1.2), M(0x7a4ab8), 0, 2.35, -.2, sleighG);
+  mesh(new THREE.SphereGeometry(.33, 10, 8), M(0xf3d2b8, { flatShading: false }), 0, 3.7, -.8, sleighG);
+  mesh(new THREE.SphereGeometry(.36, 10, 8), M(0x6a3a1a), 0, 3.82, -.92, sleighG);
+  mesh(new THREE.BoxGeometry(.35, .5, .3), M(0x6a3a1a), 0, 3.4, -1.1, sleighG);
+  mesh(new THREE.TorusGeometry(.18, .06, 5, 8), M(0xd4213a), 0, 4.08, -.95, sleighG);
+  // lantern on a pole
+  mesh(new THREE.BoxGeometry(.1, 2, .1), gold, 1.05, 3, 1.5, sleighG);
+  mesh(new THREE.BoxGeometry(.35, .45, .35), new THREE.MeshBasicMaterial({ color: 0xffd27a }), 1.05, 4.1, 1.5, sleighG);
+  const lamp = new THREE.PointLight(0xffc070, 1.6, 34, 1.5); lamp.position.set(1.05, 4.2, 1.5); sleighG.add(lamp);
+  // a wooden toy reindeer pulling it
+  const deer = new THREE.Group(); deer.position.set(0, 0, 5); sleighG.add(deer);
+  const brown = M(0x8a5a2e);
+  mesh(new THREE.BoxGeometry(.9, .9, 2.2), brown, 0, 1.9, 0, deer);
+  const dn = mesh(new THREE.BoxGeometry(.5, 1.2, .55), brown, 0, 2.6, 1.05, deer); dn.rotation.x = .45;
+  mesh(new THREE.BoxGeometry(.5, .5, .9), brown, 0, 3.2, 1.45, deer);
+  mesh(new THREE.SphereGeometry(.14, 6, 4), B(0xff2a2a), 0, 3.15, 1.95, deer);
+  [-1, 1].forEach(s => { const a = mesh(new THREE.BoxGeometry(.07, .8, .07), gold, s * .2, 3.8, 1.3, deer); a.rotation.z = s * .5; const b = mesh(new THREE.BoxGeometry(.07, .45, .07), gold, s * .45, 4.1, 1.3, deer); b.rotation.z = -s * .4; });
+  [[-.3, .8], [.3, .8], [-.3, -.8], [.3, -.8]].forEach(([x, z]) => { const lg = new THREE.Group(); lg.position.set(x, 1.5, z); deer.add(lg); mesh(new THREE.BoxGeometry(.2, 1.5, .2), brown, 0, -.75, 0, lg); reindeerLegs.push(lg); });
+  [-.6, .6].forEach(x => { const r = mesh(new THREE.BoxGeometry(.05, .05, 3.6), gold, x, 1.9, -1.8, deer); });
+}
+
+/* ---------- viewmodel: musket and sabre ---------- */
+const vmScene = new THREE.Scene();
+const vmCam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .01, 10);
+vmScene.add(new THREE.HemisphereLight(0xe4ecff, 0x40281a, 1.05));
+const vmSun = new THREE.DirectionalLight(0xffe8c0, .8); vmSun.position.set(-1, 2, 1); vmScene.add(vmSun);
+const vmFlash = new THREE.PointLight(0xffb060, 0, 3, 2); vmFlash.position.set(.2, -.1, -1.1); vmScene.add(vmFlash);
+const gun = new THREE.Group(); vmScene.add(gun);
+const GUNPOS = new THREE.Vector3(.3, -.3, -.55);
+gun.position.copy(GUNPOS);
+{
+  const steel = M(0x2b2f3a, { metalness: .6, roughness: .35 }), gold = M(0xe8b84a, { metalness: .7, roughness: .3 }), wood = M(0x6a2a18);
+  const barrel = mesh(new THREE.CylinderGeometry(.03, .036, .95, 8), steel, 0, .04, -.38, gun); barrel.rotation.x = Math.PI / 2;
+  mesh(new THREE.BoxGeometry(.085, .11, .7), wood, 0, -.01, -.02, gun);
+  mesh(new THREE.BoxGeometry(.09, .18, .2), wood, 0, -.08, .3, gun);
+  [-.7, -.45, -.2].forEach(z => { const r = mesh(new THREE.CylinderGeometry(.05, .05, .035, 8), gold, 0, .03, z, gun); r.rotation.x = Math.PI / 2; });
+  const sl = mesh(new THREE.BoxGeometry(.16, .16, .45), M(0xb3122e), .05, -.12, .32, gun); sl.rotation.x = .2;
+  mesh(new THREE.BoxGeometry(.18, .18, .06), gold, .05, -.1, .1, gun);
+  mesh(new THREE.BoxGeometry(.13, .12, .14), M(0xf3ead6), .03, -.07, .02, gun);
+}
+const flashMesh = mesh(new THREE.OctahedronGeometry(.11), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .95 }), 0, .04, -.93, gun);
+flashMesh.scale.set(1, 1, 2.2); flashMesh.visible = false;
+// sabre held in the left hand
+const sabreArm = new THREE.Group(); vmScene.add(sabreArm);
+const SABREPOS = new THREE.Vector3(-.38, -.36, -.5);
+sabreArm.position.copy(SABREPOS);
+const sabre = new THREE.Group(); sabreArm.add(sabre);
+{
+  const steel = M(0xdfe6f2, { metalness: .8, roughness: .2 }), gold = M(0xe8b84a, { metalness: .7, roughness: .3 });
+  mesh(new THREE.BoxGeometry(.13, .13, .4), M(0xb3122e), 0, -.06, .22, sabreArm);
+  mesh(new THREE.BoxGeometry(.12, .11, .12), M(0xf3ead6), 0, 0, 0, sabre);
+  mesh(new THREE.BoxGeometry(.16, .03, .06), gold, 0, .06, 0, sabre);
+  const guard = mesh(new THREE.TorusGeometry(.07, .012, 4, 8, Math.PI), gold, .04, .04, 0, sabre); guard.rotation.y = Math.PI / 2;
+  const blade = mesh(new THREE.BoxGeometry(.018, .78, .045), steel, 0, .46, -.02, sabre); blade.rotation.x = -.06;
+  mesh(new THREE.ConeGeometry(.024, .1, 4), steel, 0, .89, -.05, sabre);
+}
+sabre.rotation.set(-.9, 0, -.25);
+const swish = mesh(new THREE.RingGeometry(.5, .95, 20, 1, -.3, 2.2), new THREE.MeshBasicMaterial({ color: 0xdff0ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }), 0, -.05, -.9, vmScene);
+
+/* ---------- audio ---------- */
+let ac = null, master = null, muted = false, nextNote = 0, noteIdx = 0, bellT = 0;
+function initAudio() {
+  if (ac) { ac.resume?.(); return; }
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination); } catch (e) { ac = null; }
+}
+function tone(f, d, type = 'square', v = .2, f2 = null, delay = 0) {
+  if (!ac || muted) return; const t = ac.currentTime + delay;
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .02);
+}
+let noiseBuf = null;
+function noise(d, v = .4, cut = 1800, delay = 0) {
+  if (!ac || muted) return; const t = ac.currentTime + delay;
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * .6, ac.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = cut;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + d);
+}
+const sfx = {
+  shot() { noise(.22, .55, 2200); tone(140, .16, 'sine', .45, 45); },
+  hit() { tone(1100, .06, 'square', .07, 1500); },
+  squeak() { tone(1900, .14, 'triangle', .14, 700); },
+  hurt() { tone(160, .25, 'sawtooth', .18, 70); },
+  pick() { tone(880, .12, 'sine', .2); tone(1320, .2, 'sine', .2, null, .1); },
+  reload() { noise(.04, .3, 4000); noise(.04, .3, 4000, .35); tone(600, .05, 'square', .05, null, .35); },
+  drum() { [0, .12, .24, .48].forEach(d => noise(.1, .35, 1200, d)); },
+  boom(big) { noise(big ? .9 : .5, big ? .8 : .55, 700); tone(big ? 70 : 110, big ? .8 : .4, 'sine', .5, 35); },
+  splat() { noise(.25, .45, 1400); tone(420, .18, 'triangle', .15, 180); },
+  swish() { noise(.14, .25, 5000); tone(900, .12, 'sine', .06, 300); },
+  bat() { tone(700, .08, 'square', .12, 1400); tone(1400, .18, 'triangle', .14, 2100, .05); },
+  whistle() { tone(1500, .9, 'sine', .05, 500); },
+  nut() { tone(500, .05, 'square', .05, 300); },
+  click() { tone(1800, .03, 'square', .06); tone(900, .04, 'square', .04, null, .04); },
+  bells() { [0, .07, .16].forEach((d, i) => tone([2637, 3136, 2794][i], .18, 'triangle', .035, null, d)); }
+};
+const tune = [64, 67, 71, 76, 74, 71, 67, 71, 62, 66, 69, 74, 72, 69, 66, 69, 60, 64, 67, 72, 71, 67, 64, 67, 59, 63, 66, 71, 69, 66, 63, 59];
+function music() {
+  NUTM.tick(); return; // the shared Nutcracker music below takes over
+  if (!ac || muted || state !== 'play') return;
+  while (nextNote < ac.currentTime + .25) {
+    if (nextNote < ac.currentTime) nextNote = ac.currentTime + .02;
+    const m = tune[noteIdx % tune.length], f = 440 * Math.pow(2, (m - 69) / 12);
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f * 2;
+    g.gain.setValueAtTime(.045, nextNote); g.gain.exponentialRampToValueAtTime(.001, nextNote + .8); o.connect(g); g.connect(master); o.start(nextNote); o.stop(nextNote + .9);
+    nextNote += .2; noteIdx++;
+  }
+}
+
+/* ---------- player & input ---------- */
+const P = { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0, s: 0, d: 0, yaw: Math.PI, pitch: 0, heading: Math.PI, hp: 100, r: 1, ground: true, ammo: 8, reload: 0, cd: 0, rock: 0, kick: 0, shake: 0, swing: 0, swingCd: 0, autoSide: 1, bumpT: 0, farT: 0 };
+const keys = {};
+let firing = false, joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, look = { id: null, lx: 0, ly: 0 }, mouseLook = false, locked = false, lockTried = false;
+let state = 'menu', time = 0, wrecked = 0, bannerT = 0, subT = 0, phase = 'ride1', checkpoint = null, best = 0;
+
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (state !== 'play') return;
+  if (e.code === 'Space') { jump(); e.preventDefault(); }
+  if (e.code === 'KeyR') startReload();
+  if (e.code === 'KeyF' || e.code === 'KeyE') swing();
+  if (e.code === 'KeyM') { muted = !muted; hint(muted ? 'Sound off' : 'Sound on'); }
+  if (e.code === 'KeyP') pause();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+
+const pad = $('pad');
+pad.addEventListener('contextmenu', e => e.preventDefault());
+function tryLock() {
+  if (isTouch || !pad.requestPointerLock) return;
+  try { const r = pad.requestPointerLock(); if (r && r.catch) r.catch(() => { mouseLook = true; }); } catch (e) { mouseLook = true; }
+  lockTried = true;
+}
+document.addEventListener('pointerlockchange', () => {
+  locked = document.pointerLockElement === pad;
+  if (locked) mouseLook = false;
+  else if (state === 'play' && !isTouch && lockTried) pause();
+});
+document.addEventListener('pointerlockerror', () => { mouseLook = true; hint('Drag the mouse to look, click to fire'); });
+
+pad.addEventListener('pointerdown', e => {
+  if (state !== 'play') return;
+  if (e.pointerType === 'mouse') {
+    if (isTouch) setTouch(false);
+    if (!locked && !mouseLook && !lockTried) tryLock();
+    if (e.button === 0) firing = true;
+    if (e.button === 2) swing();
+    look.id = 'm'; look.lx = e.clientX; look.ly = e.clientY;
+    return;
+  }
+  if (!isTouch) setTouch(true);
+  e.preventDefault();
+  if (e.clientX < innerWidth * .45 && joy.id === null) {
+    joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0;
+    const s = $('stick'); s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.style.opacity = 1; $('knob').style.transform = '';
+  } else if (look.id === null) { look.id = e.pointerId; look.lx = e.clientX; look.ly = e.clientY; }
+});
+pad.addEventListener('pointermove', e => {
+  if (state !== 'play') return;
+  if (e.pointerType === 'mouse') {
+    if (locked) turn(e.movementX * .0022, e.movementY * .0022);
+    else if (look.id === 'm' && e.buttons) { turn((e.clientX - look.lx) * .005, (e.clientY - look.ly) * .005); look.lx = e.clientX; look.ly = e.clientY; }
+    return;
+  }
+  if (e.pointerId === joy.id) {
+    let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), m = 55;
+    if (d > m) { dx *= m / d; dy *= m / d; }
+    joy.x = dx / m; joy.y = dy / m; $('knob').style.transform = `translate(${dx}px,${dy}px)`;
+  } else if (e.pointerId === look.id) { turn((e.clientX - look.lx) * .0065, (e.clientY - look.ly) * .0065); look.lx = e.clientX; look.ly = e.clientY; }
+});
+function endPtr(e) {
+  if (e.pointerType === 'mouse') { if (e.button === 0) firing = false; look.id = null; return; }
+  if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; $('stick').style.opacity = 0; }
+  if (e.pointerId === look.id) look.id = null;
+}
+pad.addEventListener('pointerup', endPtr); pad.addEventListener('pointercancel', endPtr);
+addEventListener('blur', () => { firing = false; for (const k in keys) keys[k] = false; });
+
+const fireB = $('tFire'); let fireLook = null;
+fireB.addEventListener('pointerdown', e => { e.preventDefault(); firing = true; fireLook = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { fireB.setPointerCapture(e.pointerId); } catch (_) {} });
+fireB.addEventListener('pointermove', e => { if (fireLook && e.pointerId === fireLook.id) { turn((e.clientX - fireLook.x) * .0055, (e.clientY - fireLook.y) * .0055); fireLook.x = e.clientX; fireLook.y = e.clientY; } });
+const fireUp = () => { firing = false; fireLook = null; };
+fireB.addEventListener('pointerup', fireUp); fireB.addEventListener('pointercancel', fireUp);
+$('tSword').addEventListener('pointerdown', e => { e.preventDefault(); swing(); });
+$('tJump').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+$('tReload').addEventListener('pointerdown', e => { e.preventDefault(); startReload(); });
+$('tPause').addEventListener('pointerdown', e => { e.preventDefault(); pause(); });
+
+function turn(dx, dy) { dx *= ARMS.sens(); dy *= ARMS.sens(); P.yaw -= dx; P.pitch = clamp(P.pitch - dy, -1.3, 1.3); }
+function jump() { if (P.ground) { P.vy = 8; P.ground = false; } }
+function setTouch(on) {
+  isTouch = on; $('touch').hidden = !on;
+  $('keys').innerHTML = (on
+    ? [['Let go', 'your horse keeps pace where you leave it, then eases back beside Clara'], ['Left thumb', 'drag to ride where you like'], ['Right thumb', 'drag to look around'], ['FIRE', 'hold to shoot, drag it to aim'], ['SABRE', 'swing to bat bombs back at the rats'], ['HOP', 'jump the rocking horse'], ['LOAD', 'reload (also automatic)'], ['Red X', 'Clara is in the way, so the musket holds fire'], ['AIM', 'raise the sights for a steadier shot'], ['ORN', 'hold to aim on the arc, let go to throw']]
+    : [['Hands off', 'your horse keeps pace where you leave it, then eases back beside Clara'], ['WASD', 'ride where you like'], ['Mouse', 'look'], ['Click', 'fire (hold for more)'], ['Z', 'raise the sights: steadier aim'], ['Right click / F', 'swing the sabre, bats bombs back'], ['Space', 'hop'], ['Shift', 'gallop'], ['R', 'reload'], ['Red X', 'Clara is in the way, so the musket holds fire'], ['G (hold)', 'aim an ornament grenade on the arc, let go to throw'], ['M / P', 'mute / pause']]
+  ).map(([k, v]) => `<b>${k}</b><span>${v}</span>`).join('');
+}
+setTouch(isTouch);
+
+function hint(t) { const h = $('hint'); h.textContent = t; clearTimeout(hint.t); hint.t = setTimeout(() => h.textContent = '', 2500); }
+function banner(t, sub = '', dur = 2.6) { const b = $('banner'); b.innerHTML = ''; b.append(t); if (sub) { const s = document.createElement('small'); s.textContent = sub; b.append(s); } b.style.opacity = 1; bannerT = dur; }
+const said = {};
+function clara(line, key, dur = 3.2) {
+  if (key) { if (said[key]) return; said[key] = 1; }
+  const s = $('sub'); s.innerHTML = '<b>Clara:</b> '; s.append(line); s.style.opacity = 1; subT = dur;
+}
+
+/* ---------- effects ---------- */
+const parts = [], partGeo = new THREE.BoxGeometry(.16, .16, .16);
+function burst(p, color, n = 10, sp = 5, size = 1) {
+  for (let i = 0; i < n; i++) {
+    let q = parts.find(q => !q.m.visible);
+    if (!q) { if (parts.length > 220) break; q = { m: mesh(partGeo, new THREE.MeshBasicMaterial({ color })) }; parts.push(q); }
+    q.m.material.color.setHex(color); q.m.visible = true; q.m.position.copy(p); q.m.scale.setScalar(size * rnd(.6, 1.4));
+    q.v = new THREE.Vector3(rnd(-1, 1), rnd(.2, 1.4), rnd(-1, 1)).multiplyScalar(sp); q.life = rnd(.35, .9);
+  }
+}
+const tracers = [];
+function tracer(a, b) {
+  let t = tracers.find(t => !t.l.visible);
+  if (!t) { const g = new THREE.BufferGeometry().setFromPoints([a, b]); t = { l: new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xffe0a0, transparent: true })) }; scene.add(t.l); tracers.push(t); }
+  const pos = t.l.geometry.attributes.position; pos.setXYZ(0, a.x, a.y, a.z); pos.setXYZ(1, b.x, b.y, b.z); pos.needsUpdate = true; t.l.geometry.computeBoundingSphere();
+  t.l.visible = true; t.life = .07; t.l.material.opacity = 1;
+}
+const flashes = [];
+const flashGeo = new THREE.SphereGeometry(1, 10, 8);
+function blast(p, r, color) {
+  const m = mesh(flashGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .8, depthWrite: false }), p.x, Math.max(.5, p.y), p.z);
+  flashes.push({ m, t: 0, r });
+}
+
+/* ---------- rats ---------- */
+const pinkM = M(0xe99aac), eyeM = B(0xff2230), steelM = M(0xc8ccd6, { metalness: .7, roughness: .3 }), shakoM = M(0x1d2a5a);
+const cranM = M(0xc0102a, { roughness: .35, emissive: 0x3a0008 }), sugarM = M(0xffffff);
+const furMats = {};
+const G = {
+  body: new THREE.IcosahedronGeometry(.6, 0), head: new THREE.ConeGeometry(.38, .85, 6), ear: new THREE.CylinderGeometry(.26, .26, .06, 8),
+  eye: new THREE.SphereGeometry(.065, 5, 4), nose: new THREE.SphereGeometry(.09, 5, 4), tail: new THREE.CylinderGeometry(.025, .05, 1.3, 4),
+  foot: new THREE.SphereGeometry(.12, 5, 4), sword: new THREE.BoxGeometry(.04, .05, .7), bomb: new THREE.IcosahedronGeometry(.32, 1),
+  xbar: new THREE.BoxGeometry(.2, .045, .03), tongue: new THREE.BoxGeometry(.13, .04, .32).translate(0, 0, .16)
+};
+const xM = B(0x111111), tongueM = M(0xff5a7a);
+G.head.rotateX(Math.PI / 2);
+function buildRat(col, role) {
+  const fur = furMats[col] || (furMats[col] = M(col));
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const b = mesh(G.body, fur, 0, .62, 0, body); b.scale.set(.85, .85, 1.1);
+  const tail = mesh(G.tail, pinkM, 0, .5, -1.1, body); tail.rotation.x = -1.2;
+  [[-.3, .3], [.3, .3], [-.3, -.35], [.3, -.35]].forEach(([x, z]) => mesh(G.foot, pinkM, x, .1, z, body));
+  const h = new THREE.Group(); h.position.set(0, 1.0, .55); body.add(h);
+  mesh(G.head, fur, 0, 0, .3, h); mesh(G.nose, pinkM, 0, 0, .74, h);
+  const eyes = [], xs = [];
+  [-1, 1].forEach(s => { const e = mesh(G.ear, fur, s * .24, .3, .05, h); e.rotation.x = Math.PI / 2; const ei = mesh(G.ear, pinkM, s * .24, .3, .09, h); ei.rotation.x = Math.PI / 2; ei.scale.set(.65, 1, .65); eyes.push(mesh(G.eye, eyeM, s * .14, .11, .38, h));
+    [-1, 1].forEach(t => { const x = mesh(G.xbar, xM, s * .15, .12, .43, h); x.rotation.z = t * .785; x.rotation.y = s * .35; x.visible = false; xs.push(x); }); });
+  const tongue = mesh(G.tongue, tongueM, .05, -.13, .72, h); tongue.rotation.x = .9; tongue.visible = false;
+  if (role === 'gunner' || role === 'bomber') { mesh(new THREE.CylinderGeometry(.2, .22, .34, 6), shakoM, 0, 1.42, .55, body); const c = mesh(G.bomb, cranM, .46, .95, .45, body); c.scale.setScalar(.8); }
+  else mesh(G.sword, steelM, .42, .72, .6, body);
+  g.userData.dead = { eyes, xs, tongue, body };
+  return { g, body };
+}
+// death: pop up, flip onto the back with feet in the air, X eyes, tongue out, then fade away
+const corpses = [];
+function ratDeath(g, vx = 0, vz = 0) {
+  scene.attach(g);
+  const u = g.userData.dead; if (!u || u.done) return; u.done = true;
+  u.eyes.forEach(e => e.visible = false); u.xs.forEach(x => x.visible = true); u.tongue.visible = true;
+  u.body.position.set(0, 0, 0); u.body.rotation.set(0, 0, 0); u.body.scale.setScalar(1);
+  const mats = [];
+  g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); } });
+  const sc = g.scale.x;
+  corpses.push({ g, mats, sc, vx: vx + rnd(-2, 2), vz: vz + rnd(-2, 2), vy: rnd(6.5, 8), t: 0, roll: Math.random() < .5 ? -1 : 1, rest: 1.05 * sc, ph: Math.random() * 6, feet: u.body.children.filter(c => c.geometry === G.foot) });
+}
+function updateCorpses(dt) {
+  for (let i = corpses.length - 1; i >= 0; i--) {
+    const c = corpses[i]; c.t += dt; const g = c.g;
+    const flip = Math.min(1, c.t / .55);
+    g.rotation.z = c.roll * Math.PI * (1 - Math.pow(1 - flip, 3));
+    const floor = c.rest * flip;
+    c.vy -= 22 * dt; g.position.y += c.vy * dt;
+    if (g.position.y <= floor) { g.position.y = floor; if (c.vy < -3) { c.vy *= -.25; } else c.vy = 0; c.vx *= .8; c.vz *= .8; }
+    g.position.x += c.vx * dt; g.position.z += c.vz * dt;
+    if (c.t > .6 && c.t < 1.6) c.feet.forEach((f, k) => f.position.y = .1 - Math.abs(Math.sin(c.t * 18 + k)) * .08 * (1.6 - c.t));
+    if (c.t > 1.7) { const o = Math.max(0, 1 - (c.t - 1.7) / .9); c.mats.forEach(m => m.opacity = o); }
+    if (c.t > 2.6) { scene.remove(g); c.mats.forEach(m => m.dispose()); corpses.splice(i, 1); }
+  }
+}
+
+/* ---------- gingerbread sleds ---------- */
+const ginger = M(0xa0602a), icing = M(0xfdfdfd), candyCols = [0xd4213a, 0x2fbf6a, 0xffd23a, 0x3a8bff, 0xff7ad8];
+const flameMat = new THREE.MeshBasicMaterial({ color: 0xffa030 });
+const stripeTex = canvasTex(64, 16, (g) => { for (let x = 0; x < 64; x += 16) { g.fillStyle = '#f4f4f4'; g.fillRect(x, 0, 8, 16); g.fillStyle = '#d4213a'; g.fillRect(x + 8, 0, 8, 16); } });
+function buildSled(kind) {
+  const g = new THREE.Group(), tilt = new THREE.Group(); g.add(tilt);
+  const W = kind === 'war' ? 4.6 : kind === 'ram' ? 1.8 : 2.4, Lg = kind === 'war' ? 8.5 : kind === 'ram' ? 3.2 : 4.2;
+  mesh(new THREE.BoxGeometry(W, .4, Lg), ginger, 0, .55, 0, tilt);
+  [-1, 1].forEach(s => { mesh(new THREE.BoxGeometry(.12, .1, Lg), icing, s * W / 2, .78, 0, tilt); mesh(new THREE.BoxGeometry(.2, .2, Lg + .4), M(0xd4213a), s * (W / 2 - .25), .15, 0, tilt); });
+  for (let z = -Lg / 2 + .5; z < Lg / 2; z += .9) mesh(new THREE.BoxGeometry(W - .3, .06, .1), icing, 0, .77, z, tilt);
+  const curl = mesh(new THREE.TorusGeometry(.55, .2, 6, 10, Math.PI), ginger, 0, 1.0, Lg / 2, tilt); curl.rotation.y = Math.PI / 2;
+  for (let i = 0; i < (kind === 'war' ? 8 : 3); i++) mesh(new THREE.ConeGeometry(.2, .3, 6), M(candyCols[i % 5], { roughness: .3 }), (i % 2 ? 1 : -1) * (W / 2 - .1), .95, -Lg / 2 + .6 + i * (Lg - 1.2) / Math.max(1, (kind === 'war' ? 7 : 2)), tilt);
+  // a sparkler rocket pushes it along
+  const rk = mesh(new THREE.CylinderGeometry(.22, .22, 1.1, 8), new THREE.MeshStandardMaterial({ map: stripeTex }), 0, 1.0, -Lg / 2 - .2, tilt); rk.rotation.x = Math.PI / 2;
+  const fl = mesh(new THREE.ConeGeometry(.24, 1.1, 6), flameMat, 0, 1.0, -Lg / 2 - 1.2, tilt); fl.rotation.x = -Math.PI / 2;
+  const sled = { kind, g, tilt, flame: fl, W, Lg, riders: [], spheres: [] };
+  if (kind === 'war') {
+    [-1, 1].forEach(s => { mesh(new THREE.BoxGeometry(.3, 1.2, Lg - 1), ginger, s * (W / 2 - .2), 1.35, 0, tilt); mesh(new THREE.BoxGeometry(.34, .14, Lg - 1), icing, s * (W / 2 - .2), 2.0, 0, tilt); });
+    mesh(new THREE.BoxGeometry(W - .4, 1.2, .3), ginger, 0, 1.35, Lg / 2 - .6, tilt);
+    const cannon = mesh(new THREE.CylinderGeometry(.35, .5, 2.4, 10), M(0x2b2f3a, { metalness: .6 }), 0, 2.2, .8, tilt); cannon.rotation.x = Math.PI / 2 - .5;
+    mesh(new THREE.BoxGeometry(1.2, .8, 1.2), M(0x6a2a18), 0, 1.4, .4, tilt);
+    const flag = mesh(new THREE.PlaneGeometry(1.4, .9), new THREE.MeshBasicMaterial({ color: 0x4a1a6a, side: THREE.DoubleSide }), .7, 4.2, -3.2, tilt);
+    mesh(new THREE.BoxGeometry(.08, 3.4, .08), M(0x3a2010), 0, 3, -3.2, tilt);
+    sled.cannon = cannon;
+  }
+  if (kind === 'ram') {
+    const ch = mesh(new THREE.CylinderGeometry(.55, .55, 1.7, 12), new THREE.MeshStandardMaterial({ map: stripeTex, roughness: .4 }), 0, 1.25, 1.15, tilt); ch.rotation.z = Math.PI / 2;
+    const fuse = mesh(new THREE.SphereGeometry(.12, 6, 4), new THREE.MeshBasicMaterial({ color: 0xfff0a0 }), 0, 1.9, 1.15, tilt);
+    sled.fuse = fuse;
+  }
+  return sled;
+}
+function addRider(sled, role, lx, lz, sc, hp = 1) {
+  const col = role === 'driver' ? 0x4a4a55 : role === 'ram' ? 0x3a3a42 : 0x6d7380;
+  const { g, body } = buildRat(col, role === 'ram' ? 'driver' : role);
+  g.scale.setScalar(sc); g.position.set(lx, .72, lz); sled.tilt.add(g);
+  const r = { role, g, body, hp, alive: true, sc, lx, lz, shoot: rnd(1.8, 3.2), ph: Math.random() * 6 };
+  sled.riders.push(r); return r;
+}
+
+const sleds = [], footRats = [];
+let war = null, rampFlash = 0;
+const tmpP = {};
+function spawnSled(kind, from) {
+  const S = buildSled(kind); scene.add(S.g);
+  const side = Math.random() < .5 ? -1 : 1;
+  Object.assign(S, { side, hp: kind === 'war' ? 26 : kind === 'ram' ? 2 : 4, maxHp: kind === 'war' ? 26 : 4, crash: 0, slotT: 0, relS: 0, laneD: 0, vs: 0, vd: 0, spin: 0, gone: false, life: 0, from });
+  if (kind === 'raider') { addRider(S, 'driver', 0, 1.0, 1.15, 1); addRider(S, 'gunner', 0, -1.0, 1.15, 1); }
+  if (kind === 'ram') addRider(S, 'ram', 0, -.6, 1.3, 1);
+  if (kind === 'war') { addRider(S, 'driver', 0, 2.8, 1.25, 2); addRider(S, 'gunner', -1.2, -1.4, 1.2, 1); addRider(S, 'gunner', 1.2, -1.4, 1.2, 1); addRider(S, 'bomber', 0, -3.0, 1.2, 1); S.cannonT = 3; }
+  if (from === 'behind') { S.s = sleigh.s - rnd(60, 80); S.d = side * rnd(5, 13); S.vs = sleigh.speed + 6; }
+  else if (from === 'ahead') { S.s = sleigh.s + rnd(35, 45); S.d = side * 26; S.vs = sleigh.speed * .6; }
+  else { S.s = sleigh.s + rnd(-6, 30); S.d = side * 27; S.vs = sleigh.speed; }
+  S.s = Math.max(1, S.s);
+  reslot(S); sleds.push(S);
+  if (kind === 'war') { war = S; $('boss').hidden = false; updBoss(); }
+  placeSled(S, 0);
+  return S;
+}
+function reslot(S) {
+  if (S.kind === 'war') { S.relS = rnd(2, 8); S.laneD = S.side * rnd(13, 16); S.slotT = rnd(6, 9); return; }
+  if (S.kind === 'ram') { S.relS = 0; S.laneD = S.side * 2.6; S.slotT = 99; return; }
+  S.relS = pick([-16, -9, -4, 5, 11]); S.laneD = S.side * rnd(8, 16); S.slotT = rnd(5, 9);
+  if (Math.random() < .25) S.side *= -1;
+}
+function placeSled(S, dt) {
+  pathPos(S.s, S.d, tmpP);
+  const wx = tmpP.tx * S.vs - tmpP.tz * S.vd, wz = tmpP.tz * S.vs + tmpP.tx * S.vd;
+  S.g.position.set(tmpP.x, 0, tmpP.z);
+  if (!S.crash) S.g.rotation.y = Math.atan2(wx, wz);
+  S.wx = wx; S.wz = wz;
+}
+function updBoss() { $('bossI').style.width = (war ? Math.max(0, war.hp / war.maxHp) * 100 : 0) + '%'; }
+
+/* ---------- Clara's sleigh state ---------- */
+const sleigh = { s: 12, d: 0, speed: 0, hp: 100, hitT: 0, wx: 0, wz: 0, x: 0, z: 0 };
+
+/* ---------- projectiles: nuts, sugar cranberry bombs, cheese cannonballs ---------- */
+const shots = [], nutGeo = new THREE.IcosahedronGeometry(.26, 0), nutM = M(0x7a4a22, { emissive: 0x401800 }), cheeseGeo = new THREE.CylinderGeometry(.6, .6, .45, 3), cheeseM = M(0xf2c230);
+const ringGeo = new THREE.RingGeometry(.85, 1, 28), v3 = new THREE.Vector3(), dirV = new THREE.Vector3(), mzl = new THREE.Vector3();
+function targetOf(S) { // the rats pick Clara most of the time, you when you're close
+  const dP = Math.hypot(P.x - S.g.position.x, P.z - S.g.position.z);
+  return (dP < 28 && Math.random() < .45) ? { x: P.x, z: P.z, y: P.y + 2.9, vx: P.vx, vz: P.vz, who: 'player' } : { x: sleigh.x, z: sleigh.z, y: 1.6, vx: sleigh.wx, vz: sleigh.wz, who: 'sleigh' };
+}
+function fireNut(from, T) {
+  const sp = 36, dx = T.x - from.x, dz = T.z - from.z, t = Math.hypot(dx, dz) / sp;
+  v3.set(T.x + T.vx * t - from.x, T.y - from.y, T.z + T.vz * t - from.z).normalize();
+  v3.applyAxisAngle(new THREE.Vector3(0, 1, 0), rnd(-.05, .05)); v3.y += rnd(-.03, .03);
+  const m = mesh(nutGeo, nutM, from.x, from.y, from.z);
+  shots.push({ kind: 'nut', m, v: v3.clone().multiplyScalar(sp), g: 0, life: 3, r: .3 });
+  sfx.nut();
+}
+function lob(from, T, kind = 'bomb', friendly = false, owner = null) {
+  const tt = kind === 'cheese' ? rnd(1.4, 1.8) : rnd(1.35, 1.75);
+  const err = friendly ? .6 : 2.2;
+  const tx = T.x + T.vx * tt + rnd(-err, err), tz = T.z + T.vz * tt + rnd(-err, err), ty = friendly ? (T.y || 0) : 0;
+  const v = new THREE.Vector3((tx - from.x) / tt, (ty - from.y + .5 * GRAV * tt * tt) / tt, (tz - from.z) / tt);
+  const m = mesh(kind === 'cheese' ? cheeseGeo : G.bomb, kind === 'cheese' ? cheeseM : cranM, from.x, from.y, from.z);
+  if (kind === 'bomb') { const sug = mesh(new THREE.IcosahedronGeometry(.34, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }), 0, 0, 0, m); m.scale.setScalar(1.3); }
+  let ring = null;
+  if (!friendly) { ring = mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xff3050, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false }), tx, .12, tz); ring.rotation.x = -Math.PI / 2; ring.scale.setScalar(kind === 'cheese' ? 3.4 : 4.2); }
+  const s = { kind, m, v, g: GRAV, life: 6, r: kind === 'cheese' ? .7 : .55, ring, friendly, owner, tt: 0 };
+  shots.push(s);
+  if (kind === 'bomb' && !friendly) { sfx.whistle(); clara('Sugar cranberry bombs! Shoot them down or bat them back!', 'bomb', 3.6); }
+  return s;
+}
+function blowUp(p, radius, dmgP, dmgS, color = 0xd4213a, friendly = false) {
+  blast(p, radius, color); burst(new THREE.Vector3(p.x, Math.max(.5, p.y), p.z), color, 16, 8, 1.2); burst(new THREE.Vector3(p.x, .8, p.z), 0xffffff, 10, 6, .9);
+  sfx.boom(radius > 5);
+  const dp = Math.hypot(P.x - p.x, P.z - p.z, (P.y + 2.4) - p.y);
+  if (dmgP && dp < radius) { hurtPlayer(dmgP * (1 - dp / radius * .6)); }
+  const ds = Math.hypot(sleigh.x - p.x, sleigh.z - p.z);
+  if (dmgS && ds < radius + 1.5) hurtSleigh(dmgS * (1 - ds / (radius + 1.5) * .5));
+  if (friendly || dmgS === 0) for (const S of sleds) {
+    if (S.crash || S.gone) continue;
+    const d = Math.hypot(S.g.position.x - p.x, S.g.position.z - p.z);
+    if (d < radius + S.Lg * .4) {
+      if (S.kind === 'war') { S.hp -= friendly ? 7 : 3; updBoss(); S.riders.filter(r => r.alive && r.role !== 'driver').slice(0, 1).forEach(r => killRider(S, r)); if (S.hp <= 0) wreck(S); }
+      else wreck(S);
+    }
+  }
+  for (const f of footRats) if (!f.dead && Math.hypot(f.x - p.x, f.z - p.z) < radius + .8) killFoot(f);
+}
+
+/* ---------- sugar plums ---------- */
+const plums = [], plumGeo = new THREE.IcosahedronGeometry(.5, 1), plumM = M(0x8a3ad8, { emissive: 0x3a1060, roughness: .3, flatShading: false }), leafM = M(0x3a9a4a);
+function dropPlum(x, z, y = 1.6) {
+  const g = new THREE.Group(); mesh(plumGeo, plumM, 0, 0, 0, g); const l = mesh(new THREE.ConeGeometry(.14, .4, 4), leafM, .1, .5, 0, g); l.rotation.z = -.5;
+  g.position.set(x, y, z); scene.add(g); plums.push({ g, x, z, y, t: 0 });
+}
+
+/* ---------- combat ---------- */
+function startReload() { if (P.reload > 0 || P.ammo === 8 || state !== 'play') return; if (!KIT.canReload('musket')) { KIT.dry('musket'); return; } P.reload = 1.15; sfx.reload(); $('ammoS').textContent = 'reloading'; }
+let flashT = 0;
+const wp = new THREE.Vector3();
+function targets() { // every shootable thing as a sphere
+  const out = [];
+  scene.updateMatrixWorld();
+  for (const S of sleds) {
+    if (S.crash || S.gone) continue;
+    for (const r of S.riders) if (r.alive) { r.g.getWorldPosition(wp); out.push({ p: wp.clone().setY(wp.y + .85 * r.sc), r: .75 * r.sc, hit: at => hitRider(S, r, at) }); }
+    const n = S.kind === 'war' ? 3 : 1, step = S.kind === 'war' ? 2.8 : 0;
+    for (let k = 0; k < n; k++) { wp.set(0, .9, (k - (n - 1) / 2) * step); S.tilt.localToWorld(wp); out.push({ p: wp.clone(), r: S.kind === 'war' ? 2.3 : 1.35, board: true, hit: at => hitBoard(S, at) }); }
+    if (S.kind === 'ram') { wp.set(0, 1.25, 1.15); S.tilt.localToWorld(wp); out.push({ p: wp.clone(), r: 1, hit: () => rammerBoom(S) }); }
+  }
+  for (const s of shots) if (s.kind === 'bomb' && !s.friendly) out.push({ p: s.m.position.clone(), r: 1.0, hit: () => popBomb(s) });
+  for (const f of footRats) if (!f.dead) out.push({ p: new THREE.Vector3(f.x, 1 * f.sc, f.z), r: .8 * f.sc, hit: at => { burst(at, 0xf3ead6, 7, 4, .8); if (--f.hp <= 0) killFoot(f); } });
+  return out;
+}
+function raySphere(o, d, c, r) {
+  const ox = o.x - c.x, oy = o.y - c.y, oz = o.z - c.z;
+  const b = ox * d.x + oy * d.y + oz * d.z, cc = ox * ox + oy * oy + oz * oz - r * r, disc = b * b - cc;
+  if (disc < 0) return -1; const t = -b - Math.sqrt(disc); return t > 0 ? t : (cc < 0 ? 0 : -1);
+}
+// does a shot along this line hit Clara's sleigh (or her reindeer) first? returns distance or -1
+const cA = new THREE.Vector3(), cB = new THREE.Vector3();
+function claraHit(o, d) {
+  sleighG.updateMatrixWorld(); cA.set(0, 2, -.3); sleighG.localToWorld(cA); cB.set(0, 2.3, 5); sleighG.localToWorld(cB);
+  const a = raySphere(o, d, cA, 2.3), b = raySphere(o, d, cB, 1.3);
+  return a < 0 ? b : b < 0 ? a : Math.min(a, b);
+}
+let blockedT = 0;
+function fire() {
+  if (P.reload > 0 || P.cd > 0) return;
+  if (P.ammo <= 0) { startReload(); return; }
+  // the red X: the musket won't fire while Clara is in the line of fire
+  camera.getWorldDirection(dirV);
+  if (claraHit(camera.position, dirV) >= 0) {
+    if (time > blockedT) { blockedT = time + .6; sfx.click(); hint('Clara is in the way'); }
+    return;
+  }
+  P.ammo--; P.cd = .27; P.kick = 1; P.shake = Math.max(P.shake, .05);
+  ARMS.sound('musket'); flashMesh.visible = true; flashMesh.rotation.z = Math.random() * 3; flashL.intensity = 2.5; vmFlash.intensity = 3; flashT = .05;
+  const o = camera.position.clone();
+  camera.getWorldDirection(dirV);
+  const sp = ARMS.spread('musket', .01, ARMS.aimDist(o, dirV)); dirV.x += rnd(-sp, sp); dirV.y += rnd(-sp, sp); dirV.z += rnd(-sp, sp); dirV.normalize();
+  let bt = dirV.y < 0 ? -o.y / dirV.y : 300; bt = Math.min(bt, 300);
+  const T = targets(); let best = null;
+  const tc = claraHit(o, dirV); if (tc >= 0 && tc < bt) bt = tc;
+  // prefer riders and bombs over the board they sit on
+  for (const t of T) { const tt = raySphere(o, dirV, t.p, t.r); if (tt >= 0 && (tt < bt - (best && best.board && !t.board ? -1.2 : 0) || (best && best.board && !t.board && tt < bt + 1.2))) { bt = tt; best = t; } }
+  if (!best && isTouch && tc < 0) { // gentle aim assist on phones
+    let ba = .09;
+    for (const t of T) { v3.subVectors(t.p, o); const dist = v3.length(); v3.normalize(); const ang = Math.acos(clamp(v3.dot(dirV), -1, 1)) - Math.atan(t.r / dist); if (ang < ba) { ba = ang; best = t; bt = dist; } }
+    if (best) dirV.subVectors(best.p, o).normalize();
+  }
+  const end = o.clone().addScaledVector(dirV, bt);
+  mzl.set(.3, -.26, -1.4).applyQuaternion(camera.quaternion).add(o);
+  tracer(mzl, end);
+  if (!best && tc >= 0 && Math.abs(bt - tc) < 1e-6) burst(end, 0xffffff, 4, 2, .5); // a graze off the sleigh does no harm
+  else if (best) { best.hit(end); sfx.hit(); $('cross').classList.add('hit'); clearTimeout(fire.t); fire.t = setTimeout(() => $('cross').classList.remove('hit'), 110); }
+  else burst(end, 0xffffff, 6, 3, .7);
+  if (P.ammo === 0) setTimeout(startReload, 180);
+  updHud();
+}
+function hitRider(S, r, at) { burst(at, 0xf3ead6, 7, 4, .8); if (--r.hp <= 0) killRider(S, r); }
+function killRider(S, r) {
+  if (!r.alive) return;
+  r.alive = false; sfx.squeak();
+  r.g.getWorldPosition(wp); burst(wp.clone().setY(wp.y + .8), 0xffffff, 8, 5, .8);
+  ratDeath(r.g, (S.wx || 0) * .6, (S.wz || 0) * .6);
+  KIT.drop({ x: wp.x, y: 0, z: wp.z });
+  if (S.kind === 'raider') { if (r.role === 'driver') wreck(S); else { S.peel = true; S.laneD = S.side * 21; S.relS = -60; } }
+  if (S.kind === 'ram') rammerBoom(S);
+  if (S.kind === 'war' && !S.riders.some(x => x.alive && x.role !== 'driver')) clara('The gunners are down! Now break that sled apart!', 'wargun');
+}
+function hitBoard(S, at) {
+  burst(at, 0xa0602a, 6, 4, .9);
+  S.hp -= 1; if (S === war) updBoss();
+  if (S.hp <= 0) wreck(S);
+}
+function wreck(S) {
+  if (S.crash || S.gone) return;
+  S.crash = 1; S.spin = (Math.random() < .5 ? -1 : 1) * rnd(4, 7); wrecked++;
+  S.riders.forEach(r => { if (r.alive) { r.alive = false; ratDeath(r.g, (S.wx || 0) * .5, (S.wz || 0) * .5); } });
+  burst(S.g.position.clone().setY(1), 0xa0602a, 18, 7, 1.3); burst(S.g.position.clone().setY(1), 0xffffff, 10, 5, 1);
+  S.flame.visible = false; sfx.boom(S.kind === 'war');
+  if (S.kind !== 'ram' && Math.random() < .3) dropPlum(S.g.position.x, S.g.position.z);
+  KIT.drop({ x: S.g.position.x, y: 0, z: S.g.position.z });
+  if (S === war) {
+    blast(S.g.position.clone().setY(2), 9, 0xffa040); war = null; $('boss').hidden = true;
+    banner('War sled wrecked!', 'The road to the bridge is open', 3); clara('You did it! Over the bridge, quick!', 'warwin');
+    sleds.forEach(o => o !== S && !o.crash && wreck(o));
+  }
+  updHud();
+}
+function rammerBoom(S) {
+  if (S.crash || S.gone) return;
+  const p = S.g.position.clone().setY(1.2);
+  S.riders.forEach(r => r.alive && (r.alive = false, ratDeath(r.g, (S.wx || 0) * .5, (S.wz || 0) * .5)));
+  wreck(S);
+  blowUp(p, 6, 0, 0, 0xff3a50, true);
+}
+function popBomb(s) { // shot down in the air
+  s.dead = true; blowUp(s.m.position.clone(), 3.6, 0, 0, 0xd4213a, true); sfx.splat();
+}
+function hurtPlayer(n) {
+  if (state !== 'play') return;
+  P.hp = Math.max(0, P.hp - n); P.shake = .25; sfx.hurt();
+  const h = $('hurt'); h.style.transition = 'none'; h.style.opacity = .9; requestAnimationFrame(() => { h.style.transition = 'opacity .5s'; h.style.opacity = 0; });
+  updHud(); if (P.hp <= 0) endGame('player');
+}
+function hurtSleigh(n) {
+  if (state !== 'play') return;
+  sleigh.hp = Math.max(0, sleigh.hp - n); sleigh.hitT = .2;
+  if (sleigh.hp < 35) clara("The sleigh can't take much more!", 'low');
+  updHud(); if (sleigh.hp <= 0) endGame('sleigh');
+}
+
+/* ---------- the sabre ---------- */
+function swing() {
+  if (state !== 'play' || P.swingCd > 0) return;
+  P.swing = .32; P.swingCd = .5; sfx.swish(); P.batted = false;
+}
+const fwdV = new THREE.Vector3();
+function sabreCheck() { // while the blade is moving, bat back any bomb in reach and cut rats close by
+  camera.getWorldDirection(fwdV);
+  const o = camera.position;
+  for (const s of shots) {
+    if (s.dead || s.friendly || s.kind === 'nut') continue;
+    v3.subVectors(s.m.position, o); const d = v3.length();
+    const inFront = v3.normalize().dot(fwdV);
+    if ((d < 6.5 && inFront > .25) || d < 3.2) batBack(s);
+  }
+  for (const S of sleds) {
+    if (S.crash || S.gone) continue;
+    for (const r of S.riders) { if (!r.alive) continue; r.g.getWorldPosition(wp); v3.subVectors(wp, o); const d = v3.length(); if (d < 4.2 && v3.normalize().dot(fwdV) > .3) { killRider(S, r); sfx.hit(); } }
+  }
+}
+function batBack(s) {
+  if (s.ring) { scene.remove(s.ring); s.ring = null; }
+  s.friendly = true; s.life = 5; s.tt = 0;
+  // fly back at the rats: the one who threw it if it is still riding, else the closest sled
+  let tgt = s.owner && !s.owner.crash && !s.owner.gone ? s.owner : null;
+  if (!tgt) { let bd = 1e9; for (const S of sleds) { if (S.crash || S.gone) continue; const d = Math.hypot(S.g.position.x - P.x, S.g.position.z - P.z); if (d < bd) { bd = d; tgt = S; } } }
+  const from = s.m.position, tt = .9;
+  let tx, tz, ty = .9;
+  if (tgt) { tx = tgt.g.position.x + (tgt.wx || 0) * tt; tz = tgt.g.position.z + (tgt.wz || 0) * tt; }
+  else { camera.getWorldDirection(fwdV); tx = from.x + fwdV.x * 25; tz = from.z + fwdV.z * 25; ty = 0; }
+  s.v.set((tx - from.x) / tt, (ty - from.y + .5 * GRAV * tt * tt) / tt, (tz - from.z) / tt);
+  s.batTarget = tgt;
+  P.batted = true; sfx.bat(); hint('Batted it back!'); burst(from.clone(), 0xffffff, 10, 5, .8);
+  if (!said.batted) clara('Ha! Send it right back to them!', 'batted', 2.6);
+}
+
+/* ---------- roadblock rats on foot ---------- */
+function spawnFoot() {
+  for (let i = 0; i < 4; i++) {
+    const role = i % 2 ? 'bomber' : 'gunner';
+    const { g, body } = buildRat(0x6d7380, role); const sc = 1.45; g.scale.setScalar(sc);
+    const s = BAR_S + rnd(3, 8), d = (i - 1.5) * 4.5 + rnd(-1, 1); pathPos(s, d, tmpP);
+    g.position.set(tmpP.x, 0, tmpP.z); scene.add(g);
+    footRats.push({ g, body, x: tmpP.x, z: tmpP.z, sc, hp: 2, dead: 0, role, shoot: rnd(1.5, 3), ph: Math.random() * 6 });
+  }
+}
+function killFoot(f) { if (f.dead) return; f.dead = true; sfx.squeak(); burst(new THREE.Vector3(f.x, 1, f.z), 0xffffff, 8, 5, .9); ratDeath(f.g); if (Math.random() < .35) dropPlum(f.x, f.z); KIT.drop({ x: f.x, y: 0, z: f.z }); }
+
+/* ---------- game flow ---------- */
+let spawnT = 0, plumGift = 0, barT = 0;
+function clearWorld() {
+  sleds.forEach(S => scene.remove(S.g)); sleds.length = 0; war = null; $('boss').hidden = true;
+  shots.forEach(s => { scene.remove(s.m); if (s.ring) scene.remove(s.ring); }); shots.length = 0;
+  plums.forEach(p => scene.remove(p.g)); plums.length = 0;
+  footRats.forEach(f => scene.remove(f.g)); footRats.length = 0;
+  flashes.forEach(f => scene.remove(f.m)); flashes.length = 0;
+  corpses.forEach(c => scene.remove(c.g)); corpses.length = 0;
+}
+function resetBarricade(cleared) {
+  barricade.children.forEach(c => { if (!c.userData.home) c.userData.home = c.position.clone(); c.position.copy(c.userData.home); if (cleared) c.position.x += c.userData.side * 14; });
+  barT = cleared ? 2 : 0;
+}
+function startGame(fromCp) {
+  clearWorld();
+  for (const k in said) delete said[k];
+  const cp = fromCp && checkpoint;
+  sleigh.s = cp ? cp.s : 12; sleigh.d = 0; sleigh.speed = 0; sleigh.hp = cp ? Math.max(60, cp.hp) : 100;
+  phase = cp ? 'ride2' : 'ride1';
+  pathPos(sleigh.s - 4, 5, tmpP);
+  Object.assign(P, { x: tmpP.x, z: tmpP.z, y: 0, vx: 0, vz: 0, vy: 0, s: sleigh.s - 4, hp: 100, ammo: 8, reload: 0, cd: 0, kick: 0, shake: 0, swing: 0, swingCd: 0, autoSide: 1, farT: 0 });
+  P.yaw = P.heading = Math.atan2(-tmpP.tx, -tmpP.tz) ; P.heading = yawAlong(tmpP.tx, tmpP.tz); P.pitch = -.05;
+  wrecked = cp ? cp.wrecked : 0; time = cp ? cp.time : 0; spawnT = cp ? 3 : 7; plumGift = 0; blizzard = cp ? .3 : 0;
+  resetBarricade(!!cp);
+  state = 'play';
+  ['startS', 'endS', 'pauseS'].forEach(i => $(i).hidden = true); $('hud').hidden = false;
+  KIT.reset(); if (cp && cp.kit) KIT.restore(cp.kit);
+  $('ammoS').textContent = 'musket';
+  if (cp) { banner('Past the roadblock', 'Keep the sleds off Clara'); }
+  else { banner('The Snow Forest', 'Escort Clara\'s sleigh to the river crossing', 3.2); setTimeout(() => state === 'play' && clara("Stay close, soldier. The river is past this forest."), 1200); }
+  sfx.drum(); updHud();
+  if (ac) nextNote = ac.currentTime + .1;
+}
+function endGame(why) {
+  if (state !== 'play') return;
+  state = 'end'; firing = false;
+  if (document.pointerLockElement) document.exitPointerLock?.();
+  const won = why === 'win', mins = Math.floor(time / 60), secs = String(Math.floor(time % 60)).padStart(2, '0');
+  if (won && (!best || time < best)) { best = time; saveBest(); }
+  $('endT').textContent = won ? 'Across the River!' : why === 'sleigh' ? 'The Sleigh Is Wrecked' : why === 'player' ? 'Unhorsed' : 'Lost in the Snow';
+  $('endP').textContent = won
+    ? `Clara made it across with ${Math.round(sleigh.hp)}% of her sleigh left. You wrecked ${wrecked} sleds in ${mins}:${secs}.`
+    : (why === 'sleigh' ? 'The rats broke Clara\'s sleigh apart. ' : why === 'player' ? 'The rats knocked you off your rocking horse. ' : 'You fell too far from Clara and lost her in the snow. ') + `You wrecked ${wrecked} sleds.`;
+  $('cpB').hidden = won || !checkpoint;
+  $('endS').hidden = false; $('hud').hidden = true;
+  if (won) [0, .15, .3, .5].forEach((d, i) => tone([523, 659, 784, 1046][i], .5, 'triangle', .15, null, d));
+}
+function pause() {
+  if (state !== 'play') return;
+  state = 'pause'; firing = false; $('pauseS').hidden = false;
+  if (document.pointerLockElement) document.exitPointerLock?.();
+}
+function resume() { state = 'play'; $('pauseS').hidden = true; lockTried = false; if (!isTouch) tryLock(); if (ac) nextNote = ac.currentTime + .1; last = performance.now(); }
+$('playB').addEventListener('click', () => { initAudio(); checkpoint = null; startGame(false); lockTried = false; tryLock(); });
+$('againB').addEventListener('click', () => { initAudio(); checkpoint = null; startGame(false); lockTried = false; tryLock(); });
+$('cpB').addEventListener('click', () => { initAudio(); startGame(true); lockTried = false; tryLock(); });
+$('resumeB').addEventListener('click', () => { initAudio(); resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+function updHud() {
+  $('hpI').style.width = P.hp + '%';
+  $('claraI').style.width = sleigh.hp + '%';
+  $('scoreN').textContent = wrecked;
+  $('ammoN').textContent = P.ammo;
+  KIT.hud();
+}
+function saveBest() { try { localStorage.setItem('nutcracker-snow-best', best); } catch (e) {} }
+function showBest() { if (best) $('bestL').textContent = `Best crossing ${Math.floor(best / 60)}:${String(Math.floor(best % 60)).padStart(2, '0')}.`; }
+
+/* ---------- director: what happens where along the road ---------- */
+function director(dt) {
+  const prog = sleigh.s / END_S;
+  if (phase === 'ride1' && sleigh.s >= BAR_S - 45) {
+    phase = 'block'; spawnFoot(); banner('Roadblock!', 'Clear the rats off the barricade'); clara("They've blocked the road! Clear them out!"); sfx.drum();
+  }
+  if (phase === 'block' && footRats.length && footRats.every(f => f.dead)) {
+    phase = 'ride2'; barT = .001; checkpoint = { s: BAR_S - 13, hp: sleigh.hp, wrecked, time, kit: KIT.snap() };
+    banner('Road clear', 'Checkpoint'); clara('Road is clear. Hyah!'); blizzard = .3;
+  }
+  if (phase === 'ride2' && sleigh.s >= WAR_S) {
+    phase = 'war'; spawnSled('war', 'ahead'); banner('Gingerbread war sled!', 'Wreck it before the bridge'); clara('What is that thing?!'); sfx.drum(); spawnT = 8;
+  }
+  if (phase === 'war' && !war) phase = 'final';
+  if (phase === 'ride2') blizzard = Math.min(1, blizzard + dt * .01);
+  if ((phase === 'war' || phase === 'final') && sleigh.s > HOLD_S - 40) { clara('The bridge! We are almost there!', 'bridge'); blizzard = Math.max(.2, blizzard - dt * .2); }
+  // sleds
+  const active = sleds.filter(S => !S.crash && !S.gone && !S.peel && S.kind !== 'war').length;
+  const cfg = phase === 'ride1' ? { cap: prog < .08 ? 1 : 2, every: 5, ram: 0 }
+    : phase === 'ride2' ? { cap: 3, every: 3.6, ram: .3 }
+    : phase === 'war' ? { cap: 1, every: 7, ram: .2 } : { cap: 0 };
+  spawnT -= dt;
+  if (cfg.cap && spawnT <= 0 && active < cfg.cap) {
+    const kind = Math.random() < cfg.ram ? 'ram' : 'raider';
+    const from = kind === 'ram' ? 'behind' : Math.random() < .5 ? 'behind' : 'side';
+    spawnSled(kind, from); spawnT = cfg.every * rnd(.8, 1.2);
+    if (kind === 'ram') { clara("That one's carrying a peppermint charge! Stop it!", 'ram'); hint('Ram sled coming from behind'); }
+    else if (from === 'behind') clara('Behind us! Sleds!', 'behind');
+    else clara("They're coming through the trees!", 'side');
+  }
+  // Clara tosses you a sugar plum when you're hurt
+  plumGift -= dt;
+  if (P.hp < 40 && plumGift <= 0) { plumGift = 22; pathPos(P.s + 7, P.d, tmpP); dropPlum(tmpP.x, tmpP.z); clara('Catch!', null, 1.6); }
+}
+
+/* ---------- main loop ---------- */
+let last = performance.now();
+function update(dt) {
+  KIT.update(dt);
+  ARMS.update(dt);
+  time += dt;
+  director(dt);
+
+  // ----- Clara's sleigh -----
+  let want = 12.5;
+  if (P.s < sleigh.s - 30) want = 8.5;
+  let stopAt = null;
+  if (phase === 'ride1' || phase === 'block') stopAt = BAR_S - 13;
+  if (phase === 'war') stopAt = HOLD_S;
+  if (stopAt !== null) { const gap = stopAt - sleigh.s; want = Math.min(want, Math.max(0, gap * .9)); }
+  sleigh.speed += clamp(want - sleigh.speed, -10 * dt, 4 * dt);
+  sleigh.s += sleigh.speed * dt;
+  pathPos(sleigh.s, sleigh.d, tmpP);
+  sleigh.x = tmpP.x; sleigh.z = tmpP.z; sleigh.wx = tmpP.tx * sleigh.speed; sleigh.wz = tmpP.tz * sleigh.speed;
+  sleighG.position.set(sleigh.x, 0, sleigh.z); sleighG.rotation.y = yawAlong(tmpP.tx, tmpP.tz);
+  const run = time * sleigh.speed * .9;
+  reindeerLegs.forEach((l, i) => l.rotation.x = Math.sin(run + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * .6 * Math.min(1, sleigh.speed / 4));
+  sleighBody.emissive.setHex(sleigh.hitT > 0 ? 0x880000 : 0x000000); sleigh.hitT -= dt;
+  if (sleigh.speed > 2 && (bellT -= dt) <= 0) { bellT = .55; sfx.bells(); }
+  if (sleigh.s >= END_S) { endGame('win'); return; }
+
+  // ----- your rocking horse -----
+  let mf = 0, ms = 0;
+  if (keys.KeyW || keys.ArrowUp) mf += 1; if (keys.KeyS || keys.ArrowDown) mf -= 1;
+  if (keys.KeyD || keys.ArrowRight) ms += 1; if (keys.KeyA || keys.ArrowLeft) ms -= 1;
+  if (joy.id !== null) { mf -= joy.y; ms += joy.x; }
+  const ml = Math.hypot(mf, ms); if (ml > 1) { mf /= ml; ms /= ml; }
+  let dvx, dvz;
+  if (ml > .05) {
+    // steering is relative to the sleigh: hold sideways and you keep pace beside her
+    const gallop = keys.ShiftLeft || keys.ShiftRight || (joy.id !== null && Math.hypot(joy.x, joy.y) > .95);
+    const sp = gallop ? 16 : 12, sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+    dvx = sleigh.wx + (-sy * mf + cy * ms) * sp; dvz = sleigh.wz + (-cy * mf - sy * ms) * sp;
+    P.manual = true; P.idleT = 0; P.holdS = undefined;
+  } else {
+    if (P.manual || P.holdS === undefined) { P.manual = false; P.idleT = 0; P.autoSide = Math.sign(P.d - sleigh.d) || 1; P.holdS = P.s - sleigh.s; P.holdD = P.d - sleigh.d; }
+    P.idleT += dt;
+    if (P.idleT > 1.75) { // after a short rest, ease gently back to a spot beside Clara
+      if (war && !war.crash && sleigh.speed < 6) P.autoSide = Math.sign(war.d - sleigh.d) || 1; // swing round to face the war sled
+      const e = Math.min(1, dt * .9 * Math.min(1, (P.idleT - 1.75) / 1.2));
+      P.holdS += (-2.5 - P.holdS) * e; P.holdD += (P.autoSide * 5.2 - P.holdD) * e;
+    }
+    // hands off: the horse holds its place beside the moving sleigh
+    pathPos(sleigh.s + P.holdS, clamp(sleigh.d + P.holdD, -LANE, LANE), tmpP);
+    dvx = sleigh.wx + (tmpP.x - P.x) * 2; dvz = sleigh.wz + (tmpP.z - P.z) * 2;
+    const l = Math.hypot(dvx - sleigh.wx, dvz - sleigh.wz); if (l > 12) { dvx = sleigh.wx + (dvx - sleigh.wx) * 12 / l; dvz = sleigh.wz + (dvz - sleigh.wz) * 12 / l; }
+  }
+  const k = Math.min(1, dt * (P.ground ? 2.8 : .8));
+  P.vx += (dvx - P.vx) * k; P.vz += (dvz - P.vz) * k;
+  P.x += P.vx * dt; P.z += P.vz * dt;
+  locate(P.x, P.z, P.s, tmpP); P.s = tmpP.s; P.d = tmpP.d;
+  if (Math.abs(P.d) > LANE || P.s < 1 || P.s > L - 1) {
+    P.s = clamp(P.s, 1, L - 1); P.d = clamp(P.d, -LANE, LANE); pathPos(P.s, P.d, tmpP); P.x = tmpP.x; P.z = tmpP.z;
+    P.vx *= .7; P.vz *= .7;
+  }
+  // the river: only the bridge is solid
+  if (Math.abs(P.s - RIVER_S) < 12 && Math.abs(P.d) > 4.4) { P.d = clamp(P.d, -4.4, 4.4); pathPos(P.s, P.d, tmpP); P.x = tmpP.x; P.z = tmpP.z; }
+  // don't ride through the sleigh
+  { const dx = P.x - sleigh.x, dz = P.z - sleigh.z, d = Math.hypot(dx, dz); if (d < 3.2 && d > .01) { P.x = sleigh.x + dx / d * 3.2; P.z = sleigh.z + dz / d * 3.2; } }
+  P.vy -= 24 * dt; P.y += P.vy * dt;
+  if (P.y <= 0) { if (!P.ground && P.vy < -6) P.shake = Math.max(P.shake, .06); P.y = 0; P.vy = 0; P.ground = true; }
+  const spd = Math.hypot(P.vx, P.vz);
+  camera.fov += (clamp(72 + spd * .55, 72, 86) * (1 - .3 * ARMS.aimK) - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); // narrower down the sights
+  if (spd > 1.2) { let dr = Math.atan2(P.vx, P.vz) - P.heading; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); P.heading += dr * Math.min(1, dt * 4); }
+  P.rock += dt * (2 + spd * .55);
+  const rockAmt = Math.min(1, spd / 9);
+  horse.position.set(P.x, P.y, P.z); horse.rotation.y = P.heading;
+  horseRock.rotation.x = Math.sin(P.rock) * .13 * rockAmt;
+  horseRock.position.y = Math.abs(Math.cos(P.rock)) * .1 * rockAmt;
+  // too far from Clara?
+  const gapC = Math.hypot(P.x - sleigh.x, P.z - sleigh.z);
+  if (gapC > 62) { P.farT += dt; $('warn').style.opacity = 1; $('warn').textContent = `Get back to Clara! ${Math.max(0, Math.ceil(8 - P.farT))}`; if (P.farT > 8) { endGame('lost'); return; } }
+  else { P.farT = 0; $('warn').style.opacity = 0; }
+
+  // ----- weapons -----
+  P.cd -= dt; if (flashT > 0 && (flashT -= dt) <= 0) { flashMesh.visible = false; flashL.intensity = 0; vmFlash.intensity = 0; }
+  if (P.reload > 0 && (P.reload -= dt) <= 0) { P.reload = 0; P.ammo += KIT.take('musket', 8 - P.ammo); $('ammoS').textContent = 'musket'; updHud(); }
+  if (firing && P.swing <= 0) fire();
+  P.kick = Math.max(0, P.kick - dt * 7);
+  P.swingCd -= dt;
+  if (P.swing > 0) { if (P.swing < .27 && P.swing > .08) sabreCheck(); P.swing -= dt; }
+
+  // ----- camera -----
+  P.shake = Math.max(0, P.shake - dt);
+  const sh = P.shake * .6;
+  const seatBack = .25;
+  camera.position.set(P.x - Math.sin(P.heading) * seatBack + rnd(-sh, sh) * .3, P.y + SEAT + horseRock.position.y + Math.sin(P.rock * 2) * .04 * rockAmt, P.z - Math.cos(P.heading) * seatBack);
+  camera.rotation.set(P.pitch + P.kick * .035 + Math.sin(P.rock) * .025 * rockAmt + rnd(-sh, sh) * .05, P.yaw, 0);
+  flashL.position.copy(camera.position);
+  const rl = P.reload > 0 ? Math.sin((1 - P.reload / 1.15) * Math.PI) : 0;
+  const sw = P.swing > 0 ? 1 - P.swing / .32 : 0;
+  gun.position.set(GUNPOS.x + Math.cos(P.rock) * .01 * rockAmt + sw * .12, GUNPOS.y + Math.abs(Math.sin(P.rock)) * .015 * rockAmt - rl * .22 - (P.swing > 0 ? .12 : 0), GUNPOS.z + P.kick * .09);
+  gun.rotation.set(P.kick * .18 + rl * .9, 0, rl * .3);
+  // sabre sweeps from the left across the screen
+  if (P.swing > 0) {
+    const e = Math.sin(sw * Math.PI);
+    sabreArm.position.set(SABREPOS.x + sw * .55, SABREPOS.y + .12 + e * .1, SABREPOS.z - e * .12);
+    sabre.rotation.set(-.2 - e * .3, sw * .4, -1.5 + sw * 2.6);
+    swish.material.opacity = e * .45; swish.rotation.z = -sw * 1.6;
+  } else {
+    sabreArm.position.set(SABREPOS.x, SABREPOS.y + Math.sin(P.rock) * .012 * rockAmt, SABREPOS.z);
+    sabre.rotation.set(-.9, 0, -.25); swish.material.opacity = 0;
+  }
+
+  // red X on the crosshair while Clara is in the line of fire
+  camera.getWorldDirection(dirV); $('cross').classList.toggle('no', claraHit(camera.position, dirV) >= 0 && claraHit(camera.position, dirV) < 140);
+
+  // ----- sleds -----
+  for (let i = sleds.length - 1; i >= 0; i--) {
+    const S = sleds[i]; S.life += dt;
+    if (S.crash) {
+      S.crash += dt; S.vs = Math.max(0, S.vs - dt * 14); S.vd *= .9;
+      S.s += S.vs * dt; S.d += S.vd * dt; placeSled(S, dt);
+      S.g.rotation.y += S.spin * dt * Math.max(0, 1 - S.crash * .35); S.tilt.rotation.z = Math.min(1.2, S.crash * .9) * Math.sign(S.spin);
+      if (S.crash > 2 && S.s < sleigh.s - 70 || S.crash > 25) { scene.remove(S.g); sleds.splice(i, 1); }
+      continue;
+    }
+    if ((S.slotT -= dt) <= 0) reslot(S);
+    let tS = sleigh.s + S.relS, tD = S.laneD;
+    if (S.kind === 'ram') { tS = sleigh.s - .5; tD = sleigh.d + S.side * 2.4; }
+    let wantV = sleigh.speed + clamp((tS - S.s) * .8, -9, S.kind === 'ram' ? 14 : 10);
+    wantV = clamp(wantV, S.peel ? 3 : Math.min(5, sleigh.speed * .5), S.kind === 'ram' ? 28 : 24);
+    S.vs += clamp(wantV - S.vs, -12 * dt, 10 * dt);
+    S.vd += clamp((tD - S.d) * 1.1 - S.vd, -6 * dt, 6 * dt);
+    // keep clear of the sleigh and of each other
+    if (S.kind !== 'ram') {
+      const ds = S.s - sleigh.s, dd = S.d - sleigh.d;
+      if (Math.abs(ds) < 6 && Math.abs(dd) < 5) S.vd += Math.sign(dd || S.side) * 14 * dt;
+      for (const O of sleds) { if (O === S || O.crash) continue; const a = S.s - O.s, b = S.d - O.d; if (Math.abs(a) < 5 && Math.abs(b) < 3.4) S.vd += Math.sign(b || 1) * 10 * dt; }
+    }
+    S.s += S.vs * dt; S.d = clamp(S.d + S.vd * dt, -26, 26);
+    placeSled(S, dt);
+    S.tilt.rotation.z = -clamp(S.vd * .05, -.25, .25);
+    S.tilt.position.y = Math.abs(Math.sin(S.life * 9)) * .06;
+    S.flame.scale.set(1, 1, 1); S.flame.scale.y = rnd(.7, 1.3);
+    if (S.fuse) S.fuse.visible = Math.sin(time * 30) > 0;
+    // bump into you
+    const bx = P.x - S.g.position.x, bz = P.z - S.g.position.z, bd = Math.hypot(bx, bz);
+    if (bd < S.W * .5 + 1.6 && P.y < 1.5) { P.vx += bx / bd * 10; P.vz += bz / bd * 10; if ((P.bumpT || 0) < time) { P.bumpT = time + 1; hurtPlayer(4); } }
+    // ram sleds blow up on Clara
+    if (S.kind === 'ram' && Math.hypot(S.g.position.x - sleigh.x, S.g.position.z - sleigh.z) < 3.3) {
+      const p = S.g.position.clone().setY(1.2); wreck(S); wrecked--; blowUp(p, 6, 12, 15, 0xff3a50); clara('Ow! The charge hit us!', null, 2);
+    }
+    // gone off the road behind / peeled away
+    if (S.s < sleigh.s - 110 || (S.peel && S.s < sleigh.s - 55)) { scene.remove(S.g); sleds.splice(i, 1); continue; }
+    // riders face their targets and shoot
+    for (const r of S.riders) {
+      if (!r.alive) continue;
+      r.ph += dt * 6; r.body.position.y = Math.abs(Math.sin(r.ph)) * .08;
+      if (r.role === 'driver' || r.role === 'ram') continue;
+      r.g.getWorldPosition(wp);
+      const T = r.tgt || (r.tgt = targetOf(S));
+      const want = Math.atan2(T.x - wp.x, T.z - wp.z) - S.g.rotation.y;
+      r.g.rotation.y += Math.atan2(Math.sin(want - r.g.rotation.y), Math.cos(want - r.g.rotation.y)) * Math.min(1, dt * 8);
+      if ((r.shoot -= dt) <= 0 && S.life > 1.5) {
+        const dist = Math.hypot(T.x - wp.x, T.z - wp.z);
+        const from = wp.clone().setY(wp.y + 1.3 * r.sc);
+        if (dist < 48) {
+          const bombChance = r.role === 'bomber' ? 1 : S.kind === 'war' ? .35 : .4;
+          if (Math.random() < bombChance && dist > 6) { lob(from, T, 'bomb', false, S); r.shoot = rnd(3.2, 4.6); }
+          else { fireNut(from, T); r.shoot = rnd(2.2, 3.4); }
+        } else r.shoot = .5;
+        r.tgt = targetOf(S);
+      }
+    }
+    if (S.kind === 'war' && S.cannon && (S.cannonT -= dt) <= 0) {
+      S.cannonT = rnd(5, 6.5); wp.set(0, 2.6, 1.8); S.tilt.localToWorld(wp);
+      lob(wp.clone(), { x: sleigh.x, z: sleigh.z, vx: sleigh.wx, vz: sleigh.wz }, 'cheese', false, S); sfx.boom(false); burst(wp.clone(), 0x888888, 8, 4, 1);
+    }
+  }
+  rampFlash = sleds.some(S => S.kind === 'ram' && !S.crash);
+
+  // ----- roadblock rats -----
+  for (let i = footRats.length - 1; i >= 0; i--) {
+    const f = footRats[i];
+    if (f.dead) continue;
+    f.ph += dt * 3; f.body.position.y = Math.abs(Math.sin(f.ph)) * .1;
+    const T = Math.random() < .5 ? { x: P.x, z: P.z, y: P.y + 2.9, vx: P.vx, vz: P.vz } : { x: sleigh.x, z: sleigh.z, y: 1.6, vx: 0, vz: 0 };
+    f.g.rotation.y = Math.atan2(P.x - f.x, P.z - f.z);
+    if ((f.shoot -= dt) <= 0) {
+      const from = new THREE.Vector3(f.x, 1.5 * f.sc, f.z);
+      if (Math.hypot(T.x - f.x, T.z - f.z) < 55) { if (f.role === 'bomber') { lob(from, T, 'bomb', false, null); f.shoot = rnd(3.4, 4.6); } else { fireNut(from, T); f.shoot = rnd(1.8, 2.8); } }
+      else f.shoot = .5;
+    }
+  }
+  // barricade logs roll away once cleared
+  if (barT > 0 && barT < 1.6) { barT += dt; barricade.children.forEach(c => { c.position.x = c.userData.home.x + c.userData.side * Math.min(1, barT / 1.5) * 14; c.rotation.y += dt * c.userData.side; }); }
+
+  // ----- projectiles -----
+  let incoming = false;
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]; if (s.dead) { scene.remove(s.m); if (s.ring) scene.remove(s.ring); shots.splice(i, 1); continue; }
+    s.v.y -= s.g * dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += dt * 8; s.m.rotation.y += dt * 5; s.life -= dt; s.tt += dt;
+    const p = s.m.position;
+    if (s.ring) s.ring.material.opacity = .35 + Math.abs(Math.sin(time * 10)) * .5;
+    if (s.kind === 'bomb' && !s.friendly && Math.hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z) < 9) incoming = true;
+    let dead = s.life <= 0;
+    if (s.kind === 'nut') {
+      if (Math.hypot(p.x - P.x, p.y - (P.y + 2.6), p.z - P.z) < s.r + 1.2) { hurtPlayer(4); dead = true; }
+      else if (Math.hypot(p.x - sleigh.x, p.y - 1.6, p.z - sleigh.z) < s.r + 2.1) { hurtSleigh(1.8); burst(p.clone(), 0xc4183a, 5, 3, .7); dead = true; }
+      else if (p.y < 0) dead = true;
+      if (dead) { burst(p.clone(), 0x7a4a22, 5, 3, .7); }
+    } else if (s.friendly) {
+      // batted back: hits the first sled it reaches
+      let hitS = null;
+      for (const S of sleds) if (!S.crash && !S.gone && Math.hypot(S.g.position.x - p.x, S.g.position.z - p.z) < S.Lg * .55 + 1 && p.y < 4) { hitS = S; break; }
+      if (hitS || p.y <= .2) { blowUp(p.clone(), 4.6, 0, 0, 0xd4213a, true); sfx.splat(); if (hitS) hint('Right back at them!'); dead = true; }
+    } else if (p.y <= .2) {
+      if (s.kind === 'cheese') blowUp(p.clone(), 3.6, 10, 5, 0xf2c230); else { blowUp(p.clone(), 4.2, 12, 6, 0xd4213a); sfx.splat(); }
+      dead = true;
+    }
+    if (dead) { scene.remove(s.m); if (s.ring) scene.remove(s.ring); shots.splice(i, 1); }
+  }
+  $('swingP').style.opacity = incoming ? 1 : 0;
+
+  updateCorpses(dt);
+
+  // ----- sugar plums -----
+  for (let i = plums.length - 1; i >= 0; i--) {
+    const p = plums[i]; p.t += dt; p.g.rotation.y += dt * 2; p.g.position.y = p.y + Math.sin(p.t * 3) * .25;
+    if (Math.hypot(p.x - P.x, p.z - P.z) < 2.6) { P.hp = Math.min(100, P.hp + 25); sfx.pick(); hint('Sugar plum: +25 health'); updHud(); scene.remove(p.g); plums.splice(i, 1); }
+    else if (p.t > 25) { scene.remove(p.g); plums.splice(i, 1); }
+  }
+
+  // ----- hud -----
+  $('progI').style.width = clamp(sleigh.s / END_S, 0, 1) * 100 + '%';
+  const left = Math.max(0, Math.round(END_S - sleigh.s));
+  $('obj').textContent = phase === 'block' ? `Clear the roadblock (${footRats.filter(f => !f.dead).length} rats left)`
+    : phase === 'war' ? (sleigh.s > HOLD_S - 3 ? 'Clara is stuck at the bridge: wreck the war sled!' : 'Wreck the gingerbread war sled')
+    : `Escort Clara to the river crossing: ${left} m`;
+}
+
+/* ---------- radar ---------- */
+const rc = $('radar').getContext('2d');
+function drawRadar() {
+  const W = 112, c = W / 2, R = 70, k = (c - 6) / R;
+  rc.clearRect(0, 0, W, W);
+  const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+  const map = (x, z) => { const dx = x - P.x, dz = z - P.z; const rx = dx * cy - dz * sy, fy = -dx * sy - dz * cy; let X = rx * k, Y = -fy * k; const l = Math.hypot(X, Y), m = c - 7; if (l > m) { X *= m / l; Y *= m / l; } return [c + X, c + Y]; };
+  rc.strokeStyle = 'rgba(220,230,255,.35)'; rc.lineWidth = 5; rc.beginPath();
+  for (let s = Math.max(0, P.s - 90); s < Math.min(L, P.s + 110); s += 5) { const [x, y] = map(PX[Math.floor(s)], PZ[Math.floor(s)]); s === Math.max(0, P.s - 90) ? rc.moveTo(x, y) : rc.lineTo(x, y); }
+  rc.stroke();
+  const dot = (x, z, col, r) => { const [X, Y] = map(x, z); rc.fillStyle = col; rc.beginPath(); rc.arc(X, Y, r, 0, 7); rc.fill(); };
+  for (const S of sleds) if (!S.crash) dot(S.g.position.x, S.g.position.z, S.kind === 'ram' ? (Math.sin(time * 14) > 0 ? '#fff' : '#ff3050') : S.kind === 'war' ? '#ff9a40' : '#ff4a5a', S.kind === 'war' ? 6 : 4);
+  for (const f of footRats) if (!f.dead) dot(f.x, f.z, '#ff4a5a', 3.5);
+  for (const s of shots) if (s.kind !== 'nut' && !s.friendly) dot(s.m.position.x, s.m.position.z, '#ffb0c0', 2.5);
+  dot(sleigh.x, sleigh.z, '#ffd27a', 5.5);
+  rc.fillStyle = '#fff'; rc.beginPath(); rc.moveTo(c, c - 7); rc.lineTo(c - 5, c + 5); rc.lineTo(c + 5, c + 5); rc.fill();
+}
+
+function updateFx(dt) {
+  for (const q of parts) if (q.m.visible) { q.life -= dt; q.v.y -= 14 * dt; q.m.position.addScaledVector(q.v, dt); if (q.m.position.y < .05) { q.m.position.y = .05; q.v.multiplyScalar(.5); } if (q.life <= 0) q.m.visible = false; }
+  for (const t of tracers) if (t.l.visible) { t.life -= dt; t.l.material.opacity = Math.max(0, t.life / .07); if (t.life <= 0) t.l.visible = false; }
+  for (let i = flashes.length - 1; i >= 0; i--) { const f = flashes[i]; f.t += dt; f.m.scale.setScalar(f.r * Math.min(1, f.t * 6)); f.m.material.opacity = Math.max(0, .8 - f.t * 2.2); if (f.t > .4) { scene.remove(f.m); flashes.splice(i, 1); } }
+  // snow follows the camera
+  const wind = 3 + blizzard * 14, fall = 3 + blizzard * 3, cx = camera.position.x, cz = camera.position.z;
+  for (let i = 0; i < SNOW; i++) {
+    let x = snowPos[i * 3] - wind * dt * .6, y = snowPos[i * 3 + 1] - fall * dt, z = snowPos[i * 3 + 2] + wind * dt * .2;
+    if (y < 0) y += 30; if (x < -40) x += 80; if (x > 40) x -= 80; if (z > 40) z -= 80; if (z < -40) z += 80;
+    snowPos[i * 3] = x; snowPos[i * 3 + 1] = y; snowPos[i * 3 + 2] = z;
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+  snow.position.set(cx, 0, cz);
+  snow.material.size = .16 + blizzard * .08;
+  scene.fog.far = 190 - blizzard * 95; scene.fog.near = 40 - blizzard * 25;
+  if (bannerT > 0 && (bannerT -= dt) <= 0) $('banner').style.opacity = 0;
+  if (subT > 0 && (subT -= dt) <= 0) $('sub').style.opacity = 0;
+  _beam.material.opacity = .7 + Math.sin(performance.now() / 600) * .2;
+}
+/* KIT-BEGIN */
+const KIT_CFG = {
+  guns: ['musket'], has: () => true, cur: () => 'musket', mag: () => P.ammo,
+  start: { musket: 32 }, cap: { musket: 48 }, drop: .35, trickle: 14, maxItems: 2, reach: 3, ignoreY: true,
+  enemies: () => targets().map(t => ({ x: t.p.x, y: t.p.y - .6, z: t.p.z, r: t.r, dying: false, t })),
+  hurt: (e, n) => { for (let k = 0; k < Math.max(1, Math.round(n / 2)); k++) e.t.hit(e.t.p.clone()); },
+  vel: () => ({ x: P.vx || 0, z: P.vz || 0 }),
+  // Clara tosses presents from the sleigh, and dropped ones bounce along to you
+  spots: () => [{ x: sleigh.x, y: 2, z: sleigh.z }],
+  follow: (it, dt) => { const k = Math.min(1, dt * 2.5); it.x += (P.vx || 0) * dt + (P.x - it.x) * k; it.z += (P.vz || 0) * dt + (P.z - it.z) * k; },
+  grenades: true, startGren: 2, traps: false
+};
+/* ---------- kit: limited ammo, presents, ornament grenades and rat traps (the same in every mission) ---------- */
+const KIT = (() => {
+  const C = KIT_CFG;
+  const NAMES = Object.assign({ musket: 'musket balls', popgun: 'cork shells', pep: 'peppermints', cannon: 'cannonballs', sniper: 'sniper rounds', pistol: 'pistol rounds', gren: 'ornament', trap: 'rat trap' }, C.names || {});
+  const GIVE = Object.assign({ musket: 8, popgun: 6, pep: 36, cannon: 3, sniper: 5, pistol: 10, gren: 1, trap: 1 }, C.give || {});
+  const CAP = Object.assign({ musket: 40, popgun: 30, pep: 144, cannon: 12, sniper: 25, pistol: 40, gren: 5, trap: 5 }, C.cap || {});
+  const S = { res: {}, gren: 0, traps: 0, dryT: 0, trickT: 0, dryFor: 0, gcd: 0, tcd: 0 };
+  const items = [], nades = [], traps = [];
+  const ey = C.ey || (e => e.y !== undefined ? e.y : e.fy !== undefined ? e.fy : 0);
+  const floor = C.floor || (() => 0);
+  const hurt = C.hurt || ((e, n, at) => damage(e, n, at));
+  const playing = () => state === 'play';
+  const owned = () => C.guns.filter(g => C.has(g));
+  const sfxK = {
+    click() { tone(1500, .03, 'square', .12); },
+    pick() { tone(660, .07, 'triangle', .22); tone(990, .1, 'triangle', .2, null, .07); tone(1320, .14, 'triangle', .16, null, .15); },
+    throw() { noise(.12, .25, 2500); },
+    boom() { if (C.boom) return C.boom(); noise(.8, .8, 600); tone(90, .7, 'sine', .6, 30); },
+    snap() { tone(1100, .04, 'square', .3); noise(.1, .6, 5000); }
+  };
+
+  /* presents: a wrapped box, ribbon and bow; paper colour says what's inside */
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .5, flatShading: true });
+  const PAPER = { musket: mat(0xc8102e), popgun: mat(0x1f7a3a), pep: mat(0xff8fb8), cannon: mat(0xe8b84a), sniper: mat(0xf6f0f2), pistol: mat(0x3a3d46), gren: mat(0x2a4fb0), trap: mat(0x8a2fbf) };
+  const ribM = mat(0xe8b84a), ribAlt = mat(0xf3ead6), redRib = mat(0xc8102e);
+  const boxG = new THREE.BoxGeometry(.6, .46, .6), ribG = new THREE.BoxGeometry(.64, .48, .13), ribG2 = new THREE.BoxGeometry(.66, .51, .125), bowG = new THREE.TorusGeometry(.1, .035, 5, 10);
+  function present(kind, x, y, z, life) {
+    const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+    const rib = kind === 'cannon' || kind === 'sniper' ? redRib : kind === 'gren' ? ribAlt : ribM;
+    const b = new THREE.Mesh(boxG, PAPER[kind] || PAPER.musket); b.position.y = .23; body.add(b);
+    const r1 = new THREE.Mesh(ribG, rib); r1.position.y = .23; body.add(r1);
+    const r2 = new THREE.Mesh(ribG2, rib); r2.position.y = .23; r2.rotation.y = Math.PI / 2; body.add(r2); // a hair taller and wider, so the crossing ribbons never share a surface
+    for (const s of [-1, 1]) { const bw = new THREE.Mesh(bowG, rib); bw.position.set(s * .09, .5, 0); bw.rotation.y = Math.PI / 2; bw.rotation.x = s * .5; body.add(bw); }
+    g.position.set(x, y, z); scene.add(g);
+    const it = { kind, g, body, x, y, z, vy: 0, life: life || 0, ph: Math.random() * 6 };
+    items.push(it); return it;
+  }
+  function dropKind() {
+    const own = owned().filter(g => !C.melee || !C.melee(g));
+    const opts = own.map(g => [g, 1.6 - Math.min(1, S.res[g] / CAP[g])]);
+    if (C.grenades) opts.push(['gren', S.gren >= CAP.gren ? .05 : .35]);
+    if (C.traps) opts.push(['trap', S.traps >= CAP.trap ? .05 : .3]);
+    let sum = opts.reduce((a, o) => a + o[1], 0), r = Math.random() * sum;
+    for (const o of opts) if ((r -= o[1]) <= 0) return o[0];
+    return opts.length ? opts[0][0] : 'musket';
+  }
+  const totalAmmo = () => owned().filter(g => !C.melee || !C.melee(g)).reduce((a, g) => a + S.res[g] + C.mag(g), 0);
+  function drop(e) {
+    const dry = totalAmmo() === 0;
+    if (!dry && Math.random() > C.drop) return;
+    const y = ey(e);
+    const kind = dry ? owned().find(g => !C.melee || !C.melee(g)) || 'musket' : dropKind();
+    const it = present(kind, e.x, y + 1.2, e.z, 40); it.vy = 3;
+  }
+  function give(it) {
+    const k = it.kind;
+    if (k === 'gren') { if (S.gren >= CAP.gren) return false; S.gren = Math.min(CAP.gren, S.gren + GIVE.gren); }
+    else if (k === 'trap') { if (S.traps >= CAP.trap) return false; S.traps = Math.min(CAP.trap, S.traps + GIVE.trap); }
+    else { if (S.res[k] >= CAP[k]) return false; S.res[k] = Math.min(CAP[k], S.res[k] + GIVE[k]); }
+    const n = GIVE[k], what = k === 'gren' ? (n > 1 ? 'ornaments' : 'ornament') : k === 'trap' ? (n > 1 ? 'rat traps' : 'rat trap') : NAMES[k];
+    hint(`Present: ${what} +${n}`); sfxK.pick();
+    if (C.hasGun && !C.has(k) && C.guns.includes(k)) { /* ammo for a gun not found yet: keep it for later */ }
+    return true;
+  }
+  function spawnAt(kind) {
+    const sp = C.spots && C.spots();
+    if (!sp || !sp.length) return null;
+    const far = sp.filter(s => Math.hypot(s.x - P.x, s.z - P.z) > 6 && !items.some(i => Math.hypot(i.x - s.x, i.z - s.z) < 1));
+    const s = (far.length ? far : sp)[Math.floor(Math.random() * (far.length ? far.length : sp.length))];
+    return present(kind, s.x, s.y || 0, s.z, 0);
+  }
+
+  /* ornament grenades */
+  const ornG = new THREE.SphereGeometry(.17, 10, 8), capG = new THREE.CylinderGeometry(.06, .06, .08, 6);
+  const ornMs = [0xc8102e, 0x1f9a4a, 0x2a6fd8, 0xe8b84a].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .15, metalness: .6, emissive: c, emissiveIntensity: .25 }));
+  const fwd = new THREE.Vector3(), tmp = new THREE.Vector3();
+  // where a lob starts and how fast it leaves the hand (the aiming arc uses the same numbers)
+  function lobStart(kind) {
+    camera.getWorldDirection(fwd);
+    const o = camera.position.clone().addScaledVector(fwd, .6); o.y -= .15;
+    const iv = C.vel ? C.vel() : { x: 0, z: 0 }, sp = kind === 'trap' ? 9 : 15, up = kind === 'trap' ? 3 : 4.5;
+    return { o, v: new THREE.Vector3(fwd.x * sp + iv.x, fwd.y * sp + up, fwd.z * sp + iv.z) };
+  }
+  function throwNade() {
+    if (!playing() || !C.grenades) return;
+    if (S.gcd > 0) return;
+    if (S.gren <= 0) { sfxK.click(); hint('No ornaments left. Presents with blue paper have more'); return; }
+    S.gren--; S.gcd = .7; sfxK.throw();
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(ornG, ornMs[Math.floor(Math.random() * ornMs.length)]));
+    const cap = new THREE.Mesh(capG, ribM); cap.position.y = .18; g.add(cap);
+    const { o, v } = lobStart('gren');
+    g.position.copy(o); scene.add(g);
+    nades.push({ g, p: o, v, t: 1.35, spin: rnd(-8, 8), impact: true, landFuse: .6 });
+    hud();
+  }
+  let flash = null;
+  function explode(p, R0, D0) {
+    sfxK.boom();
+    burst(p.clone(), 0xffd36b, 18, 9, 1.3); burst(p.clone(), 0xc8102e, 12, 7, 1); burst(p.clone(), 0x2a9a4a, 8, 6, .8);
+    if (!flash) { flash = new THREE.PointLight(0xffc870, 0, 14); scene.add(flash); }
+    flash.position.copy(p); flash.intensity = 6;
+    const R = R0 || C.gRadius || 4;
+    for (const e of C.enemies()) {
+      if (e.dying) continue;
+      const d = Math.hypot(e.x - p.x, (ey(e) + .6) - p.y, e.z - p.z);
+      if (d < R) hurt(e, (D0 || C.gDmg || 7) * (1 - d / R * .55), new THREE.Vector3(e.x, ey(e) + .6, e.z));
+    }
+    if (C.hurtP && Math.hypot(P.x - p.x, P.z - p.z) < 2 && Math.abs((P.y || 0) - p.y) < 2) C.hurtP(8);
+    if (C.noise) C.noise(p, 22);
+  }
+
+  /* rat traps: snap shut on the first rat that steps on one */
+  const woodM = mat(0xa8763e), steelM = new THREE.MeshStandardMaterial({ color: 0xc8ccd6, metalness: .8, roughness: .3 }), cheeseM = mat(0xffd24a);
+  const baseG = new THREE.BoxGeometry(.9, .07, .55), barG = new THREE.BoxGeometry(.04, .04, .5), cheeseG = new THREE.CylinderGeometry(.12, .12, .1, 3);
+  function placeTrap() {
+    if (!playing() || !C.traps) return;
+    if (S.tcd > 0) return;
+    if (S.traps <= 0) { sfxK.click(); hint('No rat traps left. Presents with purple paper have more'); return; }
+    if (traps.filter(t => !t.snapped).length >= 6) { hint('Six traps out already'); return; }
+    S.traps--; S.tcd = .5; tone(300, .06, 'square', .15);
+    const { o, v } = lobStart('trap');
+    const fly = new THREE.Mesh(baseG, woodM); fly.position.copy(o); scene.add(fly);
+    nades.push({ g: fly, p: o, v, t: 4, spin: 3, trap: true });
+    hud();
+  }
+  function setTrap(x, y, z, yaw) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw;
+    const base = new THREE.Mesh(baseG, woodM); base.position.y = .035; g.add(base);
+    const pivot = new THREE.Group(); pivot.position.set(-.38, .09, 0); g.add(pivot);
+    const bar = new THREE.Mesh(barG, steelM); bar.position.x = 0; pivot.add(bar);
+    const bar2 = new THREE.Mesh(new THREE.BoxGeometry(.62, .04, .04), steelM); bar2.position.set(.31, 0, .23); pivot.add(bar2);
+    const bar3 = bar2.clone(); bar3.position.z = -.23; pivot.add(bar3);
+    const ch = new THREE.Mesh(cheeseG, cheeseM); ch.position.set(.2, .1, 0); g.add(ch);
+    pivot.rotation.z = Math.PI * .92;
+    scene.add(g);
+    traps.push({ g, pivot, ch, x, y, z, arm: .5, snapped: false, t: 0 });
+    hud();
+  }
+
+  /* hud: spare ammo for the gun in hand, then ornaments and traps */
+  const box = document.createElement('div'); box.id = 'kitHud';
+  const css = document.createElement('style');
+  css.textContent = '#kitHud{position:absolute;left:16px;bottom:40px;font-size:14px;line-height:1.35;color:#f6ecd9;text-shadow:0 2px 0 #000}#kitHud b{color:#e8b84a}#kitHud .low{color:#ff8a8a}' +
+    '#touch .kitB{position:absolute;pointer-events:auto;width:56px;height:56px;border-radius:50%;font:800 11px Nunito,sans-serif;color:#2a0510;background:#e8b84add;box-shadow:0 3px 0 #8a6010;touch-action:none}' +
+    '#tGren{left:16px;top:96px}#tTrap{left:80px;top:96px}#touch .kitB[hidden]{display:none}';
+  document.head.appendChild(css);
+  const hudRoot = document.getElementById('hud'); if (hudRoot) hudRoot.appendChild(box);
+  const touch = document.getElementById('touch');
+  const mk = (id, label, k) => { const b = document.createElement('button'); b.id = id; b.className = 'kitB'; b.textContent = label; b.setAttribute('aria-label', label); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (_) {} startAim(k); }); b.addEventListener('pointerup', e => { e.preventDefault(); release(k); }); b.addEventListener('pointercancel', () => release(k)); if (touch) touch.appendChild(b); return b; };
+  const tG = mk('tGren', 'ORN', 'gren'), tT = mk('tTrap', 'TRAP', 'trap');
+  function hud() {
+    const g = C.cur(), melee = C.melee && C.melee(g), lines = [];
+    if (!melee && S.res[g] !== undefined) lines.push(`Spare ${NAMES[g]}: <b class="${S.res[g] === 0 ? 'low' : ''}">${S.res[g]}</b>`);
+    const extra = [];
+    if (C.grenades) extra.push(`Ornaments <b>${S.gren}</b>`);
+    if (C.traps) extra.push(`Traps <b>${S.traps}</b>`);
+    if (extra.length) lines.push(extra.join(' · '));
+    box.innerHTML = lines.join('<br>');
+    tG.hidden = !C.grenades; tT.hidden = !C.traps;
+    tG.textContent = 'ORN ' + S.gren; tT.textContent = 'TRAP ' + S.traps;
+  }
+
+  // hold G or T to aim (an arc shows where it lands), let go to throw
+  let aiming = null;
+  const startAim = k => { if (!playing() || (k === 'gren' ? !C.grenades : !C.traps)) return; aiming = k; };
+  const release = k => { if (aiming !== k) return; aiming = null; if (typeof ARMS !== 'undefined') ARMS.hideArc(); if (k === 'gren') throwNade(); else placeTrap(); };
+  addEventListener('keydown', e => {
+    if (!playing() || e.repeat) return;
+    if (e.code === 'KeyG') startAim('gren');
+    if (e.code === 'KeyT') startAim('trap');
+  });
+  addEventListener('keyup', e => { if (e.code === 'KeyG') release('gren'); if (e.code === 'KeyT') release('trap'); });
+
+  function clear() {
+    for (const a of [items, nades, traps]) { a.forEach(o => scene.remove(o.g)); a.length = 0; }
+  }
+  return {
+    S, items, nades, traps,
+    reset() {
+      clear();
+      S.res = Object.assign({}, C.start); S.gren = C.grenades ? C.startGren || 0 : 0; S.traps = C.traps ? C.startTraps || 0 : 0;
+      S.trickT = C.trickle || 0; S.dryFor = 0;
+      for (const [kind, x, y, z] of (C.placed ? C.placed() : [])) present(kind, x, y, z, 0);
+      hud();
+    },
+    snap() { return { res: Object.assign({}, S.res), gren: S.gren, traps: S.traps }; },
+    restore(o) { if (!o) return; S.res = Object.assign({}, o.res); S.gren = o.gren; S.traps = o.traps; hud(); },
+    canReload(g) { return (S.res[g] || 0) > 0; },
+    take(g, n) { const k = Math.max(0, Math.min(n, S.res[g] || 0)); S.res[g] -= k; hud(); return k; },
+    dry(g) {
+      if (S.dryT > 0) return; S.dryT = 1.4; sfxK.click();
+      const others = owned().filter(o => o !== g && ((C.melee && C.melee(o)) || C.mag(o) + S.res[o] > 0));
+      hint(others.length ? `Out of ${NAMES[g]}. Switch weapons (${isTouch ? 'tap SWAP' : 'Q'}) or grab a present` : `Out of ${NAMES[g]}. Grab a present!`);
+    },
+    drop, hud, throwNade, placeTrap, present,
+    // a cannonball (or any shell): flies from o with velocity v and bursts on impact
+    shell(o, v, R, D) {
+      const g = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), new THREE.MeshStandardMaterial({ color: 0x15151a, metalness: .5, roughness: .4 }));
+      g.position.copy(o); scene.add(g);
+      nades.push({ g, p: o.clone(), v: v.clone(), t: 3, spin: 0, impact: true, R, D });
+    },
+    update(dt) {
+      S.dryT = Math.max(0, S.dryT - dt); S.gcd = Math.max(0, S.gcd - dt); S.tcd = Math.max(0, S.tcd - dt);
+      if (aiming && typeof ARMS !== 'undefined') { if (!playing()) { aiming = null; ARMS.hideArc(); } else { const { o, v } = lobStart(aiming); ARMS.showArc(o, v, 20, floor, aiming === 'gren' ? (C.gRadius || 4) : .7); } }
+      if (flash && flash.intensity > 0) flash.intensity = Math.max(0, flash.intensity - dt * 30);
+      const t = performance.now() / 1000;
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        if (C.follow) C.follow(it, dt);
+        const fl = floor(it.x, it.z, it.y + .3);
+        if (it.y > fl + .01 || it.vy > 0) { it.vy -= 16 * dt; it.y = Math.max(fl, it.y + it.vy * dt); if (it.y <= fl) it.vy = 0; }
+        it.g.position.set(it.x, it.y, it.z);
+        it.body.rotation.y = t * 1.4 + it.ph; it.body.position.y = .08 + Math.sin(t * 3 + it.ph) * .06;
+        if (it.life) { it.life -= dt; if (it.life < 4) it.g.visible = Math.floor(it.life * 6) % 2 === 0; if (it.life <= 0) { scene.remove(it.g); items.splice(i, 1); continue; } }
+        if (playing() && Math.hypot(P.x - it.x, P.z - it.z) < (C.reach || 1.4) && (C.ignoreY || Math.abs((P.y || 0) - it.y) < 2.2) && give(it)) { scene.remove(it.g); items.splice(i, 1); hud(); }
+      }
+      for (let i = nades.length - 1; i >= 0; i--) {
+        const n = nades[i];
+        n.t -= dt; n.v.y -= 20 * dt;
+        const step = tmp.copy(n.v).multiplyScalar(dt), L = step.length();
+        if (L > 0 && C.hit) {
+          const dir = step.clone().divideScalar(L), hitT = C.hit(n.p, dir, L);
+          if (hitT < L) { n.p.addScaledVector(dir, Math.max(0, hitT - .2)); n.v.x *= -.35; n.v.z *= -.35; if (dir.y > .5) n.v.y *= -.3; if (n.impact && n.landFuse === undefined) n.t = 0; }
+          else n.p.add(step);
+        } else n.p.add(step);
+        const fl = floor(n.p.x, n.p.z, n.p.y + .3) + .17;
+        if (n.p.y < fl) {
+          if (n.trap) { setTrap(n.p.x, fl, n.p.z, Math.atan2(n.v.x, n.v.z)); scene.remove(n.g); nades.splice(i, 1); continue; }
+          n.p.y = fl; n.v.y = Math.abs(n.v.y) * .3; n.v.x *= .6; n.v.z *= .6;
+          if (n.landFuse !== undefined) { n.t = Math.min(n.t, n.landFuse); n.landFuse = undefined; n.impact = false; } else if (n.impact) n.t = 0;
+        }
+        n.g.position.copy(n.p); n.g.rotation.x += n.spin * dt; n.g.rotation.z += n.spin * .7 * dt;
+        if (n.trap) { n.g.rotation.y += dt * 4; if (n.t <= 0) { scene.remove(n.g); nades.splice(i, 1); } continue; }
+        const touching = C.enemies().some(e => !e.dying && Math.hypot(e.x - n.p.x, e.z - n.p.z) < (e.r || .6) + .3 && Math.abs(ey(e) + .6 - n.p.y) < 1.2);
+        if (n.t <= 0 || touching) { explode(n.p.clone(), n.R, n.D); scene.remove(n.g); nades.splice(i, 1); }
+      }
+      for (let i = traps.length - 1; i >= 0; i--) {
+        const tr = traps[i];
+        if (tr.snapped) {
+          tr.t += dt; tr.pivot.rotation.z = Math.max(0, tr.pivot.rotation.z - dt * 30);
+          if (tr.t > 1.5) { scene.remove(tr.g); traps.splice(i, 1); }
+          continue;
+        }
+        if ((tr.arm -= dt) > 0) continue;
+        for (const e of C.enemies()) {
+          if (e.dying || C.trapSkip && C.trapSkip(e)) continue;
+          if (Math.hypot(e.x - tr.x, e.z - tr.z) < .7 + (e.r || .5) * .35 && Math.abs(ey(e) - tr.y) < 1.2) {
+            tr.snapped = true; tr.ch.visible = false; sfxK.snap();
+            hurt(e, C.tDmg || 10, new THREE.Vector3(tr.x, tr.y + .3, tr.z));
+            break;
+          }
+        }
+      }
+      if (!playing()) return;
+      // a steady trickle of presents, and never leave a careful player stuck
+      if (C.trickle && (S.trickT -= dt) <= 0) { S.trickT = C.trickle; if (items.filter(i => !i.life).length < (C.maxItems || 4)) spawnAt(dropKind()); }
+      if (totalAmmo() === 0 && !items.some(i => C.guns.includes(i.kind))) {
+        if ((S.dryFor += dt) > 5) {
+          S.dryFor = 0;
+          const kind = owned().find(g => !C.melee || !C.melee(g)) || 'musket';
+          present(kind, P.x, (P.y || 0) + 5, P.z, 0);
+          hint('A present tumbles down from above');
+        }
+      } else S.dryFor = 0;
+    }
+  };
+})();
+window.__kit = KIT;
+/* KIT-END */
+/* MUSIC-BEGIN */
+const NUT_PIECE = 'snowflakes';
+/* ---------- music: our own small arrangements of tunes from Tchaikovsky's Nutcracker (1892), synthesized live ---------- */
+const NUTM = (() => {
+  const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const hz = n => { const m = /^([A-G])(#|b)?(\d)$/.exec(n); const k = NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12; return 440 * Math.pow(2, (k - 69) / 12); };
+  const seq = s => s.trim().split(/\s+/).map(t => { const [n, d] = t.split(':'); return [n === 'R' ? 0 : hz(n), +d]; });
+  // a chord per bar: root note name with octave, 'm' for minor, '7' for a dominant seventh
+  const chord = c => { const m = /^([A-G][#b]?)(m)?(7)?$/.exec(c); const r = hz(m[1] + '2'); const third = m[2] ? 3 : 4; const f = [r, r * Math.pow(2, third / 12), r * Math.pow(2, 7 / 12)]; if (m[3]) f.push(r * Math.pow(2, 10 / 12)); return f; };
+
+  const PIECES = {
+    // March: brisk, brassy, in G
+    march: { bpm: 120, bar: 4, lead: 'square', lv: .07, acc: 'march',
+      mel: 'G4:.5 G4:.25 G4:.25 G4:.5 B4:.5 D5:1 B4:1 C5:.5 C5:.25 C5:.25 C5:.5 E5:.5 D5:2 B4:.5 B4:.25 B4:.25 B4:.5 D5:.5 G5:1 F#5:.5 E5:.5 D5:.5 C5:.5 B4:.5 A4:.5 G4:2 ' +
+           'D5:.5 D5:.25 D5:.25 D5:.5 E5:.5 F#5:1 D5:1 E5:.5 E5:.25 E5:.25 E5:.5 F#5:.5 G5:2 B5:.5 A5:.5 G5:.5 F#5:.5 E5:.5 D5:.5 C5:.5 B4:.5 A4:1 D5:1 G4:2',
+      ch: 'G G C G G D G G D D A7 D G C D7 G' },
+    // Dance of the Sugar Plum Fairy: a celesta tune over plucked strings, in E minor
+    sugarplum: { bpm: 72, bar: 2, lead: 'bell', lv: .09, acc: 'pluck',
+      mel: 'B4:.5 G4:.5 B4:.5 A#4:.5 F#4:1 G4:1 F#4:.5 E4:.5 E4:.5 E4:.5 D#4:.5 D4:.5 D4:.5 D4:.5 C#4:.5 C4:.5 C4:.5 C4:.5 B3:.5 C4:.5 B3:1 ' +
+           'B4:.5 G4:.5 B4:.5 A#4:.5 F#4:1 G4:1 F#4:.5 E4:.5 E4:.5 E4:.5 D#4:.5 E4:.5 G4:.5 B4:.5 E5:2 R:2',
+      ch: 'Em Em B7 Em Em B7 Am B7 Em Em B7 Em Am B7 Em Em' },
+    // Overture: light, quick strings, in B flat
+    overture: { bpm: 138, bar: 2, lead: 'triangle', lv: .09, acc: 'tick',
+      mel: 'F5:.5 F5:.25 F5:.25 F5:.5 D5:.5 Eb5:.5 C5:.5 D5:.5 Bb4:.5 C5:.5 C5:.25 C5:.25 C5:.5 A4:.5 Bb4:1 F4:1 ' +
+           'F5:.5 F5:.25 F5:.25 F5:.5 G5:.5 F5:.5 Eb5:.5 D5:.5 C5:.5 Bb4:.5 D5:.5 C5:.5 A4:.5 Bb4:2',
+      ch: 'Bb Bb F Bb F7 F7 Bb Bb Bb Eb Bb F7 Bb F7 Bb Bb' },
+    // Waltz of the Flowers: a sweeping waltz in D
+    flowers: { bpm: 168, bar: 3, lead: 'triangle', lv: .1, acc: 'waltz',
+      mel: 'A4:3 D5:2 F#5:1 A5:3 F#5:3 E5:2 D5:1 C#5:2 D5:1 E5:3 R:3 A4:3 C#5:2 E5:1 A5:3 G5:3 F#5:2 E5:1 D5:2 E5:1 F#5:3 D5:3',
+      ch: 'D D D D A7 A7 A7 A7 A7 A7 A7 A7 D D D D' },
+    // Russian Dance (Trepak): fast and stamping, in G
+    trepak: { bpm: 152, bar: 2, lead: 'square', lv: .06, acc: 'stomp',
+      mel: 'G5:.5 G5:.5 G5:.5 F#5:.25 E5:.25 D5:.5 B4:.5 C5:.5 A4:.5 G5:.5 G5:.5 G5:.5 F#5:.25 E5:.25 D5:.5 B4:.5 A4:1 ' +
+           'G5:.5 G5:.5 G5:.5 A5:.25 B5:.25 C6:.5 A5:.5 B5:.5 G5:.5 A5:.5 F#5:.5 G5:.5 D5:.5 G5:1',
+      ch: 'G G C D G G D D G G C C D D G G' },
+    // Waltz of the Snowflakes: light flutes over a soft waltz, in E minor
+    snowflakes: { bpm: 156, bar: 3, lead: 'sine', lv: .11, acc: 'waltz',
+      mel: 'B4:2 E5:1 G5:2 F#5:1 E5:3 B4:3 C5:2 E5:1 A5:2 G5:1 F#5:3 R:3 A4:2 D5:1 F#5:2 E5:1 D5:3 A4:3 B4:2 D#5:1 F#5:2 A5:1 G5:3 E5:3',
+      ch: 'Em Em Am Am D D B7 B7 Em Em Am Am D D B7 Em' },
+    // Arabian Dance (Coffee): slow and veiled over a rocking drone, in G minor
+    arabian: { bpm: 66, bar: 3, lead: 'sine', lv: .1, acc: 'drone',
+      mel: 'D5:2 Eb5:.5 D5:.5 C5:1 Bb4:1 A4:1 Bb4:3 G4:3 D5:2 Eb5:.5 F5:.5 G5:1 F5:1 Eb5:1 D5:3 R:3',
+      ch: 'Gm Gm Gm Gm Gm Gm Gm Gm' },
+    // Journey through the pine forest: a slow climbing theme that keeps building, in G
+    pine: { bpm: 84, bar: 3, lead: 'triangle', lv: .1, acc: 'swell',
+      mel: 'B3:1 C4:1 D4:1 E4:2 F#4:1 G4:3 R:1 A4:1 B4:1 C5:2 B4:1 A4:3 R:1 G4:1 A4:1 B4:2 C5:1 D5:2 E5:1 F#5:3 G5:3',
+      ch: 'G C G G Am D G Em C D D G' },
+    // Chinese Dance (Tea): a ticking bassoon under a bright piccolo line, in B flat
+    chinese: { bpm: 120, bar: 2, lead: 'triangle', lv: .08, acc: 'tick',
+      mel: 'F5:.25 G5:.25 A5:.25 Bb5:.25 C6:.5 F5:.5 D6:.25 C6:.25 Bb5:.25 A5:.25 Bb5:.5 F5:.5 G5:.25 A5:.25 Bb5:.25 C6:.25 D6:.5 Bb5:.5 C6:.25 Bb5:.25 A5:.25 G5:.25 F5:1 ' +
+           'F5:.25 G5:.25 A5:.25 Bb5:.25 C6:.5 F5:.5 Eb6:.25 D6:.25 C6:.25 Bb5:.25 A5:.5 F5:.5 G5:.25 Bb5:.25 A5:.25 C6:.25 Bb5:.5 D6:.5 C6:.5 A5:.5 Bb5:1',
+      ch: 'Bb Bb F7 Bb Bb Eb F7 Bb Bb Bb F7 F7 Eb Bb F7 Bb' },
+    // the broken nutcracker: a soft lullaby, the way Clara rocks him after Fritz breaks him, in A minor
+    broken: { bpm: 60, bar: 3, lead: 'sine', lv: .1, acc: 'swell',
+      mel: 'E5:1.5 D5:.5 C5:1 B4:3 C5:1.5 B4:.5 A4:1 G#4:3 A4:1 B4:1 C5:1 D5:1.5 C5:.5 B4:1 A4:3 R:3',
+      ch: 'Am Am E7 E7 Am Dm E7 Am' },
+    // the battle with the Mouse King: stormy and driving, in E minor
+    battlescene: { bpm: 152, bar: 2, lead: 'square', lv: .055, acc: 'stomp',
+      mel: 'E5:.25 F#5:.25 G5:.25 A5:.25 B5:.5 B4:.5 C6:.25 B5:.25 A5:.25 G5:.25 F#5:.5 B4:.5 E5:.25 F#5:.25 G5:.25 A5:.25 B5:.5 E6:.5 D#6:.5 B5:.5 F#5:1 ' +
+           'G5:.5 G5:.25 A5:.25 B5:.5 G5:.5 A5:.5 A5:.25 B5:.25 C6:.5 A5:.5 B5:.5 C6:.25 D6:.25 E6:.5 B5:.5 C6:.25 B5:.25 A5:.25 F#5:.25 E5:1',
+      ch: 'Em Em B7 B7 Em Em B7 B7 C C Am Am Em B7 Em Em' },
+    // Pas de deux: the great falling scale, swelling at the end, in G
+    pasdedeux: { bpm: 60, bar: 4, lead: 'triangle', lv: .11, acc: 'swell',
+      mel: 'G5:2 F#5:1 E5:1 D5:2 C5:1 B4:1 A4:2 G4:2 R:4 E5:2 D5:1 C5:1 B4:2 A4:1 G4:1 F#4:2 E4:2 R:2 D5:2',
+      ch: 'G C D7 G C G D7 D7' }
+  };
+
+  const BASE = .55; // music sits well under the sound effects
+  let vol = .6, on = true, gain = null, nM = 0, nA = 0, iM = 0, iA = 0, piece = null, mel = null, chs = null;
+  function load() { try { const v = localStorage.getItem('nutcracker-music'); if (v !== null) vol = Math.max(0, Math.min(1, +v)); on = localStorage.getItem('nutcracker-music-off') !== '1'; } catch (e) {} }
+  load();
+  function save() { try { localStorage.setItem('nutcracker-music', vol); localStorage.setItem('nutcracker-music-off', on ? '0' : '1'); } catch (e) {} }
+
+  function voice(f, t, d, type, v) {
+    if (!f) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    if (type === 'bell') { // celesta: a pure tone with a quick bright overtone
+      o.type = 'sine'; const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'sine'; o2.frequency.value = f * 4;
+      g2.gain.setValueAtTime(v * .35, t); g2.gain.exponentialRampToValueAtTime(.0005, t + .25); o2.connect(g2); g2.connect(gain); o2.start(t); o2.stop(t + .3);
+      d = Math.max(d, .9);
+    } else o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .025);
+    g.gain.setValueAtTime(v, t + Math.max(.03, d * .55)); g.gain.exponentialRampToValueAtTime(.0005, t + d + .12);
+    o.connect(g); g.connect(gain); o.start(t); o.stop(t + d + .2);
+  }
+  function setPiece(name) {
+    piece = PIECES[name] || PIECES.march; mel = seq(piece.mel); chs = piece.ch.split(' ').map(chord); iM = 0; iA = 0;
+    nM = nA = ac ? ac.currentTime + .1 : 0;
+  }
+  setPiece(typeof NUT_PIECE !== 'undefined' ? NUT_PIECE : 'march');
+  let swell = 0;
+
+  function tick() {
+    if (!ac) return;
+    if (!gain) { // a soft music bus: gentle low-pass so no voice sounds harsh
+      gain = ac.createGain(); gain.gain.value = 0;
+      let out = master || ac.destination;
+      try { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = .5; lp.connect(out); out = lp; } catch (e) {}
+      gain.connect(out); nM = nA = ac.currentTime + .1;
+    }
+    const live = state === 'play' || state === 'cut';
+    const now = ac.currentTime, target = (muted || !on || !live) ? 0 : vol * BASE * (1 + swell);
+    gain.gain.setTargetAtTime(target, now, .25);
+    if (target === 0) { nM = nA = now + .1; return; }
+    if (nM < now - .2) nM = now + .05;
+    if (nA < now - .2) nA = now + .05;
+    const beat = 60 / piece.bpm;
+    while (nM < now + .4) { // the tune
+      const [f, d] = mel[iM % mel.length];
+      voice(f, nM, d * beat * .92, piece.lead === 'square' ? 'triangle' : piece.lead, piece.lead === 'square' ? piece.lv * 1.5 : piece.lv);
+      nM += d * beat; iM++;
+    }
+    while (nA < now + .4) { // the accompaniment, one beat at a time
+      const b = iA % piece.bar, c = chs[Math.floor(iA / piece.bar) % chs.length];
+      const a = piece.acc, t = nA;
+      if (a === 'march') { if (b === 0 || b === 2) voice(c[b === 0 ? 0 : 2] * .5, t, beat * .5, 'triangle', .14); else { voice(c[1], t, beat * .25, 'triangle', .035); voice(c[2], t, beat * .25, 'triangle', .03); } }
+      else if (a === 'pluck') { voice(b === 0 ? c[0] : c[2], t, beat * .35, 'triangle', .1); }
+      else if (a === 'tick') { voice(b === 0 ? c[0] : c[2], t, beat * .3, 'triangle', .09); voice(c[1] * 2, t + beat / 2, beat * .2, 'sine', .03); }
+      else if (a === 'waltz') { if (b === 0) voice(c[0], t, beat * .9, 'triangle', .13); else { voice(c[1] * 2, t, beat * .4, 'sine', .04); voice(c[2] * 2, t, beat * .4, 'sine', .035); } }
+      else if (a === 'stomp') { voice(c[b === 0 ? 0 : 2] * .5, t, beat * .3, 'triangle', .1); voice(c[0], t + beat / 2, beat * .2, 'triangle', .06); }
+      else if (a === 'drone') { voice(c[0] * .5, t, beat * .9, 'sine', .12); if (b === 1) voice(c[2] * .5, t, beat * .9, 'sine', .08); }
+      else if (a === 'swell') { if (b === 0) { voice(c[0] * .5, t, beat * piece.bar, 'sine', .12); voice(c[1], t, beat * piece.bar, 'sine', .04); voice(c[2], t, beat * piece.bar, 'sine', .04); } }
+      nA += beat; iA++;
+    }
+  }
+
+  /* a music control on the start and pause cards, and N to switch music on or off */
+  const css = document.createElement('style');
+  css.textContent = '.nutMus{display:flex;gap:10px;align-items:center;justify-content:center;margin:12px auto 0;font-size:14px;color:#f3dcc0}.nutMus input{width:150px;accent-color:#e8b84a;height:28px}.nutMus button{min-height:36px;padding:4px 14px;border-radius:999px;background:transparent;color:#e8b84a;border:2px solid #e8b84a;font:800 13px Nunito,sans-serif;cursor:pointer}';
+  document.head.appendChild(css);
+  const rows = [];
+  function sync() { rows.forEach(r => { r.range.value = Math.round(vol * 100); r.btn.textContent = on ? 'Music on' : 'Music off'; }); }
+  for (const id of ['startS', 'pauseS']) {
+    const card = document.querySelector('#' + id + ' .card'); if (!card) continue;
+    const row = document.createElement('div'); row.className = 'nutMus';
+    row.innerHTML = '<label>Music <input type="range" min="0" max="100" aria-label="Music volume"></label><button type="button"></button>';
+    const range = row.querySelector('input'), btn = row.querySelector('button');
+    range.addEventListener('input', e => { e.stopPropagation(); vol = range.value / 100; if (vol > 0) on = true; save(); sync(); });
+    btn.addEventListener('click', e => { e.stopPropagation(); on = !on; save(); sync(); });
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => row.addEventListener(ev, e => e.stopPropagation()));
+    card.appendChild(row); rows.push({ range, btn });
+  }
+  sync();
+  addEventListener('keydown', e => { if (e.code === 'KeyN' && state === 'play') { on = !on; save(); sync(); hint(on ? 'Music on' : 'Music off'); } });
+
+  return { tick, setPiece, PIECES, toggle() { on = !on; save(); sync(); return on; }, reload() { load(); sync(); }, use(name) { if (PIECES[name] && piece !== PIECES[name]) setPiece(name); }, get piece() { return piece; }, get vol() { return vol; }, set vol(v) { vol = v; sync(); }, get on() { return on; }, set swell(v) { swell = v; } };
+})();
+window.__music = window.nutMusic = NUTM;
+/* MUSIC-END */
+/* CULL-FIX */ let cullT = -1e9; function fixCull(now) { if (now - cullT < 500) return; cullT = now; scene.traverse(o => { if ((o.isInstancedMesh || o.isPoints || o.isLine) && o.frustumCulled) o.frustumCulled = false; if (o.isMesh && !o.userData.pofs && o.geometry && /Plane|Circle|Ring/.test(o.geometry.type) && Math.abs(Math.abs(o.rotation.x) - Math.PI / 2) < .01 && o.position.y > .001 && o.position.y < .2) { o.userData.pofs = 1; for (const m of [].concat(o.material)) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; } } }); }
+/* ARMS-BEGIN */
+const ARMS_CFG = { cur: () => 'musket', ownFov: true, enemies: () => targets().map(t => ({ x: t.p.x, y: t.p.y - .8, z: t.p.z })) };
+/* ---------- arms: gun sounds, iron sights (Z), hip-fire spread, range falloff and aiming arcs (the same in every mission) ---------- */
+const ARMS = (() => {
+  const C = typeof ARMS_CFG !== 'undefined' ? ARMS_CFG : {};
+  // range: the distance a gun stays accurate; past it the spread grows. fall: damage falloff (shotgun only)
+  const SPEC = Object.assign({
+    musket: { range: 45, sound: 'musket' },
+    pistol: { range: 20, sound: 'pistol', scope: 1 },
+    popgun: { range: 14, sound: 'shotgun', fall: [5, 20, .25] },
+    pep: { range: 24, sound: 'smg' }, repeater: { range: 24, sound: 'smg' },
+    cannon: { range: 1e9, sound: 'cannon' }, sabre: { range: 1e9 }
+  }, C.spec || {});
+  const HIP = 2.2, ADS = .45;
+  let aim = false, aimK = 0, baseFov = null, baseVmFov = null;
+
+  /* sounds: built from noise and tones to sound like the real thing (no recordings) */
+  let nb = null;
+  function noiseBuf() { if (!nb) { nb = ac.createBuffer(1, ac.sampleRate * 1.2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return nb; }
+  function burstN(t, dur, v, type, f, q = .7, decay = dur) {
+    const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + decay);
+    s.connect(fl); fl.connect(g); g.connect(master || ac.destination); s.start(t); s.stop(t + dur + .05);
+  }
+  function thump(t, f0, f1, dur, v) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(master || ac.destination); o.start(t); o.stop(t + dur + .05);
+  }
+  const SOUNDS = {
+    musket(t) { burstN(t, .05, .9, 'highpass', 2500); burstN(t, .5, .8, 'lowpass', 1400, .7, .45); thump(t, 120, 38, .35, .7); burstN(t + .04, .9, .15, 'lowpass', 500, .5, .9); },
+    shotgun(t) { burstN(t, .06, 1, 'highpass', 1800); burstN(t, .6, .95, 'lowpass', 1000, .6, .55); thump(t, 95, 30, .45, .9); burstN(t + .05, 1.1, .2, 'lowpass', 400, .5, 1.1); burstN(t + .42, .05, .25, 'bandpass', 3200, 4); burstN(t + .55, .06, .25, 'bandpass', 2600, 4); },
+    pistol(t) { burstN(t, .09, .45, 'bandpass', 1800, 1.2, .08); burstN(t, .02, .3, 'highpass', 5000); thump(t, 260, 120, .06, .25); burstN(t + .06, .03, .18, 'bandpass', 3500, 5); },
+    smg(t) { burstN(t, .03, .6, 'highpass', 2200); burstN(t, .12, .45, 'lowpass', 1800, .7, .11); thump(t, 150, 70, .08, .35); },
+    cannon(t) { burstN(t, .1, .9, 'highpass', 900); burstN(t, 1.4, 1, 'lowpass', 600, .5, 1.3); thump(t, 70, 22, 1.0, 1); burstN(t + .1, 2, .25, 'lowpass', 250, .5, 2); },
+    click(t) { burstN(t, .02, .2, 'bandpass', 4000, 6); }
+  };
+  function sound(gun) {
+    if (!ac || muted) return;
+    const k = (SPEC[gun] && SPEC[gun].sound) || gun;
+    if (SOUNDS[k]) SOUNDS[k](ac.currentTime);
+  }
+
+  /* where you're aiming: the nearest enemy or wall straight down the sights */
+  function aimDist(o, dir) {
+    let best = C.hit ? C.hit(o, dir, 300) : 300;
+    if (C.enemies) for (const e of C.enemies()) {
+      if (e.dying || e.dead) continue;
+      const c = C.center ? C.center(e) : { x: e.x, y: (e.y || e.fy || 0) + .8, z: e.z };
+      const ox = o.x - c.x, oy = o.y - c.y, oz = o.z - c.z, b = ox * dir.x + oy * dir.y + oz * dir.z, cc = ox * ox + oy * oy + oz * oz - 1.6, disc = b * b - cc;
+      if (disc >= 0) { const t = -b - Math.sqrt(disc); if (t > 0 && t < best) best = t; }
+    }
+    return best;
+  }
+  // spread for this shot: tight down the sights, loose from the hip, and wider past the gun's range
+  function spread(gun, base, dist) {
+    const s = SPEC[gun] || {}, r = s.range || 40;
+    const over = dist > r ? 1 + 2 * (dist - r) / r : 1;
+    return base * (aim ? ADS : HIP) * Math.min(over, 6);
+  }
+  // damage left at this distance: only the shotgun falls off
+  function falloff(gun, dist) {
+    const f = SPEC[gun] && SPEC[gun].fall; if (!f) return 1;
+    const [a, b, min] = f; return dist <= a ? 1 : dist >= b ? min : 1 - (1 - min) * (dist - a) / (b - a);
+  }
+
+  /* iron sights: Z (or AIM on phones) narrows the view, steadies the aim and brings the gun to the centre */
+  const css = document.createElement('style');
+  css.textContent = '#armsScope{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 30vmin,#000 30.4vmin)}#armsScope[hidden]{display:none}' +
+    '#armsScope::before{content:"";position:absolute;left:50%;top:50%;width:60vmin;height:1px;margin-left:-30vmin;background:#d4213acc}#armsScope::after{content:"";position:absolute;left:50%;top:50%;height:60vmin;width:1px;margin-top:-30vmin;background:#d4213acc}' +
+    '#tAim{position:absolute;pointer-events:auto;right:30px;bottom:330px;width:56px;height:56px;border-radius:50%;font:800 12px Nunito,sans-serif;color:#2a0510;background:#e8b84add;box-shadow:0 3px 0 #8a6010;touch-action:none}#tAim.on{background:#bfe6ff}';
+  document.head.appendChild(css);
+  const scopeEl = document.createElement('div'); scopeEl.id = 'armsScope'; scopeEl.hidden = true; document.body.appendChild(scopeEl);
+  const touch = document.getElementById('touch');
+  const aimB = document.createElement('button'); aimB.id = 'tAim'; aimB.textContent = 'AIM'; aimB.setAttribute('aria-label', 'Aim down the sights');
+  aimB.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); setAim(!aim); });
+  if (touch) touch.appendChild(aimB);
+  const cur = () => (C.cur ? C.cur() : 'musket');
+  function canAim() { const g = cur(); return state === 'play' && g !== 'sabre' && !(C.melee && C.melee(g)); }
+  function setAim(on) {
+    on = !!on && canAim();
+    if (on === aim) return;
+    aim = on; aimB.classList.toggle('on', on);
+    if (C.onAim) C.onAim(on);
+  }
+  addEventListener('keydown', e => { if (e.code === 'KeyZ' && state === 'play' && !e.repeat) setAim(!aim); });
+  function update(dt) {
+    if (aim && !canAim()) setAim(false);
+    if (baseFov === null) baseFov = C.fov || camera.fov;
+    if (typeof vmCam !== 'undefined' && baseVmFov === null) baseVmFov = vmCam.fov;
+    aimK += ((aim ? 1 : 0) - aimK) * Math.min(1, dt * 12);
+    const scoped = aim && SPEC[cur()] && SPEC[cur()].scope;
+    const want = baseFov - (scoped ? baseFov - 26 : 22) * aimK;
+    if (!C.ownFov && Math.abs(camera.fov - want) > .05) { camera.fov = want; camera.updateProjectionMatrix(); }
+    scopeEl.hidden = !(scoped && aimK > .8);
+    const cross = document.getElementById('cross'); if (cross) cross.style.visibility = aimK > .5 ? 'hidden' : '';
+    if (typeof vmCam !== 'undefined') { // slide the view-model camera so the gun's sights line up in the middle
+      vmCam.position.set(.3 * aimK, -.22 * aimK, 0); vmCam.visible = true;
+      const vf = baseVmFov - 14 * aimK; if (Math.abs(vmCam.fov - vf) > .05) { vmCam.fov = vf; vmCam.updateProjectionMatrix(); }
+      if (typeof vmScene !== 'undefined') vmScene.visible = !(scoped && aimK > .8);
+    }
+    aimB.hidden = !canAim() && !aim;
+  }
+  const sens = () => 1 - .55 * aimK;
+
+  /* aiming arcs: a dotted path and a ring where a lob will land */
+  const dotG = new THREE.SphereGeometry(.06, 6, 4), dotM = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: .85, depthWrite: false });
+  const ringM = new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide });
+  const dots = [], N = 28; let ring = null;
+  function ensure() {
+    if (ring) return;
+    for (let i = 0; i < N; i++) { const d = new THREE.Mesh(dotG, dotM); d.visible = false; d.frustumCulled = false; d.renderOrder = 5; scene.add(d); dots.push(d); }
+    ring = new THREE.Mesh(new THREE.RingGeometry(.5, .7, 24), ringM); ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 5; scene.add(ring);
+  }
+  // simulate the same flight the lob will take: o, v, gravity, floor(x, z, y), wall hit
+  function showArc(o, v, grav, floor, R) {
+    ensure();
+    const p = o.clone(), vv = v.clone(), dt = .045, step = new THREE.Vector3();
+    let landed = false, i = 0;
+    for (let s = 0; s < 120 && !landed; s++) {
+      vv.y -= grav * dt; step.copy(vv).multiplyScalar(dt);
+      const L = step.length();
+      if (C.hit && L > 0) { const t = C.hit(p, step.clone().divideScalar(L), L); if (t < L) { p.addScaledVector(step, t / L); landed = true; break; } }
+      p.add(step);
+      const fl = floor ? floor(p.x, p.z, p.y + .3) : 0;
+      if (p.y <= fl) { p.y = fl; landed = true; }
+      if (s % 2 === 0 && i < N) { dots[i].position.copy(p); dots[i].visible = true; i++; }
+    }
+    for (; i < N; i++) dots[i].visible = false;
+    ring.visible = true; ring.position.set(p.x, p.y + .05, p.z); ring.scale.setScalar(R ? R / .7 : 1);
+    return p;
+  }
+  function hideArc() { if (!ring) return; dots.forEach(d => d.visible = false); ring.visible = false; }
+
+  return { sound, aimDist, spread, falloff, update, sens, setAim, get aim() { return aim; }, get aimK() { return aimK; }, showArc, hideArc, SPEC, SOUNDS };
+})();
+window.__arms = ARMS;
+/* ARMS-END */
+function frame(now) {
+  fixCull(now);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (state === 'play') { update(dt); music(); drawRadar(); }
+  else if (state === 'menu') { // slow orbit around the waiting sleigh
+    const t = now / 1000 * .12; pathPos(14, 0, tmpP); sleighG.position.set(tmpP.x, 0, tmpP.z); sleighG.rotation.y = yawAlong(tmpP.tx, tmpP.tz);
+    camera.position.set(tmpP.x + Math.sin(t) * 13, 5 + Math.sin(t * 2) * 1, tmpP.z + Math.cos(t) * 13); camera.lookAt(tmpP.x, 2.2, tmpP.z);
+  }
+  updateFx(dt);
+  renderer.clear(); renderer.render(scene, camera);
+  if (state === 'play' || state === 'pause') { renderer.clearDepth(); renderer.render(vmScene, vmCam); }
+  requestAnimationFrame(frame);
+}
+function onResize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = vmCam.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); vmCam.updateProjectionMatrix(); }
+addEventListener('resize', onResize);
+
+/* ---------- boot ---------- */
+function start(d) {
+  try { best = +localStorage.getItem('nutcracker-snow-best') || 0; } catch (e) {}
+  if (d && d.best && (!best || d.best < best)) best = +d.best;
+  showBest();
+  window.claude?.hot?.snapshot?.(() => ({ best }));
+  requestAnimationFrame(frame);
+  // hooks for automated testing
+  window.__game = { corpses, claraHit, get state() { return state; }, get phase() { return phase; }, P, sleigh, sleds, shots, footRats, startGame, update, fire, swing, targets, camera, spawnSled, L, END_S, BAR_S, WAR_S, HOLD_S, get war() { return war; }, get wrecked() { return wrecked; }, get time() { return time; } };
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+}
+</script>
+<script src="hook.js"></script>
+</body>
+</html>

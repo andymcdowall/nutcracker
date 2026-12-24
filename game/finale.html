@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker: The Rat King Returns</title>
+<meta name="claude:search" content="The last battle of a low-poly first-person Nutcracker shooter, in a snowy forest clearing at midnight where angels are opening a portal to the Land of Sweets. The Rat King has been raised again by evil rat magic. Keep the portal open, smash three cursed cheese idols to break his ward, then fight the seven-headed Rat King with musket, cork shotgun, sabre, peppermint repeater, toy cannon and scoped silenced pistol. Ammo is limited and comes from wrapped presents. Angels smite him to ash with holy light, then Clara and the prince go through the portal while the toy army waves them off. In-engine cutscenes, mouse and keyboard or phone touch controls. Nutcracker action game, browser FPS, holiday boss fight.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/style.css">
+<style>
+/* this mission's colours and its own HUD pieces; everything shared is in engine/style.css */
+:root{--night:#080612;--ice:#c9ffb8;--ink:#f6ecd9;--deep:#22082e;--card-a:#2a0f38;--card-b:#0a0716;--glow:rgba(90,255,90,.16);--shade:rgba(8,6,18,.93);--text:#f0e6f6;--hex:#7dff6a}
+#ptBox{padding:4px 8px}
+#ptBox #ptL{font-size:13px;font-weight:800;color:var(--ink)}
+#ptL.hurt{color:#ff6b8a}
+#ptBox .bar i{background:linear-gradient(90deg,#c86ad8,#ffc8ec)}
+#boss{color:var(--hex)}
+#boss .bar{border-color:var(--hex)}
+#boss .bar i{background:linear-gradient(90deg,#3aa83a,#b8ff6a)}
+#boss.ward .bar i{background:repeating-linear-gradient(45deg,#7dff6a55 0 8px,#2a6a2a55 8px 16px)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ptBox" data-hud="side" class="panel"><div id="ptL">Portal</div><div class="bar"><i id="ptI"></i></div></div>
+<div id="err" hidden></div>
+<script src="engine/load.js" data-level="finale" data-shared="cast" data-extra="clearing.js"></script>
+</body>
+</html>
