@@ -7,7 +7,7 @@
   const me = document.currentScript, lvl = me.dataset.level, words = a => (me.dataset[a] || '').split(/\s+/).filter(Boolean), extra = words('extra'), opt = words('engine'), shared = words('shared');
   const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const TUNING = ['render', 'player', 'controls', 'weapons', 'difficulty', 'roles', 'foes', 'stealth'].map(n => 'tuning/' + n + '.js');
-  const ENGINE = ['core', 'difficulty', 'render', 'materials', 'audio', 'hud', 'input', 'collide', 'fx', 'player', 'viewmodels', 'arms', 'weapons', 'kit', 'foes', 'stealth', 'bodies', 'king', 'cutscene', 'save', 'screens']
+  const ENGINE = ['core', 'difficulty', 'render', 'materials', 'look', 'audio', 'hud', 'input', 'collide', 'fx', 'player', 'viewmodels', 'arms', 'weapons', 'kit', 'foes', 'stealth', 'bodies', 'king', 'cutscene', 'save', 'screens']
     .map(n => 'engine/' + n + '.js');
   const files = [window.NUT_THREE_URL || THREE_URL, ...TUNING, `levels/${lvl}/data.js`, ...ENGINE,
     ...opt.map(n => `engine/${n}.js`), ...shared.map(n => `levels/shared/${n}.js`), ...extra.map(f => `levels/${lvl}/${f}`), `levels/${lvl}/level.js`, 'engine/music-hook.js', 'music.js', 'engine/loop.js'];

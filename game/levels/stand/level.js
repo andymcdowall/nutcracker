@@ -300,9 +300,9 @@ const TYPES = {
 };
 const furMats = {}, pinkM = M(0xc98a98), eyeM = B(0xff3030, { fog: false }), darkEyeM = B(0x050505), toothM = M(0xf3ead6), xM = B(0xf4f4f4), tongueM = M(0xff6f8c, { roughness: .5 }), tinM = M(0x8a929e, { metalness: .5, roughness: .4 }), collarM = M(0x5a1a2a), spikeM = M(0xc8ccd6, { metalness: .7, roughness: .3 });
 const G = {
-  body: new THREE.IcosahedronGeometry(.6, 0), ratBody: new THREE.IcosahedronGeometry(.6, 1), head: new THREE.ConeGeometry(.34, .95, 6), ear: new THREE.CylinderGeometry(.19, .19, .05, 7),
-  eye: new THREE.SphereGeometry(.08, 5, 4), nose: new THREE.SphereGeometry(.08, 5, 4), tail: new THREE.CylinderGeometry(.02, .05, 1.7, 4),
-  foot: new THREE.SphereGeometry(.12, 5, 4), leg: new THREE.CylinderGeometry(.05, .05, .28, 4), tooth: new THREE.BoxGeometry(.05, .09, .03),
+  body: LOOK.ratBody(), ratBody: LOOK.ratBody(), head: LOOK.snout(.34, .95), ear: new THREE.CylinderGeometry(.19, .19, .05, 28),
+  eye: new THREE.SphereGeometry(.08, 16, 12), nose: new THREE.SphereGeometry(.08, 16, 12), tail: new THREE.CylinderGeometry(.02, .05, 1.7, 10),
+  foot: new THREE.SphereGeometry(.12, 16, 12), leg: new THREE.CylinderGeometry(.05, .05, .28, 10), tooth: new THREE.BoxGeometry(.05, .09, .03),
   xbar: new THREE.BoxGeometry(.2, .035, .03), tongue: new THREE.BoxGeometry(.12, .03, .34)
 };
 G.head.rotateX(Math.PI / 2);

@@ -37,60 +37,67 @@ const kingMx = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => ne
 let KING_G = null;
 function kingGeos() {
   if (KING_G) return KING_G;
-  const C = THREE, PI2 = Math.PI / 2, ear = new C.CylinderGeometry(.3, .3, .06, 8), earIn = new C.CylinderGeometry(.19, .19, .07, 8);
-  const crown = (r0, r1, h, y, n, pr, ph) => { const p = [[new C.CylinderGeometry(r0, r1, h, 10, 1, true), kingMx(0, y, -.05)]]; for (let k = 0; k < n; k++) { const a = k / n * 6.283; p.push([new C.ConeGeometry(pr, ph, 4), kingMx(Math.cos(a) * r0 * .95, y + h / 2 + ph / 2 - .02, Math.sin(a) * r0 * .95 - .05)]); p.push([new C.SphereGeometry(pr * .8, 5, 4), kingMx(Math.cos(a) * r0 * .95, y + h / 2 + ph - .02, Math.sin(a) * r0 * .95 - .05)]); } return kingMerge(p); };
+  const C = THREE, PI2 = Math.PI / 2, ear = new C.CylinderGeometry(.3, .3, .06, 24), earIn = new C.CylinderGeometry(.21, .21, .07, 24);
+  const crown = (r0, r1, h, y, n, pr, ph) => { const p = [[new C.CylinderGeometry(r0, r1, h, 32, 1, true), kingMx(0, y, -.05)]]; for (let k = 0; k < n; k++) { const a = k / n * 6.283; p.push([new C.ConeGeometry(pr, ph, 4), kingMx(Math.cos(a) * r0 * .95, y + h / 2 + ph / 2 - .02, Math.sin(a) * r0 * .95 - .05)]); p.push([new C.SphereGeometry(pr * .8, 10, 8), kingMx(Math.cos(a) * r0 * .95, y + h / 2 + ph - .02, Math.sin(a) * r0 * .95 - .05)]); } return kingMerge(p); };
   // the blade: a flamberge, its edges waving along its length (it lies along +z, flat side to the sides)
   const sh = new C.Shape(), N = 36, L = 3.5, left = [], right = [];
   for (let k = 0; k <= N; k++) { const t = k / N, c = Math.sin(t * Math.PI * 5.5) * .13 * (1 - t * .45), w = .2 * Math.pow(1 - t, .55) + .012; left.push([c - w, t * L]); right.push([c + w, t * L]); }
   sh.moveTo(left[0][0], left[0][1]); left.forEach(p => sh.lineTo(p[0], p[1])); right.reverse().forEach(p => sh.lineTo(p[0], p[1])); sh.lineTo(left[0][0], left[0][1]);
   const blade = new C.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: false, curveSegments: 1 }); blade.translate(0, 0, -.035); blade.rotateX(PI2); blade.rotateZ(PI2); blade.translate(0, 0, .3);
   KING_G = {
-    fur: kingMerge([[new C.ConeGeometry(.55, 1.5, 7), kingMx(0, 0, .45, PI2)], [new C.SphereGeometry(.52, 7, 5), kingMx(0, .06, -.12)], [ear, kingMx(-.4, .45, 0, PI2)], [ear, kingMx(.4, .45, 0, PI2)]]),
-    jaw: kingMerge([[new C.ConeGeometry(.3, 1.0, 6), kingMx(0, 0, .5, PI2, 0, 0, 1, 1, .6)]]),
-    pink: kingMerge([[new C.SphereGeometry(.13, 6, 5), kingMx(0, 0, 1.2)], [earIn, kingMx(-.4, .45, .03, PI2)], [earIn, kingMx(.4, .45, .03, PI2)]]),
-    eyes: kingMerge([[new C.SphereGeometry(.1, 6, 5), kingMx(-.22, .18, .62)], [new C.SphereGeometry(.1, 6, 5), kingMx(.22, .18, .62)]]),
+    fur: kingMerge([[LOOK.lathe([[.55, -.75], [.53, -.55], [.45, -.3], [.34, -.05], [.22, .25], [.11, .55], [0, .75]], 24), kingMx(0, 0, .45, PI2)], [new C.SphereGeometry(.52, 24, 16), kingMx(0, .06, -.12)], [ear, kingMx(-.4, .45, 0, PI2)], [ear, kingMx(.4, .45, 0, PI2)]]),
+    jaw: kingMerge([[new C.ConeGeometry(.3, 1.0, 16), kingMx(0, 0, .5, PI2, 0, 0, 1, 1, .6)]]),
+    pink: kingMerge([[new C.SphereGeometry(.13, 14, 10), kingMx(0, 0, 1.2)], [earIn, kingMx(-.4, .45, .03, PI2)], [earIn, kingMx(.4, .45, .03, PI2)]]),
+    eyes: kingMerge([[new C.SphereGeometry(.1, 16, 12), kingMx(-.22, .18, .62)], [new C.SphereGeometry(.1, 16, 12), kingMx(.22, .18, .62)]]),
+    brows: kingMerge([-1, 1].map(s => [new C.BoxGeometry(.3, .07, .1), kingMx(s * .22, .32, .64, .2, 0, s * .4)])),
     teeth: kingMerge([[new C.BoxGeometry(.07, .15, .04), kingMx(-.05, -.2, .98)], [new C.BoxGeometry(.07, .15, .04), kingMx(.05, -.2, .98)]]),
     xs: kingMerge([-1, 1].flatMap(s => [[new C.BoxGeometry(.26, .05, .04), kingMx(s * .23, .19, .7, 0, 0, .785)], [new C.BoxGeometry(.26, .05, .04), kingMx(s * .23, .19, .7, 0, 0, -.785)]])),
     tongue: new C.BoxGeometry(.16, .04, .5),
     crown: crown(.42, .38, .38, .62, 5, .07, .26),
     great: crown(.5, .42, .55, .72, 7, .09, .36),
-    gem: new C.SphereGeometry(.1, 6, 5),
-    neck: new C.CylinderGeometry(.24, .34, 1, 7, 1, true).translate(0, .5, 0),
-    stump: new C.CylinderGeometry(.25, .25, .08, 7).translate(0, .04, 0),
+    gem: new C.SphereGeometry(.1, 14, 10),
+    neck: new C.CylinderGeometry(.24, .34, 1, 18, 1, true).translate(0, .5, 0),
+    stump: new C.CylinderGeometry(.25, .25, .08, 18).translate(0, .04, 0),
     blade,
-    guard: kingMerge([[new C.BoxGeometry(1.0, .1, .16), kingMx(0, 0, .22)], [new C.SphereGeometry(.12, 6, 5), kingMx(-.52, .06, .22)], [new C.SphereGeometry(.12, 6, 5), kingMx(.52, .06, .22)], [new C.TorusGeometry(.17, .04, 4, 10, Math.PI), kingMx(0, .02, .22, 0, 0, Math.PI)]]),
-    grip: new C.CylinderGeometry(.08, .08, .55, 6).rotateX(PI2).translate(0, 0, -.08),
-    pommel: new C.SphereGeometry(.13, 6, 5)
+    guard: kingMerge([[new C.BoxGeometry(1.0, .1, .16), kingMx(0, 0, .22)], [new C.SphereGeometry(.12, 12, 8), kingMx(-.52, .06, .22)], [new C.SphereGeometry(.12, 12, 8), kingMx(.52, .06, .22)], [new C.TorusGeometry(.17, .04, 8, 20, Math.PI), kingMx(0, .02, .22, 0, 0, Math.PI)]]),
+    grip: new C.CylinderGeometry(.08, .08, .55, 12).rotateX(PI2).translate(0, 0, -.08),
+    pommel: new C.SphereGeometry(.13, 14, 10)
   };
   return KING_G;
 }
 function kingModel(o = {}) {
   const G = kingGeos(), C = THREE;
   const mats = {
-    fur: M(o.fur != null ? o.fur : 0x3a3038), belly: M(o.belly != null ? o.belly : 0x6a5a62), pink: M(0xc98a98), erm: M(0xf3f0ea),
-    cape: M(o.cape != null ? o.cape : 0x5a1a6a, { side: C.DoubleSide, emissive: o.capeGlow || 0 }), lining: M(0xb0203a),
-    gold: M(0xe8b84a, { metalness: .45, roughness: .4, side: C.DoubleSide, emissive: 0x2a1a00 }), steel: M(0xe6ecf6, { metalness: .35, roughness: .3, emissive: 0x1a1c22, side: C.DoubleSide }),
-    gem: M(0xd4213a, { emissive: 0x500010 }), tooth: M(0xf3ead6), eye: o.eye || B(0xff2020, { fog: false }), x: B(0xf4f4f4), tongue: M(0xff6f8c), grip: M(0x3a1a12), stump: M(0x8a1a2a)
+    fur: M(o.fur != null ? o.fur : 0x3a3038, { roughness: 1, envMapIntensity: .3 }), belly: M(o.belly != null ? o.belly : 0x6a5a62, { roughness: 1, envMapIntensity: .3 }), pink: M(0xc98a98, { roughness: .55 }), erm: M(0xffffff, { map: LOOK.tex.ermine, roughness: .9 }),
+    tail: M(0xc98a98, { roughness: .5, map: LOOK.tex.scales }), brow: M(0x140a0c), robe: M(0xffffff, { map: LOOK.tex.fleur, roughness: .75, side: C.DoubleSide }),
+    cape: M(o.cape != null ? o.cape : 0x5a1a6a, { side: C.DoubleSide, emissive: o.capeGlow || 0, map: LOOK.tex.weave, roughness: .8 }), lining: M(0xb0203a),
+    gold: M(0xe8b84a, { metalness: .85, roughness: .3, side: C.DoubleSide, emissive: 0x1a1000, envMapIntensity: 1.4 }), steel: M(0xe6ecf6, { metalness: .7, roughness: .25, emissive: 0x15161a, side: C.DoubleSide, envMapIntensity: 1.6 }),
+    gem: M(0xd4213a, { emissive: 0x500010, roughness: .1, metalness: .2 }), tooth: M(0xf3ead6, { roughness: .4 }), eye: o.eye || B(0xff2020, { fog: false }), x: B(0xf4f4f4), tongue: M(0xff6f8c), grip: M(0x3a1a12), stump: M(0x8a1a2a)
   };
   const g = new C.Group(), body = new C.Group(), rig = new C.Group(); g.rotation.order = 'YXZ'; g.add(body); body.add(rig); rig.scale.setScalar(o.scale || 1);
   const K = { g, body, rig, mats, heads: [], swingT: 0, swingD: 0, castT: 0, castD: 0, roarT: 0, walkPh: 0, last: null, lastYaw: 0, blow: 0, turnS: 0, t: Math.random() * 10 };
   // legs, body, collar, arms
-  K.legs = [-1, 1].map(s => { const l = new C.Group(); l.position.set(s * .75, 2.0, 0); rig.add(l); mesh(new C.CylinderGeometry(.45, .38, 2.0, 7), mats.fur, 0, -1.0, 0, l); const f = mesh(new C.SphereGeometry(.5, 7, 5), mats.pink, 0, -2.0, .35, l); f.scale.set(1, .5, 1.8); return l; });
-  mesh(new C.IcosahedronGeometry(1, 1), mats.fur, 0, 3.4, 0, rig).scale.set(1.5, 2.0, 1.2);
-  mesh(new C.IcosahedronGeometry(1, 1), mats.belly, 0, 3.2, .7, rig).scale.set(1.05, 1.45, .6);
-  mesh(new C.TorusGeometry(1.5, .1, 4, 16, 2.2), mats.gold, 0, 3.6, .2, rig).rotation.set(1.25, 0, -1.1 + Math.PI); // a gold chain across the chest
-  const col = mesh(new C.TorusGeometry(1.2, .3, 6, 14), mats.erm, 0, 5.0, -.05, rig); col.rotation.x = Math.PI / 2;
-  [-1, 1].forEach(s => mesh(new C.SphereGeometry(.2, 6, 5), mats.gold, s * 1.25, 4.95, -.9, rig)); // the cape's clasps
-  const arm = (s) => { const a = new C.Group(); a.position.set(s * 1.5, 4.6, 0); rig.add(a); mesh(new C.CylinderGeometry(.3, .25, 2.0, 6), mats.fur, 0, -1.0, 0, a); mesh(new C.SphereGeometry(.36, 7, 5), mats.pink, 0, -2.05, 0, a); return a; };
+  K.legs = [-1, 1].map(s => { const l = new C.Group(); l.position.set(s * .75, 2.0, 0); rig.add(l); LOOK.fur(mesh(new C.CylinderGeometry(.45, .38, 2.0, 18), mats.fur, 0, -1.0, 0, l), undefined, 14, .1); const f = mesh(new C.SphereGeometry(.5, 18, 12), mats.pink, 0, -2.0, .35, l); f.scale.set(1, .5, 1.8); return l; });
+  LOOK.fur(mesh(new C.SphereGeometry(1, 32, 24), mats.fur, 0, 3.4, 0, rig), undefined, 30, .08).scale.set(1.5, 2.0, 1.2);
+  LOOK.fur(mesh(new C.SphereGeometry(1, 32, 24), mats.belly, 0, 3.2, .7, rig), undefined, 30, .06).scale.set(1.05, 1.45, .6);
+  // the royal robe from the concept art: purple velvet with gold fleurs over the body, open at the front to show the fur belly, a gold hem and gold edges
+  const robeG = new C.LatheGeometry([[1.62, 1.55], [1.66, 1.75], [1.68, 2.6], [1.62, 3.6], [1.48, 4.4], [1.25, 4.9], [.95, 5.12]].map(([a, b]) => new C.Vector2(a, b)), 40, .5, Math.PI * 2 - 1); robeG.scale(1, 1, .9);
+  K.robe = mesh(robeG, mats.robe, 0, 0, -.06, rig); K.robe.rotation.y = 0;
+  const hem = mesh(new C.TorusGeometry(1.64, .07, 8, 48, Math.PI * 2 - 1), mats.gold, 0, 1.58, -.06, rig); hem.rotation.set(Math.PI / 2, 0, Math.PI / 2 + .5); hem.scale.set(1, .9, 1);
+  for (const s of [-1, 1]) { const a = s < 0 ? .5 : -.5, edge = LOOK.tube([[1.64, 1.58], [1.68, 2.6], [1.62, 3.6], [1.48, 4.4], [1.25, 4.9], [.95, 5.12]].map(([r, y]) => [Math.sin(a) * r, y, Math.cos(a) * r * .9]), .06, .05, 30, 8); mesh(edge, mats.gold, 0, 0, -.06, rig); }
+  mesh(new C.TorusGeometry(1.5, .1, 8, 40, 2.2), mats.gold, 0, 3.6, .2, rig).rotation.set(1.25, 0, -1.1 + Math.PI); // a gold chain across the chest
+  const col = mesh(new C.TorusGeometry(1.2, .3, 14, 40), mats.erm, 0, 5.0, -.05, rig); col.rotation.x = Math.PI / 2;
+  [-1, 1].forEach(s => mesh(new C.SphereGeometry(.2, 14, 10), mats.gold, s * 1.25, 4.95, -.9, rig)); // the cape's clasps
+  const arm = (s) => { const a = new C.Group(); a.position.set(s * 1.5, 4.6, 0); rig.add(a); LOOK.fur(mesh(new C.CylinderGeometry(.3, .25, 2.0, 14), mats.fur, 0, -1.0, 0, a), undefined, 14, .07); mesh(new C.SphereGeometry(.36, 16, 12), mats.pink, 0, -2.05, 0, a); return a; };
   K.armL = arm(-1); K.armR = arm(1); K.armL.rotation.x = -.3; K.armR.rotation.x = -.6;
   K.sword = new C.Group(); K.sword.position.set(0, -2.05, 0); K.armR.add(K.sword);
   K.blade = mesh(G.blade, mats.steel, 0, 0, 0, K.sword); mesh(G.guard, mats.gold, 0, 0, 0, K.sword); mesh(G.grip, mats.grip, 0, 0, 0, K.sword); mesh(G.pommel, mats.gem, 0, 0, -.42, K.sword);
   // the tail: three joints, so it curls
   K.tail = new C.Group(); K.tail.position.set(0, .7, -.95); rig.add(K.tail); K.tail.rotation.x = -1.45;
   K.tailJ = []; let par = K.tail;
-  [[.2, .15, 1.8], [.15, .09, 1.6], [.09, .04, 1.5]].forEach(([r0, r1, l], k) => { const j = new C.Group(); j.position.y = k ? (k === 1 ? 1.8 : 1.6) : 0; par.add(j); mesh(new C.CylinderGeometry(r1, r0, l, 6).translate(0, l / 2, 0), mats.pink, 0, 0, 0, j); K.tailJ.push(j); par = j; });
+  [[.2, .15, 1.8], [.15, .09, 1.6], [.09, .04, 1.5]].forEach(([r0, r1, l], k) => { const j = new C.Group(); j.position.y = k ? (k === 1 ? 1.8 : 1.6) : 0; par.add(j); mesh(new C.CylinderGeometry(r1, r0, l, 12).translate(0, l / 2, 0), mats.tail, 0, 0, 0, j); K.tailJ.push(j); par = j; });
   // the cape: a cloth that hangs from the shoulders and streams back as he walks and turns
-  const CW = 6, CH = 8, cg = new C.PlaneGeometry(1, 1, CW, CH), cp = cg.attributes.position, rest = new Float32Array(cp.count * 3), vv = new Float32Array(cp.count);
+  const CW = 14, CH = 18, cg = new C.PlaneGeometry(1, 1, CW, CH), cp = cg.attributes.position, rest = new Float32Array(cp.count * 3), vv = new Float32Array(cp.count);
   for (let k = 0; k < cp.count; k++) {
     const u = cp.getX(k) + .5, v = .5 - cp.getY(k), x = (u - .5) * 3.6 * (1 + .3 * v), edge = Math.pow(Math.abs(u - .5) * 2, 2);
     rest[k * 3] = x; rest[k * 3 + 1] = 4.95 - v * 4.3; rest[k * 3 + 2] = -1.15 - v * .55 + edge * (1 - v) * .7; vv[k] = v;
@@ -102,14 +109,14 @@ function kingModel(o = {}) {
   (o.heads === 1 ? KING_HEAD1 : KING_HEADS7).forEach((d, i) => {
     const base = new C.Vector3(...(d.base || [Math.sin(d.yaw) * .85, 5.05, Math.cos(d.yaw) * .6 + .05]));
     const hg = new C.Group(); hg.rotation.order = 'YXZ'; hg.scale.setScalar(d.sc); rig.add(hg);
-    mesh(G.fur, mats.fur, 0, 0, 0, hg); mesh(G.pink, mats.pink, 0, 0, 0, hg); mesh(G.teeth, mats.tooth, 0, 0, 0, hg);
+    LOOK.fur(mesh(G.fur, mats.fur, 0, 0, 0, hg), undefined, 22, .05); mesh(G.pink, mats.pink, 0, 0, 0, hg); mesh(G.teeth, mats.tooth, 0, 0, 0, hg); mesh(G.brows, mats.brow, 0, 0, 0, hg);
     const jaw = mesh(G.jaw, mats.fur, 0, -.25, 0, hg);
     const eyes = [mesh(G.eyes, mats.eye, 0, 0, 0, hg)], xs = [mesh(G.xs, mats.x, 0, 0, 0, hg)]; xs[0].visible = false;
     const tongue = mesh(G.tongue, mats.tongue, .1, -.3, 1.0, hg); tongue.visible = false;
     mesh(d.crowned ? G.great : G.crown, mats.gold, 0, 0, 0, hg);
     if (d.crowned) mesh(G.gem, mats.gem, 0, .74, .45, hg);
     let shine = null; if (d.crowned && o.shine) { shine = glowSprite(0xffd060, 2.6, 0); shine.position.set(0, .75, 0); hg.add(shine); }
-    const neck = mesh(G.neck, mats.fur, base.x, base.y, base.z, rig), stump = mesh(G.stump, mats.stump, 0, 0, 0, rig); stump.visible = false;
+    const neck = LOOK.fur(mesh(G.neck, mats.fur, base.x, base.y, base.z, rig), undefined, 14, .06), stump = mesh(G.stump, mats.stump, 0, 0, 0, rig); stump.visible = false;
     K.heads.push({ g: hg, i, sc: d.sc, crowned: !!d.crowned, alive: true, eyes, xs, tongue, jaw, shine, neck, stump, base, yaw: d.yaw, pitch: d.pitch, len: d.len, dmg: 0,
       oy: 0, op: 0, ty: 0, tp: 0, mode: 'look', mt: Math.random() * 1.5, jawA: 0, lunge: 0, ph: Math.random() * 6.283, pos: new C.Vector3() });
   });
@@ -220,6 +227,7 @@ function kingModel(o = {}) {
     K.last = null; K.blow = K.turnS = 0; K.animate(0);
   };
   K.animate(0);
+  LOOK.cast(g);
   return K;
 }
 /* the boss bar in n pieces: thin dark marks where each piece ends */

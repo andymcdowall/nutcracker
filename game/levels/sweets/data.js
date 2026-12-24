@@ -2,6 +2,7 @@
 const LEVEL = {
   id: 'sweets', bestKey: 'nutcracker-sweets-best', music: 'sugarplum',
   render: { bg: 0xf6cfe4, fog: [0xf6cfe4, 60, 230], far: 600 },
+  look: { exposure: .66, vignette: .35 }, // a bright pastel daytime: less film exposure and a lighter vignette keep the sugar colours rich
   text: {
     kicker: 'Mission 9: the Land of Sweets', title: 'The Land of Sweets',
     story: "Clara and the prince have come through the portal to the Land of Sweets. The Sugar Plum Fairy's court has gathered to dance for them. There is nothing left to fight.",

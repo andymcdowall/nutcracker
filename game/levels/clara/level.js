@@ -309,9 +309,9 @@ const pinkM = M(0xe99aac), eyeM = B(0xff2230), steelM = M(0xc8ccd6, { metalness:
 const cranM = M(0xc0102a, { roughness: .35, emissive: 0x3a0008 }), sugarM = M(0xffffff);
 const furMats = {};
 const G = {
-  body: new THREE.IcosahedronGeometry(.6, 0), head: new THREE.ConeGeometry(.38, .85, 6), ear: new THREE.CylinderGeometry(.26, .26, .06, 8),
-  eye: new THREE.SphereGeometry(.065, 5, 4), nose: new THREE.SphereGeometry(.09, 5, 4), tail: new THREE.CylinderGeometry(.025, .05, 1.3, 4),
-  foot: new THREE.SphereGeometry(.12, 5, 4), sword: new THREE.BoxGeometry(.04, .05, .7), bomb: new THREE.IcosahedronGeometry(.32, 1),
+  body: LOOK.ratBody(), head: LOOK.snout(.38, .85), ear: new THREE.CylinderGeometry(.26, .26, .06, 28),
+  eye: new THREE.SphereGeometry(.065, 16, 12), nose: new THREE.SphereGeometry(.09, 16, 12), tail: new THREE.CylinderGeometry(.025, .05, 1.3, 10),
+  foot: new THREE.SphereGeometry(.12, 16, 12), sword: LOOK.needle(.7), bomb: new THREE.IcosahedronGeometry(.32, 1),
   xbar: new THREE.BoxGeometry(.2, .045, .03), tongue: new THREE.BoxGeometry(.13, .04, .32).translate(0, 0, .16)
 };
 const xM = B(0x111111), tongueM = M(0xff5a7a);
