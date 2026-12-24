@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Nutcracker</title>
 <meta name="claude:search" content="A low-poly first-person Nutcracker campaign with a title menu, a mission select and short story scenes between missions. You are the Nutcracker, broken by Fritz and mended at the Christmas party, fighting the Rat King's mice: a fight across the party floor, a sabotage run inside the walls, a climb through a jammed grandfather clock, the great midnight battle with Clara, a sleigh escort through a snowy forest, a last stand while angels open a portal, a final battle with the Rat King, and a celebration in the Land of Sweets, with the old Midnight Parlor siege as a bonus. Works with mouse and keyboard or touch. Holiday browser FPS, Christmas shooter.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -385,24 +387,33 @@ const cleared = () => { try { return JSON.parse(store.get('nutcracker-cleared') 
 const DT = TUNE_DIFFICULTY;
 const diff = () => { const v = store.get('nutcracker-difficulty'); return DT.order.includes(v) ? v : DT.start; };
 const bestKey = l => l.best && (diff() === 'hard' ? l.best : l.best + '-' + diff());
+/* a mission's checkpoint, kept by the mission page itself (engine/save.js) for each difficulty */
+const hasCp = l => !!(l && store.get('nutcracker-cp-' + l.id + '-' + diff()));
 function drawDiff() {
   const d = diff();
   document.querySelectorAll('.diffPick').forEach(el => { el.innerHTML = DT.order.map(k => `<button type="button" data-d="${k}" class="${k === d ? 'on' : ''}" aria-pressed="${k === d}">${DT[k].name}</button>`).join(''); });
   document.querySelectorAll('.diffAbout').forEach(el => el.textContent = DT[d].about);
 }
-document.addEventListener('click', e => { const b = e.target.closest('.diffPick button[data-d]'); if (!b) return; store.set('nutcracker-difficulty', b.dataset.d); drawDiff(); if (!$('selectV').hidden) drawLevels(); });
+document.addEventListener('click', e => { const b = e.target.closest('.diffPick button[data-d]'); if (!b) return; store.set('nutcracker-difficulty', b.dataset.d); drawDiff(); if (!$('selectV').hidden) drawLevels(); drawCont(); });
 drawDiff();
 
 function drawLevels() {
   const won = cleared();
   $('levels').innerHTML = LEVELS.map((l, i) => {
     const ready = !!l.file, best = l.best && +store.get(bestKey(l));
-    const st = !ready ? 'Being built' : won.includes(l.id) ? 'Cleared' + (best ? ' · best ' + best : '') : best ? 'Best ' + best : 'Not played yet';
+    const st = !ready ? 'Being built' : (won.includes(l.id) ? 'Cleared' + (best ? ' · best ' + best : '') : best ? 'Best ' + best : hasCp(l) ? 'In progress' : 'Not played yet') + (ready && hasCp(l) ? ' · checkpoint saved' : '');
     return `<li><button class="lvl" data-id="${l.id}" ${ready ? '' : 'disabled'} aria-label="${label(l)}: ${l.name}. ${st}">
       <svg viewBox="0 0 160 90" aria-hidden="true">${ART[l.art]}</svg>
       <span class="body"><span class="num">${label(l)} · ${l.kind}</span><span class="nm">${l.name}</span>
       <span class="blurb">${l.blurb}</span><span class="st${won.includes(l.id) ? ' won' : ''}">${st}</span></span></button></li>`;
   }).join('');
+}
+
+/* Continue the story: the first story mission not cleared yet, once you've cleared one or kept a checkpoint in it */
+function drawCont() {
+  const won = cleared(), next = STORY.find(l => l.file && !won.includes(l.id));
+  $('contB').hidden = !next || !(won.length || hasCp(next));
+  if (next) $('contB').dataset.id = next.id;
 }
 
 let current = null, outroT = 0;
@@ -411,12 +422,7 @@ function show(view) {
   $('titleV').hidden = view !== 'title';
   $('selectV').hidden = view !== 'select';
   if (view === 'select') { drawLevels(); const f = document.querySelector('.lvl:not(:disabled)'); if (f) f.focus({ preventScroll: true }); }
-  if (view === 'title') {
-    const won = cleared(), next = STORY.find(l => l.file && !won.includes(l.id));
-    $('contB').hidden = !won.length || !next;
-    if (next) $('contB').dataset.id = next.id;
-    ($('contB').hidden ? $('startB') : $('contB')).focus({ preventScroll: true });
-  }
+  if (view === 'title') { drawCont(); ($('contB').hidden ? $('startB') : $('contB')).focus({ preventScroll: true }); }
   stars.run(view !== 'game');
 }
 

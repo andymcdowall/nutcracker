@@ -1,11 +1,11 @@
 /* engine/screens.js: the title, pause and result screens, starting and ending a run, and the way back to the menu.
-   LEVEL.text = { kicker: 'line above the title', title, sub, story, goals: ['numbered goals'], play: 'start button', bestLine(best) or bestHint, pause: 'pause text', again: 'retry button', checkpoint: 'checkpoint button' }
+   LEVEL.text = { kicker: 'line above the title', title, sub, story, goals: ['numbered goals'], play: 'start button', bestLine(best) or bestHint, pause: 'pause text', again: 'retry button', checkpoint: 'checkpoint button', resumeCp: 'start card button for a kept checkpoint' }
    LEVEL.help = { jump: 'what jump does here', use: '...', extra: [[key, phone button, what]] }
    Hooks: LEVEL.reset(levelData, cp)  LEVEL.endText(won, why) => { title, text }  LEVEL.onPause() LEVEL.onResume() LEVEL.onEnd(won, why) */
-const TXT = Object.assign({ title: document.title, kicker: '', goals: null, sub: '', story: '', play: 'Start', bestHint: '', pause: 'The mice are waiting.', again: 'Try again', checkpoint: 'From the checkpoint', resume: 'Resume' }, LEVEL.text || {});
+const TXT = Object.assign({ title: document.title, kicker: '', goals: null, sub: '', story: '', play: 'Start', bestHint: '', pause: 'The mice are waiting.', again: 'Try again', checkpoint: 'From the checkpoint', resumeCp: 'Continue from the checkpoint', resume: 'Resume' }, LEVEL.text || {});
 (() => {
   const add = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); const el = t.content.firstChild; document.body.appendChild(el); return el; };
-  add(`<div class="screen" id="startS"><div class="card">${TXT.kicker ? `<div class="mission">${TXT.kicker}</div>` : ''}<h1>${TXT.title}</h1>${TXT.sub ? `<div class="sub">${TXT.sub}</div>` : ''}<p>${TXT.story}</p>${TXT.goals ? `<ol class="obj">${TXT.goals.map(g => `<li>${g}</li>`).join('')}</ol>` : ''}<div class="diff" id="diffRow" role="group" aria-label="Difficulty">${TUNE_DIFFICULTY.order.map(d => `<button type="button" data-d="${d}">${TUNE_DIFFICULTY[d].name}</button>`).join('')}</div><div class="small" id="diffAbout"></div><div class="keys" id="keys"></div><button class="big" id="playB">${TXT.play}</button><div class="small" id="bestL">${TXT.bestHint}</div></div></div>`);
+  add(`<div class="screen" id="startS"><div class="card">${TXT.kicker ? `<div class="mission">${TXT.kicker}</div>` : ''}<h1>${TXT.title}</h1>${TXT.sub ? `<div class="sub">${TXT.sub}</div>` : ''}<p>${TXT.story}</p>${TXT.goals ? `<ol class="obj">${TXT.goals.map(g => `<li>${g}</li>`).join('')}</ol>` : ''}<div class="diff" id="diffRow" role="group" aria-label="Difficulty">${TUNE_DIFFICULTY.order.map(d => `<button type="button" data-d="${d}">${TUNE_DIFFICULTY[d].name}</button>`).join('')}</div><div class="small" id="diffAbout"></div><div class="keys" id="keys"></div><button class="big" id="cpStartB" hidden>${TXT.resumeCp}</button><button class="big" id="playB">${TXT.play}</button><div class="small" id="bestL">${TXT.bestHint}</div></div></div>`);
   add(`<div class="screen" id="pauseS" hidden><div class="card"><h2>Paused</h2><p id="pauseP">${TXT.pause}</p><p class="small" id="pauseD"></p><button class="big" id="resumeB">${TXT.resume}</button></div></div>`);
   add(`<div class="screen" id="endS" hidden><div class="card"><h2 id="endT">Victory</h2><p id="endP"></p><button class="big" id="cpB" hidden>${TXT.checkpoint}</button><button class="big" id="againB">${TXT.again}</button></div></div>`);
 })();
@@ -28,8 +28,11 @@ function showDifficulty() {
   $('diffAbout').textContent = TUNE_DIFFICULTY[DIFF.id].about; $('pauseD').textContent = `Difficulty: ${DIFF.name}`;
 }
 $('diffRow').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) DIFF.set(b.dataset.d); });
-NUT.on('difficulty', () => { showDifficulty(); SAVE.loadBest(); showBest(); });
+NUT.on('difficulty', () => { showDifficulty(); SAVE.loadBest(); showBest(); showSaved(); });
 showDifficulty();
+/* a checkpoint kept from an earlier visit (engine/save.js): the start card offers it first, and Start becomes the outlined button */
+function showSaved() { const has = !!SAVE.stored(); $('cpStartB').hidden = !has; $('playB').classList.toggle('alt', has); }
+showSaved();
 function showBest() { $('bestL').textContent = best ? (LEVEL.text && LEVEL.text.bestLine ? LEVEL.text.bestLine(best) : `Best score on ${DIFF.name}: ${best.toLocaleString()}. ${TXT.bestHint}`) : TXT.bestHint; }
 
 let last = performance.now();
@@ -52,6 +55,7 @@ function endGame(won, why) {
   if (document.pointerLockElement) document.exitPointerLock?.();
   const r = hook('endText', won, why) || { title: won ? 'Victory!' : 'Defeated', text: '' }; // may add the mission's bonus to the score
   const newBest = score > best; best = Math.max(best, score); SAVE.saveBest();
+  if (won) SAVE.forget(); // the mission is done, so its kept checkpoint goes
   $('endT').textContent = r.title;
   $('endP').textContent = (r.text ? r.text + ' ' : '') + (r.noScore ? '' : `Score ${score.toLocaleString()}.` + (newBest && score > 0 ? ' New best!' : best ? ` Best ${best.toLocaleString()}.` : ''));
   $('cpB').hidden = won || !SAVE.cp;
@@ -75,6 +79,7 @@ const go = cp => { initAudio(); startGame(cp); lockTried = false; if (state === 
 $('playB').addEventListener('click', () => go(false));
 $('againB').addEventListener('click', () => go(false));
 $('cpB').addEventListener('click', () => go(true));
+$('cpStartB').addEventListener('click', () => { if (SAVE.resume()) go(true); else { showSaved(); go(false); } });
 $('resumeB').addEventListener('click', () => { initAudio(); resume(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 

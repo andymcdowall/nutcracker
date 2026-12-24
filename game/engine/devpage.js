@@ -5,7 +5,7 @@
    So the compendium opens each mission page in a hidden frame, reads the table and builds the models with that mission's own code,
    photographs each model from 16 angles, and closes the frame. Numbers (health, damage, speed, size, score, drop chances) are read
    from the mission's own data, so they follow any retuning; the words about how each enemy fights are written here (ROSTER below).
-   index.html only loads this file; it adds its own button, page and styles. */
+   index.html only loads this file; it adds its own button, page and styles. The button shows only at /developer or #developer. */
 (() => {
   if (!document.getElementById('titleV')) return;
   const $ = id => document.getElementById(id);
@@ -113,10 +113,14 @@
   modal.innerHTML = '<div class="box"><div><div class="devBig"><i></i></div></div><div><h3 id="devFoeName"></h3><div class="vers" role="group" aria-label="Mission"></div><p class="how"></p><table></table><p class="src"></p></div><button class="x" type="button" aria-label="Close">&#10005;</button></div>';
   document.body.appendChild(modal);
 
+  /* The Developer button shows only at /developer (developer/index.html loads this same menu there), or with #developer
+     on the address where a path can't be typed, as on the claude.ai artifact. Everything else works the same either way. */
   const row = document.querySelector('#titleV .row');
   const btn = document.createElement('button');
   btn.id = 'devB'; btn.type = 'button'; btn.textContent = 'Developer';
-  if (row) row.appendChild(btn);
+  const isDev = () => /\/developer(\/(index\.html)?)?$/.test(location.pathname) || location.hash === '#developer';
+  const showBtn = () => { if (isDev()) { if (row && !btn.isConnected) row.appendChild(btn); } else btn.remove(); };
+  showBtn(); addEventListener('hashchange', showBtn);
 
   let open = false, tab = 'music';
   function openDev() {

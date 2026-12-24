@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker</title>
+<meta name="claude:search" content="The Nutcracker game's title menu with its Developer button showing: the same low-poly first-person Nutcracker campaign, plus a music player and an enemy compendium for checking the game.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" sizes="32x32" type="image/png">
+<style>body{margin:0;background:#1c040b;color:#f6ecd9;font:16px sans-serif}p{padding:24px}</style>
+</head>
+<body>
+<p id="msg">Loading...</p>
+<script>
+/* /developer: loads the game's own title menu (../index.html) here, unchanged, so it works exactly as normal.
+   The only difference is the address: engine/devpage.js shows its Developer button when the path ends in /developer.
+   The <base> tag makes every file the menu loads (engine, music, missions) come from the game folder above. */
+(() => {
+  const fail = () => { document.getElementById('msg').innerHTML = 'The game did not load. <a href="../">Open the game</a>'; };
+  fetch('../index.html', { cache: 'no-cache' }).then(r => r.ok ? r.text() : Promise.reject()).then(html => {
+    html = html.replace(/<head>/i, '<head><base href="../">');
+    document.open(); document.write(html); document.close();
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>
