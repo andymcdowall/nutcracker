@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker</title>
+<meta name="claude:search" content="A low-poly first-person toy soldier campaign with a title menu, a mission select and short story scenes between missions. Toy nutcracker soldiers guard the portal to the Sugar Plum kingdom from the Mouse King's army: a midnight parlor siege, a sabotage run inside the walls, a climb through a jammed grandfather clock, a sleigh escort through a snowy forest a last stand at the portal and a final battle with the Rat King. Works with mouse and keyboard or touch. Holiday browser FPS, Christmas shooter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0b1026;--red:#b3122e;--gold:#e8b84a;--ink:#f6ecd9;--deep:#3a0712;--plum:#c04dd8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{background:radial-gradient(ellipse at 70% 40%,#5a1a6e55,transparent 55%),radial-gradient(ellipse at 30% 110%,#b3122e55,transparent 60%),linear-gradient(180deg,#070b1d,#0b1026 55%,#1a0c2a)}
+h1,h2,h3{font-family:"Cinzel Decorative",Georgia,serif;color:var(--gold);line-height:1.05;margin:0;text-shadow:0 3px 0 #000}
+button{font:800 17px Nunito,sans-serif;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.big{min-height:52px;padding:12px 38px;border-radius:999px;background:var(--gold);color:#2a0510;box-shadow:0 4px 0 #8a6010}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6010}
+.ghost{min-height:44px;padding:8px 22px;border-radius:999px;background:transparent;color:var(--gold);border:2px solid var(--gold)}
+.ghost:hover{background:#e8b84a22}
+.view{min-height:100vh;min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.view[hidden]{display:none}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+
+/* title */
+#title{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;max-width:1100px;margin:0 auto}
+#title .text{padding:8px 4px}
+#title h1{font-size:clamp(40px,8vw,82px);margin-bottom:6px}
+.tag{font-family:"Cinzel Decorative",serif;font-size:clamp(17px,2.4vw,22px);color:#f3c2e6;margin:0 0 16px}
+#title p{max-width:34em;color:#f3dcc0;margin:0 0 22px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#art{width:100%;max-height:88vh;max-height:88dvh}
+.note{font-size:14px;color:#d9b98f;margin-top:16px}
+
+/* level select */
+#select{max-width:1100px;margin:0 auto;padding-top:24px}
+#select header{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+#select h2{font-size:clamp(30px,5vw,46px)}
+#select header p{margin:4px 0 0;color:#f3dcc0}
+#levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px;list-style:none;margin:0;padding:0}
+.lvl{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;padding:0;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#5a0b1d,#2a0510);border:3px solid var(--gold);box-shadow:0 0 0 5px var(--deep),0 14px 40px #000a;transition:transform .15s}
+.lvl:hover:not(:disabled),.lvl:focus-visible{transform:translateY(-4px)}
+.lvl:disabled{cursor:default;filter:saturate(.35) brightness(.75);border-color:#8a7a5a}
+.lvl svg{display:block;width:100%;height:auto;aspect-ratio:16/9;border-bottom:3px solid var(--gold)}
+.lvl:disabled svg{border-color:#8a7a5a}
+.lvl .body{padding:12px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.lvl .num{font-size:13px;color:var(--gold)}
+.lvl .nm{font-family:"Cinzel Decorative",Georgia,serif;color:var(--gold);line-height:1.1;font-size:21px;text-shadow:0 2px 0 #000}
+.lvl .blurb{font-weight:600;font-size:15px;color:#f3dcc0;flex:1}
+.lvl .st{align-self:flex-start;margin-top:8px;font-size:13px;padding:3px 12px;border-radius:999px;background:#0005;color:var(--ink)}
+.lvl .st.won{background:var(--gold);color:#2a0510}
+
+/* playing */
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10;background:var(--night)}
+#game[hidden]{display:none}
+#cut{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 35%,#3a0b2acc,#05081aF2 70%)}
+#cut[hidden]{display:none}
+#cut .frame{width:min(860px,100%,calc((100dvh - 230px) * 16 / 9 + 6px));min-width:min(300px,100%)}
+#cutArt{display:block;width:100%;height:auto;aspect-ratio:16/9;border:3px solid var(--gold);border-radius:14px;box-shadow:0 0 0 5px var(--deep),0 20px 60px #000c;background:#000;cursor:pointer}
+#cutArt g.fade{animation:fadeIn .5s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#cut .cap{margin-top:14px;text-align:center}
+#cutWho{font-size:13px;color:var(--gold)}
+#cutText{font-size:clamp(17px,2.4vw,21px);font-weight:600;color:var(--ink);margin:4px auto 14px;max-width:38em;min-height:3em}
+#cut .row{justify-content:center}
+#cutDots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+#cutDots i{width:8px;height:8px;border-radius:50%;background:#e8b84a55}#cutDots i.on{background:var(--gold)}
+#loading{position:fixed;inset:0;z-index:11;display:grid;place-items:center;font-family:"Cinzel Decorative",serif;font-size:24px;color:var(--gold);background:var(--night)}
+#loading[hidden]{display:none}
+
+@media (max-width:720px),(max-height:520px) and (orientation:landscape){
+  #title{grid-template-columns:minmax(0,1fr)}
+  #art{max-height:44vh;max-height:44dvh;order:-1}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #title{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  #art{max-height:90dvh;order:0}
+  #title h1{font-size:40px}
+}
+@media (prefers-reduced-motion:reduce){#cutArt g.fade{animation:none}.lvl{transition:none}#portal animate,#portal animateTransform{display:none}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<main>
+<section class="view" id="titleV">
+  <div id="title">
+    <div class="text">
+      <h1>The Nutcracker</h1>
+      <div class="tag">Guardians of the Sugar Plum gate</div>
+      <p>At midnight the toys wake up. Behind the tree glows the portal to the Sugar Plum kingdom, and the Mouse King's army wants through it. Take up your musket, soldier. The gate holds as long as you do.</p>
+      <div class="row">
+        <button class="big" id="contB" hidden>Continue the story</button>
+        <button class="big" id="startB">Choose a mission</button>
+        <button class="ghost" id="musB" type="button">Music on</button>
+      </div>
+      <div class="note">Mouse and keyboard or touch. Each mission shows its controls before it starts.</div>
+    </div>
+    <svg id="art" viewBox="0 0 400 440" role="img" aria-label="A toy nutcracker soldier with a musket stands guard before a glowing pink portal while mice creep in from the dark">
+      <defs>
+        <radialGradient id="pg" cx="50%" cy="55%" r="55%">
+          <stop offset="0" stop-color="#fff2fb"/><stop offset=".35" stop-color="#ff9fd2"/><stop offset=".75" stop-color="#a23cc8"/><stop offset="1" stop-color="#3a0b5a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a0b1d"/><stop offset="1" stop-color="#1c040b"/></linearGradient>
+      </defs>
+      <g id="portal">
+        <ellipse cx="250" cy="215" rx="150" ry="190" fill="url(#pg)" opacity=".9">
+          <animate attributeName="opacity" values=".75;1;.75" dur="4s" repeatCount="indefinite"/>
+        </ellipse>
+        <path d="M150 380 V180 a100 120 0 0 1 200 0 V380" fill="none" stroke="#e8b84a" stroke-width="10"/>
+        <path d="M150 380 V180 a100 120 0 0 1 200 0 V380" fill="none" stroke="#8a6010" stroke-width="3" transform="translate(0 6)"/>
+        <g fill="#fff">
+          <circle cx="215" cy="140" r="3"><animate attributeName="opacity" values="0;1;0" dur="2.2s" repeatCount="indefinite"/></circle>
+          <circle cx="290" cy="190" r="2.5"><animate attributeName="opacity" values="1;0;1" dur="1.8s" repeatCount="indefinite"/></circle>
+          <circle cx="255" cy="250" r="2"><animate attributeName="opacity" values="0;1;0" dur="2.6s" repeatCount="indefinite"/></circle>
+          <circle cx="310" cy="120" r="2"><animate attributeName="opacity" values="1;0;1" dur="3s" repeatCount="indefinite"/></circle>
+        </g>
+      </g>
+      <!-- floor -->
+      <path d="M0 370 L400 360 L400 440 L0 440Z" fill="url(#fl)"/>
+      <path d="M0 370 L400 360" stroke="#e8b84a" stroke-width="2" opacity=".5"/>
+      <!-- mice -->
+      <g fill="#3b3547">
+        <path d="M338 372 q10-22 34-14 q10 4 14 14 Z"/><circle cx="368" cy="356" r="6"/><circle cx="384" cy="366" r="2" fill="#ff4a5a"/>
+        <path d="M22 382 q10-20 32-13 q9 4 13 13 Z"/><circle cx="26" cy="367" r="6"/><circle cx="20" cy="376" r="2" fill="#ff4a5a"/>
+      </g>
+      <!-- soldier -->
+      <g id="soldier" transform="translate(70 70)">
+        <ellipse cx="62" cy="302" rx="52" ry="8" fill="#000" opacity=".45"/>
+        <!-- plume and shako -->
+        <path d="M58 6 q-6-12 6-12 q12 2 4 14Z" fill="#e0213f"/>
+        <rect x="34" y="8" width="56" height="58" rx="5" fill="#141018"/>
+        <rect x="34" y="52" width="56" height="10" fill="#e8b84a"/>
+        <path d="M54 22 l8-8 l8 8 l-8 10Z" fill="#e8b84a"/>
+        <!-- face -->
+        <rect x="38" y="62" width="48" height="44" rx="6" fill="#f3d3b0"/>
+        <circle cx="52" cy="78" r="4" fill="#141018"/><circle cx="72" cy="78" r="4" fill="#141018"/>
+        <circle cx="45" cy="88" r="4" fill="#e88a8a"/><circle cx="79" cy="88" r="4" fill="#e88a8a"/>
+        <path d="M44 92 q18 8 36 0 q-4 22 -18 24 q-14-2 -18-24Z" fill="#f6ecd9"/>
+        <rect x="54" y="94" width="16" height="7" rx="2" fill="#fff"/>
+        <path d="M50 90 q12-6 24 0" stroke="#c9b9a0" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- body -->
+        <rect x="30" y="112" width="64" height="80" rx="8" fill="#b3122e"/>
+        <path d="M32 116 L90 188 M92 116 L34 188" stroke="#f6ecd9" stroke-width="7"/>
+        <g fill="#e8b84a"><circle cx="62" cy="128" r="3.5"/><circle cx="62" cy="146" r="3.5"/><circle cx="62" cy="168" r="3.5"/></g>
+        <rect x="22" y="112" width="20" height="10" rx="4" fill="#e8b84a"/><rect x="82" y="112" width="20" height="10" rx="4" fill="#e8b84a"/>
+        <rect x="30" y="186" width="64" height="9" fill="#141018"/><rect x="56" y="186" width="12" height="9" fill="#e8b84a"/>
+        <!-- arms -->
+        <rect x="18" y="120" width="16" height="62" rx="7" fill="#b3122e"/>
+        <rect x="90" y="120" width="16" height="56" rx="7" fill="#b3122e"/>
+        <circle cx="26" cy="186" r="8" fill="#f6ecd9"/><circle cx="98" cy="178" r="8" fill="#f6ecd9"/>
+        <!-- musket -->
+        <rect x="104" y="40" width="7" height="190" rx="3" fill="#6b3d1e" transform="rotate(4 107 178)"/>
+        <rect x="104" y="30" width="5" height="20" fill="#b9b9c4" transform="rotate(4 107 178)"/>
+        <!-- legs -->
+        <rect x="36" y="194" width="22" height="80" fill="#1d3a8a"/><rect x="66" y="194" width="22" height="80" fill="#1d3a8a"/>
+        <rect x="45" y="194" width="4" height="80" fill="#e8b84a"/><rect x="75" y="194" width="4" height="80" fill="#e8b84a"/>
+        <rect x="32" y="262" width="28" height="36" rx="4" fill="#141018"/><rect x="64" y="262" width="28" height="36" rx="4" fill="#141018"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="view" id="selectV" hidden>
+  <div id="select">
+    <header>
+      <div><h2>Missions</h2><p>Keep the Mouse King away from the Sugar Plum gate.</p></div>
+      <button class="ghost" id="backB">Back to title</button>
+    </header>
+    <ul id="levels"></ul>
+  </div>
+</section>
+</main>
+
+<div id="cut" hidden role="dialog" aria-modal="true" aria-labelledby="cutText">
+  <div class="frame">
+    <svg id="cutArt" viewBox="0 0 160 90" aria-hidden="true"></svg>
+    <div class="cap">
+      <div id="cutWho"></div>
+      <p id="cutText"></p>
+      <div id="cutDots"></div>
+      <div class="row" id="cutBtns"></div>
+    </div>
+  </div>
+</div>
+<div id="loading" hidden>Marching out...</div>
+<iframe id="game" title="Nutcracker mission" hidden allow="fullscreen; autoplay; gamepad"></iframe>
+
+<script>
+/* menu music: the same Nutcracker music module the missions use, playing the Overture */
+var ac = null, master = null, muted = false, state = 'play';
+var NUT_PIECE = 'overture';
+function hint() {}
+</script>
+<script src="music.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* Missions in story order. Set file to the level's page in this folder once it's built. */
+const LEVELS = [
+  { id: 'parlor', file: 'parlor.html', name: 'Midnight Parlor', kind: 'Hold the line',
+    blurb: 'The parlor grows huge at midnight. Hold the rug through five waves, then face the seven-headed Mouse King.',
+    win: ['Victory!'], best: 'nutcracker-best', art: 'parlor',
+    intro: [
+      ['portal', 'The clock strikes twelve and the toys wake up. Behind the Christmas tree, a portal to the Sugar Plum kingdom glows.'],
+      ['parlor', "The Mouse King's rats are pouring out of the walls to take it. You're the first toy soldier on your feet. Hold the parlor."],
+    ],
+    outro: [
+      ['walls', 'The last rats break and dive into a hole behind the baseboard.'],
+      ['walls', "Something in there is feeding the Mouse King's army. You follow them into the walls."],
+    ] },
+  { id: 'walls', file: 'walls.html', name: 'Inside the Walls', kind: 'Sabotage',
+    blurb: 'Slip behind the baseboard, plant firecrackers on the sugar cache that feeds the army, then get out of the walls in 60 seconds.',
+    win: ['Mission complete'], best: 'nutcracker-walls-best', art: 'walls',
+    intro: [
+      ['walls', "The mice have been hauling the house's sugar into the walls. That cache is what keeps the Mouse King's army fed."],
+      ['walls', 'Find it, blow it up, and get out before the whole warren comes down on you.'],
+    ],
+    outro: [
+      ['clock', 'The cache goes up behind you. You come out high in the wall, right beside the face of the grandfather clock.'],
+      ['clock', "The rats have gone in ahead of you, and the clock has stopped at one minute to midnight."],
+    ] },
+  { id: 'clock', file: 'clock.html', name: 'Inside the Clock', kind: 'Climb and fix',
+    blurb: 'The mice jammed the grandfather clock at one minute to midnight. Free the great wheel, ride the weights down as it strikes twelve, and beat the Tinker Rat.',
+    win: ['Through the Clock!'], best: 'nutcracker-clock-best', art: 'clock',
+    intro: [
+      ['clock', "While the clock is stuck, midnight never comes, and the portal home can't open. The mice jammed it on purpose."],
+      ['clock', 'Get the works turning again and follow the rats all the way down. Keep an eye out for a sabre on the way.'],
+    ],
+    outro: [
+      ['party', 'The clock strikes twelve and you drop out through the mice’s hatch, right into the middle of the Christmas party.'],
+      ['party', 'Giant guests are dancing overhead, and the rats are using the music for cover.'],
+    ] },
+  { id: 'party', file: 'party.html', name: 'The Christmas Party', kind: 'Dodge and fight',
+    blurb: "Fight the rats across the party floor while the giant guests dance overhead. Don't get stepped on, and look for the peppermint repeater.",
+    win: ['Party Saved!'], best: 'nutcracker-party-best', art: 'party' },
+  { id: 'battle', file: 'battle.html', name: 'The Great Battle', kind: 'Army battle',
+    blurb: 'The nutcracker army takes the field against the rat army. Pick up the toy cannon, fight through the ranks and bring down the Rat King.',
+    win: ['The Rat King Falls!'], best: 'nutcracker-battle-best', art: 'battle' },
+  { id: 'clara', file: 'clara.html', name: "Clara's Ride", kind: 'Escort',
+    blurb: "Ride a rocking horse beside Clara's sleigh and keep the rats' gingerbread sleds off her until she reaches the river.",
+    win: ['Across the River!'], best: 'nutcracker-snow-best', art: 'clara',
+    intro: [
+      ['lift', 'The Rat King has fallen. Angels come down to carry Clara to the Sugar Plum kingdom in her sleigh.'],
+      ['clara', "His rats aren't finished. Ride beside her through the snow forest until she reaches the river crossing."],
+    ],
+    outro: [
+      ['lift', 'Clara crosses the river, and the angels lift her sleigh into the sky.'],
+      ['stand', 'But the whole army rode out to guard her. The portal back in the forest was left undefended, and the rats have taken it.'],
+    ] },
+  { id: 'guerrilla', file: 'guerrilla.html', name: 'Behind Rat Lines', kind: 'Guerrilla',
+    blurb: 'The rats hold the portal now. Sneak through the snowy trees with the candy cane sniper and fight your way back to it.',
+    win: ['The Portal Is Ours!'], best: 'nutcracker-guerrilla-best', art: 'guerrilla' },
+  { id: 'stand', file: 'stand.html', name: 'Last Stand in the Snow Forest', kind: 'Hold the portal',
+    blurb: 'The portal only opens at midnight. Keep four torches burning in the dark forest and hold the clearing until it does.',
+    win: ['Midnight!'], best: 'nutcracker-stand-best', art: 'stand',
+    intro: [
+      ['stand', "You've fought your way back to the portal, but it only opens at midnight, and every rat in the forest is coming for it."],
+      ['stand', 'Light the torches. Hold the clearing until the clock strikes twelve.'],
+    ],
+    outro: [
+      ['through', 'Midnight. The portal blazes open and you step through, back toward home.'],
+      ['finale', 'You land on the parlor rug. Something dark is stirring by the tree.'],
+    ] },
+  { id: 'finale', file: 'finale.html', name: 'The Rat King Returns', kind: 'Final battle',
+    blurb: 'Evil rat magic brings the Rat King back in the parlor. Destroy him for good, and the angels will finish the job.',
+    win: ['The Rat King Is Ash!'], best: 'nutcracker-finale-best', art: 'finale',
+    outro: [
+      ['finale', 'The Rat King is a pile of ash, and the angels rise home through the portal.'],
+      ['through', 'The parlor is quiet again, and the Sugar Plum kingdom is safe. Merry Christmas, soldier.'],
+    ] },
+];
+
+const ART = {
+  portal: `<rect width="160" height="90" fill="#2a1030"/><rect y="66" width="160" height="24" fill="#4a0a1a"/>
+    <ellipse cx="98" cy="42" rx="30" ry="36" fill="#ff9fd2" opacity=".8"/><ellipse cx="98" cy="42" rx="18" ry="24" fill="#fff2fb" opacity=".8"/>
+    <path d="M68 70 V40 a30 34 0 0 1 60 0 V70" stroke="#e8b84a" stroke-width="3" fill="none"/>
+    <path d="M30 68 l16-50 l16 50Z" fill="#1d5a3a"/><circle cx="46" cy="18" r="3" fill="#e8b84a"/><circle cx="40" cy="48" r="2" fill="#e0213f"/><circle cx="52" cy="58" r="2" fill="#e8b84a"/>
+    <rect x="132" y="56" width="6" height="14" fill="#b3122e"/><rect x="131" y="48" width="8" height="8" fill="#141018"/><circle cx="135" cy="58" r="2.4" fill="#f3d3b0"/>`,
+  party: `<rect width="160" height="90" fill="#3a1a2a"/><rect y="70" width="160" height="20" fill="#7a4a26"/><g stroke="#5a3218" stroke-width="1"><path d="M0 76 H160 M0 83 H160"/></g>
+    <path d="M18 0 h18 v58 h10 q6 0 6 8 v6 h-34Z" fill="#1d3a8a"/><path d="M16 64 h38 q4 4 0 8 h-38Z" fill="#141018"/>
+    <path d="M100 0 q10 30 -6 50 q18 6 30 0 q-14-20 -6-50Z" fill="#ff8fb8"/><path d="M104 50 v14 M116 50 v12" stroke="#f3d3b0" stroke-width="4"/><ellipse cx="104" cy="66" rx="6" ry="3" fill="#e8b84a"/><ellipse cx="117" cy="63" rx="6" ry="3" fill="#e8b84a"/>
+    <rect x="70" y="60" width="4" height="10" fill="#b3122e"/><rect x="69" y="55" width="6" height="5" fill="#141018"/>
+    <g fill="#3b3547"><path d="M130 74 q4-8 12-5 q4 2 5 5Z"/><path d="M84 76 q4-8 12-5 q4 2 5 5Z"/></g>`,
+  battle: `<rect width="160" height="90" fill="#2a1030"/><rect y="56" width="160" height="34" fill="#4a0a1a"/>
+    <g fill="#b3122e"><rect x="12" y="58" width="5" height="12"/><rect x="24" y="62" width="5" height="12"/><rect x="36" y="58" width="5" height="12"/><rect x="18" y="70" width="5" height="12"/><rect x="30" y="72" width="5" height="12"/></g>
+    <g fill="#141018"><rect x="11" y="53" width="7" height="5"/><rect x="23" y="57" width="7" height="5"/><rect x="35" y="53" width="7" height="5"/><rect x="17" y="65" width="7" height="5"/><rect x="29" y="67" width="7" height="5"/></g>
+    <g fill="#3b3547"><path d="M96 70 q5-10 15-6 q5 2 6 6Z"/><path d="M110 80 q5-10 15-6 q5 2 6 6Z"/><path d="M128 66 q5-10 15-6 q5 2 6 6Z"/></g>
+    <path d="M112 50 q8-24 26-18 q8 4 8 18Z" fill="#4a4458"/><path d="M118 32 l4-8 l4 6 l4-8 l4 6 l4-8 l2 12Z" fill="#e8b84a"/><circle cx="124" cy="40" r="2" fill="#ff4a5a"/>
+    <path d="M60 64 l16-6" stroke="#ffd36b" stroke-width="2"/><circle cx="82" cy="56" r="4" fill="#ffd36b" opacity=".8"/>`,
+  guerrilla: `<rect width="160" height="90" fill="#0f1830"/><rect y="60" width="160" height="30" fill="#dfe8f4"/>
+    <ellipse cx="120" cy="44" rx="12" ry="16" fill="#9a4ad8" opacity=".7"/><path d="M108 60 V44 a12 16 0 0 1 24 0 V60" stroke="#8a7a5a" stroke-width="2" fill="none"/>
+    <g fill="#3b3547"><path d="M108 66 q4-7 10-4 q3 1 4 4Z"/><path d="M124 68 q4-7 10-4 q3 1 4 4Z"/></g>
+    <g fill="#163a2e"><path d="M4 66 l14-50 l14 50Z"/><path d="M40 64 l10-34 l10 34Z"/><path d="M70 62 l8-24 l8 24Z"/></g>
+    <rect x="30" y="54" width="4" height="10" fill="#b3122e"/><rect x="29" y="49" width="6" height="5" fill="#141018"/><path d="M34 56 l14-3" stroke="#d4213a" stroke-width="1.6"/>
+    <g fill="#fff" opacity=".8"><circle cx="20" cy="10" r="1.2"/><circle cx="64" cy="20" r="1"/><circle cx="96" cy="8" r="1.2"/><circle cx="150" cy="14" r="1"/></g>`,
+  finale: `<rect width="160" height="90" fill="#1a0c2a"/><rect y="64" width="160" height="26" fill="#4a0a1a"/>
+    <path d="M60 0 L48 64 H112 L100 0Z" fill="#fff2c0" opacity=".25"/><path d="M72 0 L64 64 H96 L88 0Z" fill="#fff2c0" opacity=".3"/>
+    <path d="M58 64 q10-36 34-30 q14 4 14 30Z" fill="#4a4458"/><path d="M66 34 l4-10 l4 8 l4-10 l4 8 l4-10 l3 14Z" fill="#e8b84a"/><circle cx="76" cy="44" r="2.4" fill="#ff4a5a"/><circle cx="86" cy="44" r="2.4" fill="#ff4a5a"/>
+    <g fill="#f6ecd9"><path d="M24 20 q-12-6 -16 4 q8-2 16 2Z"/><path d="M24 20 q12-6 16 4 q-8-2 -16 2Z"/><circle cx="24" cy="18" r="3"/></g>
+    <g fill="#f6ecd9"><path d="M136 16 q-12-6 -16 4 q8-2 16 2Z"/><path d="M136 16 q12-6 16 4 q-8-2 -16 2Z"/><circle cx="136" cy="14" r="3"/></g>
+    <rect x="128" y="58" width="5" height="12" fill="#b3122e"/><rect x="127" y="52" width="7" height="6" fill="#141018"/>`,
+  lift: `<rect width="160" height="90" fill="#18233f"/><rect y="66" width="160" height="24" fill="#e6eef8"/>
+    <ellipse cx="86" cy="30" rx="40" ry="26" fill="#fff2c0" opacity=".22"/>
+    <path d="M70 44 h30 l6-10 h-7 l-4 5 h-20 q-7 0 -5 5Z" fill="#b3122e"/><path d="M66 47 q18 4 42 -2" stroke="#e8b84a" stroke-width="2.4" fill="none"/>
+    <circle cx="86" cy="32" r="4.5" fill="#f3d3b0"/><path d="M80 37 h12 v5 h-12Z" fill="#ff8fb8"/>
+    <g fill="#f6ecd9"><path d="M56 26 q-12-6 -16 4 q8-2 16 2Z"/><path d="M56 26 q12-6 16 4 q-8-2 -16 2Z"/><circle cx="56" cy="24" r="3"/><path d="M118 24 q-12-6 -16 4 q8-2 16 2Z"/><path d="M118 24 q12-6 16 4 q-8-2 -16 2Z"/><circle cx="118" cy="22" r="3"/></g>
+    <path d="M58 30 L72 42 M116 28 L102 40" stroke="#e8b84a" stroke-width=".8"/>
+    <g fill="#1d4a3a"><path d="M8 68 l10-30 l10 30Z"/><path d="M134 68 l12-36 l12 36Z"/></g>`,
+  through: `<rect width="160" height="90" fill="#3a0b5a"/><ellipse cx="80" cy="45" rx="70" ry="50" fill="#ff9fd2" opacity=".7"/><ellipse cx="80" cy="45" rx="42" ry="34" fill="#fff2fb"/>
+    <rect x="77" y="46" width="6" height="14" fill="#b3122e"/><rect x="76" y="39" width="8" height="7" fill="#141018"/><rect x="77" y="60" width="2.6" height="10" fill="#1d3a8a"/><rect x="80.4" y="60" width="2.6" height="10" fill="#1d3a8a"/>
+    <g fill="#fff"><circle cx="40" cy="20" r="1.6"/><circle cx="124" cy="28" r="1.4"/><circle cx="110" cy="70" r="1.2"/><circle cx="46" cy="72" r="1.4"/></g>`,
+  parlor: `<rect width="160" height="90" fill="#2a1030"/><rect y="62" width="160" height="28" fill="#4a0a1a"/>
+    <ellipse cx="80" cy="74" rx="56" ry="10" fill="#b3122e"/><ellipse cx="80" cy="74" rx="44" ry="7" fill="none" stroke="#e8b84a" stroke-width="1.5"/>
+    <rect x="112" y="12" width="24" height="56" rx="3" fill="#5a3218"/><circle cx="124" cy="26" r="8" fill="#f6ecd9"/>
+    <path d="M124 26 V19 M124 26 V20" stroke="#141018" stroke-width="1.6"/><rect x="121" y="38" width="6" height="22" fill="#2a1408"/><circle cx="124" cy="56" r="3.5" fill="#e8b84a"/>
+    <path d="M18 62 l14-40 l14 40Z" fill="#1d5a3a"/><circle cx="32" cy="22" r="3" fill="#e8b84a"/><circle cx="26" cy="44" r="2" fill="#e0213f"/><circle cx="38" cy="52" r="2" fill="#e8b84a"/>
+    <g fill="#3b3547"><path d="M60 76 q4-8 12-5 q4 2 5 5Z"/><path d="M92 80 q4-8 12-5 q4 2 5 5Z"/></g>`,
+  walls: `<rect width="160" height="90" fill="#3a2414"/><g stroke="#24160a" stroke-width="2"><path d="M0 22 H160 M0 46 H160 M0 70 H160 M30 0 V22 M90 0 V22 M60 22 V46 M130 22 V46 M20 46 V70 M100 46 V70"/></g>
+    <path d="M22 90 V64 a18 18 0 0 1 36 0 V90Z" fill="#0b0608"/><circle cx="34" cy="70" r="2" fill="#ff4a5a"/><circle cx="44" cy="70" r="2" fill="#ff4a5a"/>
+    <g fill="#f6ecd9" stroke="#c9b9a0"><rect x="96" y="66" width="14" height="14"/><rect x="110" y="66" width="14" height="14"/><rect x="124" y="66" width="14" height="14"/><rect x="103" y="52" width="14" height="14"/><rect x="117" y="52" width="14" height="14"/><rect x="110" y="38" width="14" height="14"/></g>
+    <rect x="126" y="34" width="6" height="18" rx="2" fill="#e0213f" transform="rotate(20 129 43)"/><path d="M134 32 q4-6 8-4" stroke="#e8b84a" stroke-width="1.5" fill="none"/><circle cx="143" cy="27" r="2.5" fill="#ffd36b"/>`,
+  clock: `<rect width="160" height="90" fill="#2a1408"/><rect x="0" y="0" width="160" height="90" fill="#5a3218" opacity=".35"/>
+    <g fill="none" stroke="#e8b84a" stroke-width="4"><circle cx="52" cy="38" r="24"/><circle cx="104" cy="56" r="16"/></g>
+    <g stroke="#e8b84a" stroke-width="3"><path d="M52 14 V62 M28 38 H76 M35 21 L69 55 M69 21 L35 55"/><path d="M104 40 V72 M88 56 H120 M93 45 L115 67 M115 45 L93 67"/></g>
+    <circle cx="52" cy="38" r="5" fill="#8a6010"/><circle cx="104" cy="56" r="4" fill="#8a6010"/>
+    <path d="M60 30 l18 -18" stroke="#f6ecd9" stroke-width="5" stroke-linecap="round"/><path d="M60 30 l18 -18" stroke="#e0213f" stroke-width="5" stroke-dasharray="4 4" stroke-linecap="round"/>
+    <path d="M138 0 V58" stroke="#b9b9c4" stroke-width="2"/><circle cx="138" cy="64" r="9" fill="#e8b84a"/>
+    <rect x="18" y="70" width="10" height="20" fill="#8a6010"/><rect x="34" y="62" width="10" height="28" fill="#8a6010"/>
+    <circle cx="124" cy="84" r="5" fill="#3b3547"/><circle cx="122" cy="83" r="1.2" fill="#ff4a5a"/>`,
+  clara: `<rect width="160" height="90" fill="#18233f"/><rect y="54" width="160" height="36" fill="#e6eef8"/><path d="M0 70 Q80 60 160 72 V82 Q80 72 0 80Z" fill="#c9d6e8"/>
+    <g fill="#1d4a3a"><path d="M10 56 l10-30 l10 30Z"/><path d="M130 58 l12-36 l12 36Z"/><path d="M40 54 l7-20 l7 20Z"/></g>
+    <path d="M74 64 h34 l6-12 h-8 l-4 6 h-22 q-8 0 -6 6Z" fill="#b3122e"/><path d="M70 68 q20 4 46 -2" stroke="#e8b84a" stroke-width="2.5" fill="none"/>
+    <circle cx="92" cy="50" r="5" fill="#f3d3b0"/><path d="M86 56 h12 v6 h-12Z" fill="#ff8fb8"/>
+    <path d="M28 76 q14 6 30 0" stroke="#8a4a1a" stroke-width="3" fill="none"/><rect x="34" y="62" width="20" height="10" rx="4" fill="#f6ecd9"/><circle cx="56" cy="60" r="5" fill="#f6ecd9"/>
+    <g fill="#fff" opacity=".8"><circle cx="20" cy="12" r="1.2"/><circle cx="60" cy="20" r="1"/><circle cx="110" cy="10" r="1.3"/><circle cx="146" cy="16" r="1"/></g>`,
+  stand: `<rect width="160" height="90" fill="#0f1830"/><rect y="62" width="160" height="28" fill="#dfe8f4"/>
+    <ellipse cx="80" cy="44" rx="18" ry="24" fill="#ff8fb8" opacity=".85"/><path d="M62 64 V44 a18 22 0 0 1 36 0 V64" stroke="#e8b84a" stroke-width="3" fill="none"/>
+    <g fill="#163a2e"><path d="M8 66 l12-38 l12 38Z"/><path d="M128 66 l12-42 l12 42Z"/><path d="M30 64 l8-24 l8 24Z"/><path d="M112 64 l8-24 l8 24Z"/></g>
+    <g fill="#ff4a5a"><circle cx="14" cy="76" r="1.5"/><circle cx="19" cy="76" r="1.5"/><circle cx="140" cy="78" r="1.5"/><circle cx="145" cy="78" r="1.5"/><circle cx="50" cy="80" r="1.5"/><circle cx="55" cy="80" r="1.5"/></g>`,
+};
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+const cleared = () => { try { return JSON.parse(store.get('nutcracker-cleared') || '[]'); } catch (e) { return []; } };
+
+function drawLevels() {
+  const won = cleared();
+  $('levels').innerHTML = LEVELS.map((l, i) => {
+    const ready = !!l.file, best = l.best && +store.get(l.best);
+    const st = !ready ? 'Being built' : won.includes(l.id) ? 'Cleared' + (best ? ' · best ' + best : '') : best ? 'Best ' + best : 'Not played yet';
+    return `<li><button class="lvl" data-id="${l.id}" ${ready ? '' : 'disabled'} aria-label="Mission ${i + 1}: ${l.name}. ${st}">
+      <svg viewBox="0 0 160 90" aria-hidden="true">${ART[l.art]}</svg>
+      <span class="body"><span class="num">Mission ${i + 1} · ${l.kind}</span><span class="nm">${l.name}</span>
+      <span class="blurb">${l.blurb}</span><span class="st${won.includes(l.id) ? ' won' : ''}">${st}</span></span></button></li>`;
+  }).join('');
+}
+
+let current = null, outroT = 0;
+const nextOf = l => LEVELS.slice(LEVELS.indexOf(l) + 1).find(x => x.file);
+function show(view) {
+  $('titleV').hidden = view !== 'title';
+  $('selectV').hidden = view !== 'select';
+  if (view === 'select') { drawLevels(); const f = document.querySelector('.lvl:not(:disabled)'); if (f) f.focus({ preventScroll: true }); }
+  if (view === 'title') {
+    const won = cleared(), next = LEVELS.find(l => l.file && !won.includes(l.id));
+    $('contB').hidden = !won.length || !next;
+    if (next) $('contB').dataset.id = next.id;
+    ($('contB').hidden ? $('startB') : $('contB')).focus({ preventScroll: true });
+  }
+  stars.run(view !== 'game');
+}
+
+/* story scenes: a picture and a line or two, tap or Space for the next one, Skip jumps to the end */
+const cut = { panels: [], i: 0, who: '', end: null };
+function showCut(l, panels, label, end) {
+  Object.assign(cut, { panels, i: 0, who: `Mission ${LEVELS.indexOf(l) + 1} · ${l.name} · ${label}`, end });
+  $('cut').hidden = false;
+  $('titleV').hidden = $('selectV').hidden = true;
+  drawCut();
+}
+function drawCut() {
+  const [art, text] = cut.panels[cut.i], last = cut.i === cut.panels.length - 1;
+  $('cutArt').innerHTML = `<g class="fade">${ART[art]}</g>`;
+  $('cutWho').textContent = cut.who;
+  $('cutText').textContent = text;
+  $('cutDots').innerHTML = cut.panels.map((_, i) => `<i class="${i === cut.i ? 'on' : ''}"></i>`).join('');
+  const btns = last ? cut.end.buttons : [['skip', 'Skip', 'ghost'], ['next', 'Next', 'big']];
+  $('cutBtns').innerHTML = btns.map(([id, label, cls]) => `<button class="${cls}" data-act="${id}">${label}</button>`).join('');
+  const main = $('cutBtns').querySelector('.big') || $('cutBtns').querySelector('button');
+  if (main) main.focus({ preventScroll: true });
+}
+function cutAct(act) {
+  if (act === 'next') { if (cut.i < cut.panels.length - 1) { cut.i++; drawCut(); } return; }
+  if (act === 'skip') { cut.i = cut.panels.length - 1; drawCut(); return; }
+  $('cut').hidden = true;
+  cut.end.act(act);
+}
+$('cutBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) cutAct(b.dataset.act); });
+$('cutArt').addEventListener('click', () => cutAct('next'));
+
+function play(id) {
+  const l = LEVELS.find(x => x.id === id);
+  if (!l || !l.file) return;
+  if (!l.intro) return launch(l);
+  showCut(l, l.intro, 'Before the mission', { buttons: [['back', 'Level select', 'ghost'], ['go', 'Start the mission', 'big']],
+    act: a => a === 'go' ? launch(l) : show('select') });
+}
+
+function launch(l) {
+  current = l; state = 'off';
+  $('loading').hidden = false;
+  $('game').hidden = false;
+  $('game').src = l.file;
+  $('titleV').hidden = $('selectV').hidden = true;
+  stars.run(false);
+}
+
+function closeLevel(to) {
+  const g = $('game');
+  clearTimeout(outroT);
+  try { if (g.contentDocument && g.contentDocument.pointerLockElement) g.contentDocument.exitPointerLock(); } catch (e) {}
+  g.src = 'about:blank';
+  g.hidden = true;
+  $('loading').hidden = true;
+  $('cut').hidden = true;
+  current = null; NUTM.reload(); musLabel(); NUTM.use('overture'); state = 'play';
+  if (to) play(to); else show('select');
+}
+
+function outro(l) {
+  NUTM.use('overture'); state = 'play';
+  const next = nextOf(l);
+  const panels = l.outro || [[next ? next.art : l.art, next ? `Up next: ${next.name}.` : 'Mission complete.']];
+  const buttons = [['stay', 'See my score', 'ghost'], ['menu', 'Level select', 'ghost']];
+  if (next) buttons.push(['next', 'Next: ' + next.name, 'big']);
+  else buttons.push(['menu2', 'Back to the missions', 'big']);
+  showCut(l, panels, 'Mission complete', { buttons: buttons.map(b => b[0] === 'next' ? ['go', b[1], b[2]] : b),
+    act: a => {
+      if (a === 'go') closeLevel(next.id);
+      else if (a === 'menu' || a === 'menu2') closeLevel();
+      else { state = 'off'; try { $('game').contentWindow.focus(); } catch (e) {} }
+    } });
+}
+
+$('game').addEventListener('load', () => {
+  if (!current) return;
+  $('loading').hidden = true;
+  try { $('game').contentWindow.focus(); } catch (e) {}
+});
+
+addEventListener('message', e => {
+  const d = e.data;
+  if (!d || !d.nut || e.source !== $('game').contentWindow || !current) return;
+  if (d.type === 'menu') closeLevel();
+  if (d.type === 'again') { clearTimeout(outroT); state = 'off'; }
+  if (d.type === 'end' && !current.win.includes(d.title)) { NUTM.reload(); NUTM.use('broken'); state = 'play'; } // the sad lullaby on the death screen
+  if (d.type === 'end' && current.win.includes(d.title)) {
+    const won = cleared();
+    if (!won.includes(current.id)) { won.push(current.id); store.set('nutcracker-cleared', JSON.stringify(won)); }
+    const l = current;
+    if (l.outro || nextOf(l)) { clearTimeout(outroT); outroT = setTimeout(() => { if (current === l) outro(l); }, 1800); }
+  }
+});
+
+$('startB').addEventListener('click', () => show('select'));
+/* music starts on the first tap or key, as browsers require */
+function startMusic() {
+  if (ac) return;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination); } catch (e) { ac = null; return; }
+  setInterval(() => NUTM.tick(), 120);
+}
+addEventListener('pointerdown', startMusic, true); addEventListener('keydown', startMusic, true);
+const musLabel = () => { $('musB').textContent = NUTM.on ? 'Music on' : 'Music off'; };
+$('musB').addEventListener('click', () => { NUTM.toggle(); musLabel(); });
+musLabel();
+$('contB').addEventListener('click', () => play($('contB').dataset.id));
+$('backB').addEventListener('click', () => show('title'));
+$('levels').addEventListener('click', e => { const b = e.target.closest('.lvl'); if (b && !b.disabled) play(b.dataset.id); });
+addEventListener('keydown', e => {
+  if (!$('cut').hidden) {
+    if (e.key === 'Escape') { cutAct('skip'); e.preventDefault(); }
+    else if (e.key === 'ArrowRight' || (e.key === ' ' && !(document.activeElement && document.activeElement.tagName === 'BUTTON'))) { cutAct('next'); e.preventDefault(); }
+    return;
+  }
+  if (current) return;
+  if (e.key === 'Escape' && !$('selectV').hidden) show('title');
+  if (!$('selectV').hidden && /^Arrow/.test(e.key)) {
+    const bs = [...document.querySelectorAll('.lvl:not(:disabled)')], i = bs.indexOf(document.activeElement);
+    if (i < 0) return;
+    const n = bs[(i + (/Right|Down/.test(e.key) ? 1 : -1) + bs.length) % bs.length];
+    n.focus(); e.preventDefault();
+  }
+});
+
+/* falling snow behind the menus */
+const stars = (() => {
+  const c = $('stars'), x = c.getContext && c.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let flakes = [], on = false, raf = 0, w = 0, h = 0;
+  function size() {
+    const r = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight; c.width = w * r; c.height = h * r;
+    if (x) x.setTransform(r, 0, 0, r, 0, 0);
+    flakes = Array.from({ length: Math.round(w * h / 9000) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 1.8, s: .2 + Math.random() * .6, d: Math.random() * 6 }));
+    draw(0);
+  }
+  function draw(t) {
+    if (!x) return;
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = '#f6ecd9';
+    for (const f of flakes) {
+      if (!calm) { f.y += f.s; f.x += Math.sin(t / 1500 + f.d) * .25; if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; } }
+      x.globalAlpha = .35 + f.r / 4; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+  function loop(t) { draw(t); if (on && !calm) raf = requestAnimationFrame(loop); }
+  addEventListener('resize', size);
+  size();
+  return { run(v) { if (v === on) return; on = v; cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(loop); } };
+})();
+
+show('title');
+}
+</script>
+</body>
+</html>

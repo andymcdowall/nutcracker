@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker: Inside the Walls</title>
+<meta name="claude:search" content="A low-poly first-person shooter mission set inside the walls of a house, where the mice live among wooden studs, lath and pipes. You play a toy nutcracker soldier who sneaks into the mouse warren, finds a cork shotgun, dodges rats with blunderbusses, plants firecrackers on the mice's sugar cache, and has sixty seconds to sprint out through the mice's back gate before it blows. The tunnels climb and dip so you lose track of height, and you come out high up beside the face of the grandfather clock. Works with mouse and keyboard or touch controls on a phone. Toy soldier action game, browser FPS, holiday stealth and demolition mission.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/style.css">
+<style>
+/* this mission's colours and its own HUD pieces; everything shared is in engine/style.css */
+:root{--night:#120b07;--glow:rgba(179,18,46,.32);--shade:rgba(18,11,7,.93)}
+#mm{width:min(136px,26vw);image-rendering:pixelated}
+#timer{position:absolute;left:50%;top:100px;transform:translateX(-50%);font-family:"Cinzel Decorative",serif;font-size:clamp(30px,6vw,48px);color:#ff6b4a}
+#timer[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="mm" class="panel" data-hud="side"></canvas>
+<div id="timer" data-hud hidden></div>
+<div id="err" hidden></div>
+<script src="engine/load.js" data-level="walls"></script>
+</body>
+</html>

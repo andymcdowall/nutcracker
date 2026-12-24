@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker: The Great Battle</title>
+<meta name="claude:search" content="A low-poly first-person battle at toy size in the dark parlor at midnight, after the clock strikes twelve, Clara shrinks to toy size and the toys wake. The Nutcracker fights alongside a toy army against the Rat King's rat army and keeps snatcher rats from carrying Clara off: hold the line, storm the rats' cannon, hold the toy fort against a battering ram, then fight the three-headed Rat King until Clara's slipper opens him up for the final blow and the Nutcracker becomes a prince. Order your soldiers to advance, hold or rally. Musket, cork shotgun, sabre, peppermint repeater, toy cannon, ornament grenades and rat traps. Mouse and keyboard or phone touch controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/style.css">
+<style>
+/* this mission's colours and its own HUD pieces; everything shared is in engine/style.css */
+:root{--night:#0b0710}
+#armies{font-size:12px;width:min(240px,40vw)}
+#armies .row{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
+#armies .bar{height:10px;border-width:1px}
+#armies .ally i{background:linear-gradient(90deg,#2f5fbf,#7ab0ff)}
+#armies .rat i{background:linear-gradient(90deg,#5a4a3a,#a08a6a)}
+#ordT{margin-top:4px;color:#ffd8a0;font-size:12px}
+#crowns{position:absolute;left:50%;top:100px;transform:translateX(-50%);display:flex;justify-content:center;gap:10px}
+#crowns span{width:22px;height:14px;background:var(--gold);clip-path:polygon(0 100%,0 20%,25% 60%,50% 0,75% 60%,100% 20%,100% 100%)}
+#crowns span.off{background:#4a3a3a}
+#crowns[hidden]{display:none}
+#claraB{font-size:12px;width:min(240px,40vw);color:#ffd8e8}
+#claraB .bar{height:10px;border-width:1px}
+#claraB .bar i{background:linear-gradient(90deg,#d4507a,#ffb0cc)}
+#claraB.alarm{color:#ff8080;animation:clp .5s infinite alternate}
+@keyframes clp{to{opacity:.55}}
+#claraB[hidden]{display:none}
+@media (max-height:440px){#claraB{font-size:10px}#armies{font-size:10px}#ordT{font-size:10px}#crowns{top:88px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="armies" data-hud="side"><div class="row"><span>Toy army <b id="armyN">0</b></span><div class="bar ally"><i id="armyI"></i></div><span>Rat army <b id="ratN">0</b></span><div class="bar rat"><i id="ratI"></i></div></div><div id="ordT"></div></div>
+<div id="claraB" class="panel" data-hud="side" hidden><span id="claraT">Clara is safe in the fort</span><div class="bar"><i id="claraI"></i></div></div>
+<div id="crowns" data-hud hidden><span></span><span></span><span></span></div>
+<div id="err" hidden></div>
+<script src="engine/load.js" data-level="battle" data-shared="big-parlor cast" data-extra="ballet.js"></script>
+</body>
+</html>

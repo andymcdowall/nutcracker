@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nutcracker: The Snow Forest</title>
+<meta name="claude:search" content="A low-poly first-person last stand set in a dark, snowy pine forest at night. You play the Nutcracker prince holding a small torch-lit clearing with every weapon found so far: musket, cork shotgun, sabre, peppermint repeater, toy cannon and a scoped silenced pistol while rats creep out of the trees and rush you down three lanes between rocks, fallen logs and snowbanks. Snow fairies fly in and light up patches of snow so the rats cast long shadows you can spot. Keep the torches burning while angels sing open the portal to the Land of Sweets. Works with mouse and keyboard or touch controls on a phone. Spooky holiday shooter, survival mission, browser FPS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/style.css">
+<style>
+/* this mission's colours and its own HUD pieces; everything shared is in engine/style.css */
+:root{--night:#03050b;--ice:#bfe6ff;--ink:#eef3ff;--deep:#0d1630;--card-a:#14234a;--card-b:#070c1c;--glow:rgba(120,170,255,.18);--shade:rgba(3,5,11,.93);--text:#dfe8ff}
+#hp>#tor{display:flex;gap:6px}
+#tor span{width:16px;height:22px;border-radius:50% 50% 40% 40%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3b0,#ff8a20 55%,#a03a00);box-shadow:0 0 10px #ff8a20}
+#tor span.out{background:#2a2f40;box-shadow:none}
+#dawn{position:absolute;left:50%;top:12px;width:min(300px,40vw);transform:translateX(-50%);text-align:center;font-size:13px;color:var(--ice)}
+#dawn .bar{border-color:var(--ice)}
+#dawn .bar i{background:linear-gradient(90deg,#2a3c7a,#c9a0d8,#ffd3a0);transition:none}
+#fairyD{position:absolute;left:16px;bottom:16px;font-size:14px;color:var(--ice)}
+#tUse{color:#06122a!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="tor" data-hud="side" aria-label="Torches still burning"><span></span><span></span><span></span><span></span></div>
+<div id="dawn" data-hud>Until the portal opens <span id="dawnT">3:20</span><div class="bar"><i id="dawnI" style="width:0"></i></div></div>
+<div id="fairyD" data-hud></div>
+<div id="err" hidden></div>
+<script src="engine/load.js" data-level="stand"></script>
+</body>
+</html>

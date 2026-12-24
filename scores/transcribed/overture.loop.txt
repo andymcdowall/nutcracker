@@ -1,0 +1,105 @@
+# Miniature Overture (Ouverture miniature), Op. 71 Overture / Op. 71a No. 1 - looping version for the game
+# Source: suite score pp. 3-6 (same engraving as the full ballet score). Read part by part at 500 dpi, Dec 24.
+# Loop: no notes changed. The last bar already leads back to the first (it ends on the chord that resolves into bar 1).
+# The overture has no cellos, basses or brass: only divided violins and violas, all strings at sounding pitch (no transposition).
+#   vln1  = Violins I, upper divisi (the tune)          vln1b = Violins I, lower divisi
+#   vln2  = Violins II, upper divisi                    vln2b = Violins II, lower divisi (the short C-D answer in bars 2, 6, 10, 14)
+#   vla   = Violas, upper divisi (8ths in bars 1-8, running 16ths from bar 9)
+#   vlab  = Violas, lower divisi, the lowest line (it carries the bass)
+# Bars 1-8 are the first statement; bars 9-16 repeat it with the violas in 16ths. Bar 8 ends with the violas' three-note pickup
+# (printed as quick notes after an 8th rest, played here as a triplet) into bar 9.
+# Checked against the earlier one-tune version: the tune was right; bar 3's harmony was a guess, now read from the parts.
+key: Bb major
+time: 2/4
+tempo: Allegro giusto
+bpm: 132
+bars: 1-70 (suite pp. 3-6 and 14-17)
+voices: vln1/triangle/.08 vln1b/sine/.04 vln2/sine/.035 vln2b/sine/.03 vla/sine/.035 vlab/triangle/.06
+# Bars 17-19: the cadence of bars 14-16 again. Bars 20-27 (letter A): the second theme in 16ths, first on Flute I (bars
+#   20-23: C D D D B flat D F B flat, then B flat E F sharp A ...), then a tone lower on Clarinet I in B flat (bars 24-27, played
+#   at sounding pitch), over the violins' and violas' 8ths (D7 to G minor, C7 to F). In these bars vln1 carries the flute or the
+#   clarinet and vln1b the clarinets' pickup (bar 23) and the violins' three-note pickup (bar 27).
+# Bars 28-31 (p. 5): the strings (E flat minor to F) and the winds (E flat to F, the flutes' falling run) answer each other; the
+#   winds' chords (oboes, clarinets) are in vln2/vln2b/vla/vlab in bars 29 and 31. Bars 32-35: the violins' 16ths climb (C-F,
+#   D-G, E-A ...) over chromatically rising inner parts, crescendo to f.
+# Bars 36-43 (letter B, p. 6): the winds play the theme of bars 1-8 an octave above bars 1-8 (Flute I read: B flat, E flat, D | C G F B flat | E flat D C B flat | D ...); the harmony
+#   under it is taken from bars 1-8, because the winds' chords were not read note by note (the strings rest except a 16th figure
+#   in Violins I, left out). This is the one passage not read part by part.
+# Bars 44-51 (pp. 14-15): the theme returns with the violas' running 16ths; Violins I (C B flat ... checked bar by bar from
+#   the third bar: E flat D C B flat, D C, B flat E flat D, C G F B flat, G F E flat D, C D B flat) and the violas' lowest line
+#   match bars 9-16, so those bars are repeated. Bars 52-70 (pp. 15-17): the second theme comes back in the same key
+#   (Flute I C D D D B flat D F B flat ..., the clarinet's answer, the strings' and winds' call and answer, the violins' climb),
+#   checked note by note in its first six bars and by eye after that, so bars 17-35 are repeated. The pages between (7-14, the cantabile theme and the build-up) are left out.
+# Not certain: Violins I in bars 28 and 35 (bar 35's top line is spelled a third above Violins II), the violas in bar 35, the
+#   clarinet's notes in bars 24 and 27 (read as written C D D D C D F A, sounding a tone lower than written).
+# bar | vln1 | vln1b | vln2 | vln2b | vla | vlab
+1  | Bb4:.5 R:.5 Eb5:.5 R:.25 D5:.25 | F4:.5 R:.5 Bb4:.5 R:.25 A4:.25 | D4:.5 R:.5 G4:.5 R:.25 F4:.25 | R:2 | Bb3:.5 R:.5 Bb3:.5 R:.25 Bb3:.25 | R:2
+2  | C5:.5 G5:.5 F5:.5 Bb4:.5 | G4:.5 A4:.5 Bb4:.5 F4:.5 | E4:.5 Eb4:.5 D4:.5 D4:.5 | R:.5 C5:.5 D5:.5 R:.5 | Bb3:.5 Bb3:.5 Bb3:.5 Ab3:.5 | R:1.5 Bb3:.5
+3  | Eb5>:.5 D5:.5 C5:.5 Bb4:.5 | Eb4>:.5 Bb4:.5 G4:.5 G4:.5 | Bb4>:.5 F4:.5 R:1 | R:2 | G3>:.5 Bb3:.5 Eb4:.5 Eb4:.5 | Bb3:.5 Bb3:.25 R:.25 R:1
+4  | D5>:1 C5:.5 R:.5 | G4>:1 A4:.5 R:.5 | Bb4>:1 A4:.5 R:.5 | R:2 | C4>:1 F4:.5 R:.5 | E4>:1 F4:.5 R:.5
+5  | Bb4:.5 R:.5 Eb5:.5 R:.25 D5:.25 | F4:.5 R:.5 Bb4:.5 R:.25 A4:.25 | D4:.5 R:.5 G4:.5 R:.25 F4:.25 | R:2 | Bb3:.5 R:.5 Bb3:.5 R:.25 Bb3:.25 | R:2
+6  | C5:.5 G5:.5 F5:.5 Bb5>:.5 | G4:.5 A4:.5 Bb4:.5 F5>:.5 | E4:.5 Eb4:.5 D4:.5 Bb4>:.5 | R:.5 C5:.5 D5:.5 R:.5 | Bb3:.5 Bb3:.5 Bb3:.5 D4>:.5 | R:1.5 F4>:.5
+7  | G5:.5 F5:.5 Eb5:.5 D5:.5 | Eb5:.5 D5:.5 R:1 | Bb4:.5 Bb4:.5 Bb4:.5 R:.5 | R:2 | Eb4:.5 F4:.5 G4:.5 Bb4:.5 | G4:.5 R:1.5
+8  | C5:.5 D5:.5 Bb4:.5 R:.5 | A4:.5 A4:.5 F4:.5 R:.5 | Eb4:.5 Eb4:.5 D4:.5 R:.5 | R:2 | F4:.5 F4:.5 Bb3:.5 R:.5 | R:1.5 F3:.1667 G3:.1667 A3:.1666
+9  | Bb4:.5 R:.5 Eb5:.5 R:.25 D5:.25 | F4:.5 R:.5 Bb4:.5 R:.25 A4:.25 | R:2 | R:2 | D4:.25 D4:.25 C4:.25 Bb3:.25 G4:.25 G4:.25 Gb4:.25 F4:.25 | Bb3:.5 R:.5 Bb3:.5 R:.25 Bb3:.25
+10 | C5:.5 G5:.5 F5:.5 Bb4:.5 | G4:.5 A4:.5 Bb4:.5 F4:.5 | R:1.5 Bb3:.5 | R:.5 C5:.5 D5:.5 R:.5 | E4:.25 E4:.25 Eb4:.25 Eb4:.25 D4:.25 D4:.25 C#4:.25 D4:.25 | Bb3:.5 Bb3:.5 Bb3:.5 Ab3:.5
+11 | Eb5>:.5 D5:.5 C5:.5 Bb4:.5 | Eb4>:.5 Bb4:.5 G4:.5 G4:.5 | Bb4>:1 Eb4:.5 Eb4:.5 | R:2 | Eb4:.25 Eb4:.25 E4:.25 F4:.25 G4:.25 G4:.25 F#4:.25 G4:.25 | G3>:.5 Bb3:.5 R:1
+12 | D5>:1 C5:.5 R:.5 | G4>:1 A4:.5 R:.5 | E4>:1 F4:.5 R:.5 | R:2 | G4:.25 G4:.25 F#4:.25 G4:.25 A4:.25 A4:.25 G#4:.25 A4:.25 | E4>:1 F4:.5 R:.5
+13 | Bb4:.5 R:.5 Eb5:.5 R:.25 D5:.25 | F4:.5 R:.5 Bb4:.5 R:.25 A4:.25 | R:2 | R:2 | D4:.25 D4:.25 C4:.25 Bb3:.25 G4:.25 G4:.25 Gb4:.25 F4:.25 | Bb3:.5 R:.5 Bb3:.5 R:.25 Bb3:.25
+14 | C5:.5 G5:.5 F5:.5 Bb5>:.5 | G4:.5 A4:.5 Bb4:.5 F5>:.5 | E4:.5 Eb4:.5 D4:.5 Bb4>:.5 | R:.5 C5:.5 D5:.5 R:.5 | E4:.25 E4:.25 Eb4:.25 Eb4:.25 D4:.25 D4:.25 C#4:.25 D4:.25 | Bb3:.5 Bb3:.5 Bb3:.5 F4>:.5
+15 | G5:.5 F5:.5 Eb5:.5 D5:.5 | Eb5:.5 D5:.5 R:1 | Bb4:.5 Bb4:.5 Bb4:.5 R:.5 | R:2 | Eb4:.25 Eb4:.25 F4:.25 F4:.25 G4:.25 G4:.25 Bb4:.25 Bb4:.25 | G4:.5 R:1.5
+16 | C5:.5 D5:.5 Bb4:.5 R:.5 | A4:.5 A4:.5 F4:.5 R:.5 | Eb4:.5 Eb4:.5 D4:.5 R:.5 | R:2 | F4:.25 F4:.25 G4:.25 F4:.25 Bb3:.5 R:.5 | Eb4:.5 Eb4:.5 D4:.5 R:.5
+17 | C5:.5 G5:.5 F5:.5 Bb5>:.5 | G4:.5 A4:.5 Bb4:.5 F5>:.5 | E4:.5 Eb4:.5 D4:.5 Bb4>:.5 | R:.5 C5:.5 D5:.5 R:.5 | E4:.25 E4:.25 Eb4:.25 Eb4:.25 D4:.25 D4:.25 C#4:.25 D4:.25 | Bb3:.5 Bb3:.5 Bb3:.5 F4>:.5
+18 | G5:.5 F5:.5 Eb5:.5 D5:.5 | Eb5:.5 D5:.5 R:1 | Bb4:.5 Bb4:.5 Bb4:.5 R:.5 | R:2 | Eb4:.25 Eb4:.25 F4:.25 F4:.25 G4:.25 G4:.25 Bb4:.25 Bb4:.25 | G4:.5 R:1.5
+19 | C5:.5 D5:.5 Bb4:.5 R:.5 | A4:.5 A4:.5 F4:.5 R:.5 | Eb4:.5 Eb4:.5 D4:.5 R:.5 | R:2 | F4:.25 F4:.25 G4:.25 F4:.25 Bb3:.5 R:.5 | Eb4:.5 Eb4:.5 D4:.5 R:.5
+20 | C5:.25 D5:.25 D5:.25 D5:.25 Bb4:.25 D5:.25 F5:.25 Bb5:.25 | R:2 | C5:.5 R:.5 Bb4:.5 R:.5 | A4:.5 R:.5 G4:.5 R:.5 | D4:.5 R:.5 D4:.5 R:.5 | F#3:.5 R:.5 G3:.5 R:.5
+21 | Bb5:.25 E5:.25 F#5:.25 A5:.25 A5:.25 D5:.25 A5:.25 G5:.25 | R:2 | D5:.5 R:.5 D5:.5 R:.5 | F#4:.5 R:.5 F4:.75 G4:.25 | D4:.5 R:.5 D4:.5 R:.5 | C4:.5 R:.5 B3:.5 R:.5
+22 | F5:.25 C5:.25 F5:.25 Eb5:.25 Eb5:.25 Bb4:.25 Eb5:.25 D5:.25 | R:2 | C5:.5 R:1.5 | Ab4:.75 A4:.25 Bb4:.5 R:.5 | G4:.5 R:.5 G4:.5 R:.5 | C4:.5 R:.5 D4:.5 R:.5
+23 | Bb4:.25 D5:.25 A4:.25 D5:.25 A4:.25 G4:.25 R:.5 | R:1.5 D4:.25 D4:.25 | R:2 | C5:1 Bb4:.5 R:.5 | F#4:1 D4:.5 R:.5 | D4:1 G3:.5 R:.5
+24 | C4:.25 D4:.25 D4:.25 D4:.25 C4:.25 D4:.25 F4:.25 A4:.25 | R:2 | Bb4:.5 R:.5 A4:.5 R:.5 | G4:.5 R:.5 F4:.5 R:.5 | R:2 | E3:.5 R:.5 F3:.5 R:.5
+25 | A4:.25 D4:.25 E4:.25 G4:.25 G4:.25 C4:.25 G4:.25 F4:.25 | R:2 | C5:.5 R:.5 C5:.75 C#5:.25 | C4:.5 R:.5 C4:.5 R:.5 | R:2 | Bb3:.5 R:.5 A3:.5 R:.5
+26 | E4:.25 Bb3:.25 Eb4:.25 D4:.25 D4:.25 A3:.25 D4:.25 C4:.25 | R:2 | D5:.75 F5:.25 A4:.5 R:.5 | Bb4:.5 R:1.5 | F4:.5 R:.5 F4:.5 R:.5 | Bb3:.5 R:.5 C4:.5 R:.5
+27 | C4:.25 D4:.25 Bb3:.25 C4:.25 A3:.5 R:.5 | R:1.5 F5:.1667 F5:.1667 F5:.1666 | C5:.5 R:.5 C5:.5 R:.5 | G4:.5 R:.5 C4:.5 R:.5 | E4:.5 R:.5 F4:.5 R:.5 | C4:.5 R:.5 F3:.5 R:.5
+28 | Eb5:1 C5:.3333 Bb4:.3333 A4:.3334 | R:1.75 F6:.0833 F6:.0833 F6:.0834 | Bb4:1 A4:.5 R:.5 | Bb3:1 C4:.5 R:.5 | Eb4:1 F4:.5 R:.5 | Gb3:1 F3:.5 R:.5
+29 | F6:.1 Eb6:.1 D6:.1 C6:.1 Bb5:.1 A5:.5 R:.5 F5:.1667 F5:.1667 F5:.1666 | F5:.1 Eb5:.1 D5:.1 C5:.1 Bb4:.1 A4:.5 R:.5 R:.5 | Bb5:1 A5:.5 R:.5 | Bb4:1 C5:.5 R:.5 | Eb5:1 F5:.5 R:.5 | G4:1 F4:.5 R:.5
+30 | Eb5:1 C5:.3333 Bb4:.3333 A4:.3334 | R:1.75 F6:.0833 F6:.0833 F6:.0834 | Bb4:1 A4:.5 R:.5 | Bb3:1 C4:.5 R:.5 | Eb4:1 F4:.5 R:.5 | Gb3:1 F3:.5 R:.5
+31 | F6:.1 Eb6:.1 D6:.1 C6:.1 Bb5:.1 A5:.5 R:.5 F5:.1667 F5:.1667 F5:.1666 | F5:.1 Eb5:.1 D5:.1 C5:.1 Bb4:.1 A4:.5 R:.5 R:.5 | Bb5:1 A5:.5 R:.5 | Bb4:1 C5:.5 R:.5 | Eb5:1 F5:.5 R:.5 | G4:1 F4:.5 R:.5
+32 | C5:.25 F5:.25 F5:.25 F5:.25 D5:.25 G5:.25 G5:.25 G5:.25 | C5:1 D5:1 | A4:1 D5:1 | F4:1 Gb4:1 | R:2 | G4:1 F#4:1
+33 | D5:.25 G5:.25 G5:.25 G5:.25 E5:.25 A5:.25 A5:.25 A5:.25 | D5:1 E5:1 | B4:1 C5:1 | G4:1 Ab4:1 | R:2 | E4:1 D4:1
+34 | E5:.25 Bb5:.25 Bb5:.25 Bb5:.25 F5:.25 C6:.25 C6:.25 C6:.25 | E5:.5 F5:.5 F5:.5 G5:.5 | C#5:.5 D5:.5 D#5:.5 E5:.5 | A4:.5 Bb4:.5 B4:.5 C5:.5 | F4:.5 E4:.5 R:1 | R:1 A4:.5 G4:.5
+35 | Ab5:.5 A5:.5 Bb5:.5 C6:.5 | R:2 | F5:.5 F#5:.5 G5:.5 A5:.5 | C#5:.5 D5:.5 Eb5:.5 F5:.5 | C5:.5 Bb4:.5 R:1 | R:2
+36 | Bb5:.5 R:.5 Eb6:.5 R:.25 D6:.25 | F4:.5 R:.5 Bb4:.5 R:.25 A4:.25 | D4:.5 R:.5 G4:.5 R:.25 F4:.25 | R:2 | Bb3:.5 R:.5 Bb3:.5 R:.25 Bb3:.25 | R:2
+37 | C6:.5 G6:.5 F6:.5 Bb5:.5 | G4:.5 A4:.5 Bb4:.5 F4:.5 | E4:.5 Eb4:.5 D4:.5 D4:.5 | R:.5 C5:.5 D5:.5 R:.5 | Bb3:.5 Bb3:.5 Bb3:.5 Ab3:.5 | R:1.5 Bb3:.5
+38 | Eb6:.5 D6:.5 C6:.5 Bb5:.5 | Eb4>:.5 Bb4:.5 G4:.5 G4:.5 | Bb4>:.5 F4:.5 R:1 | R:2 | G3>:.5 Bb3:.5 Eb4:.5 Eb4:.5 | Bb3:.5 Bb3:.25 R:.25 R:1
+39 | D6:1 C6:.5 R:.5 | G4>:1 A4:.5 R:.5 | Bb4>:1 A4:.5 R:.5 | R:2 | C4>:1 F4:.5 R:.5 | E4>:1 F4:.5 R:.5
+40 | Bb5:.5 R:.5 Eb6:.5 R:.25 D6:.25 | F4:.5 R:.5 Bb4:.5 R:.25 A4:.25 | D4:.5 R:.5 G4:.5 R:.25 F4:.25 | R:2 | Bb3:.5 R:.5 Bb3:.5 R:.25 Bb3:.25 | R:2
+41 | C6:.5 G6:.5 F6:.5 Bb6:.5 | G4:.5 A4:.5 Bb4:.5 F5>:.5 | E4:.5 Eb4:.5 D4:.5 Bb4>:.5 | R:.5 C5:.5 D5:.5 R:.5 | Bb3:.5 Bb3:.5 Bb3:.5 D4>:.5 | R:1.5 F4>:.5
+42 | G6:.5 F6:.5 Eb6:.5 D6:.5 | Eb5:.5 D5:.5 R:1 | Bb4:.5 Bb4:.5 Bb4:.5 R:.5 | R:2 | Eb4:.5 F4:.5 G4:.5 Bb4:.5 | G4:.5 R:1.5
+43 | C6:.5 D6:.5 Bb5:.5 R:.5 | A4:.5 A4:.5 F4:.5 R:.5 | Eb4:.5 Eb4:.5 D4:.5 R:.5 | R:2 | F4:.5 F4:.5 Bb3:.5 R:.5 | R:1.5 F3:.1667 G3:.1667 A3:.1666
+44 | Bb4:.5 R:.5 Eb5:.5 R:.25 D5:.25 | F4:.5 R:.5 Bb4:.5 R:.25 A4:.25 | R:2 | R:2 | D4:.25 D4:.25 C4:.25 Bb3:.25 G4:.25 G4:.25 Gb4:.25 F4:.25 | Bb3:.5 R:.5 Bb3:.5 R:.25 Bb3:.25
+45 | C5:.5 G5:.5 F5:.5 Bb4:.5 | G4:.5 A4:.5 Bb4:.5 F4:.5 | R:1.5 Bb3:.5 | R:.5 C5:.5 D5:.5 R:.5 | E4:.25 E4:.25 Eb4:.25 Eb4:.25 D4:.25 D4:.25 C#4:.25 D4:.25 | Bb3:.5 Bb3:.5 Bb3:.5 Ab3:.5
+46 | Eb5>:.5 D5:.5 C5:.5 Bb4:.5 | Eb4>:.5 Bb4:.5 G4:.5 G4:.5 | Bb4>:1 Eb4:.5 Eb4:.5 | R:2 | Eb4:.25 Eb4:.25 E4:.25 F4:.25 G4:.25 G4:.25 F#4:.25 G4:.25 | G3>:.5 Bb3:.5 R:1
+47 | D5>:1 C5:.5 R:.5 | G4>:1 A4:.5 R:.5 | E4>:1 F4:.5 R:.5 | R:2 | G4:.25 G4:.25 F#4:.25 G4:.25 A4:.25 A4:.25 G#4:.25 A4:.25 | E4>:1 F4:.5 R:.5
+48 | Bb4:.5 R:.5 Eb5:.5 R:.25 D5:.25 | F4:.5 R:.5 Bb4:.5 R:.25 A4:.25 | R:2 | R:2 | D4:.25 D4:.25 C4:.25 Bb3:.25 G4:.25 G4:.25 Gb4:.25 F4:.25 | Bb3:.5 R:.5 Bb3:.5 R:.25 Bb3:.25
+49 | C5:.5 G5:.5 F5:.5 Bb5>:.5 | G4:.5 A4:.5 Bb4:.5 F5>:.5 | E4:.5 Eb4:.5 D4:.5 Bb4>:.5 | R:.5 C5:.5 D5:.5 R:.5 | E4:.25 E4:.25 Eb4:.25 Eb4:.25 D4:.25 D4:.25 C#4:.25 D4:.25 | Bb3:.5 Bb3:.5 Bb3:.5 F4>:.5
+50 | G5:.5 F5:.5 Eb5:.5 D5:.5 | Eb5:.5 D5:.5 R:1 | Bb4:.5 Bb4:.5 Bb4:.5 R:.5 | R:2 | Eb4:.25 Eb4:.25 F4:.25 F4:.25 G4:.25 G4:.25 Bb4:.25 Bb4:.25 | G4:.5 R:1.5
+51 | C5:.5 D5:.5 Bb4:.5 R:.5 | A4:.5 A4:.5 F4:.5 R:.5 | Eb4:.5 Eb4:.5 D4:.5 R:.5 | R:2 | F4:.25 F4:.25 G4:.25 F4:.25 Bb3:.5 R:.5 | Eb4:.5 Eb4:.5 D4:.5 R:.5
+52 | C5:.5 G5:.5 F5:.5 Bb5>:.5 | G4:.5 A4:.5 Bb4:.5 F5>:.5 | E4:.5 Eb4:.5 D4:.5 Bb4>:.5 | R:.5 C5:.5 D5:.5 R:.5 | E4:.25 E4:.25 Eb4:.25 Eb4:.25 D4:.25 D4:.25 C#4:.25 D4:.25 | Bb3:.5 Bb3:.5 Bb3:.5 F4>:.5
+53 | G5:.5 F5:.5 Eb5:.5 D5:.5 | Eb5:.5 D5:.5 R:1 | Bb4:.5 Bb4:.5 Bb4:.5 R:.5 | R:2 | Eb4:.25 Eb4:.25 F4:.25 F4:.25 G4:.25 G4:.25 Bb4:.25 Bb4:.25 | G4:.5 R:1.5
+54 | C5:.5 D5:.5 Bb4:.5 R:.5 | A4:.5 A4:.5 F4:.5 R:.5 | Eb4:.5 Eb4:.5 D4:.5 R:.5 | R:2 | F4:.25 F4:.25 G4:.25 F4:.25 Bb3:.5 R:.5 | Eb4:.5 Eb4:.5 D4:.5 R:.5
+55 | C5:.25 D5:.25 D5:.25 D5:.25 Bb4:.25 D5:.25 F5:.25 Bb5:.25 | R:2 | C5:.5 R:.5 Bb4:.5 R:.5 | A4:.5 R:.5 G4:.5 R:.5 | D4:.5 R:.5 D4:.5 R:.5 | F#3:.5 R:.5 G3:.5 R:.5
+56 | Bb5:.25 E5:.25 F#5:.25 A5:.25 A5:.25 D5:.25 A5:.25 G5:.25 | R:2 | D5:.5 R:.5 D5:.5 R:.5 | F#4:.5 R:.5 F4:.75 G4:.25 | D4:.5 R:.5 D4:.5 R:.5 | C4:.5 R:.5 B3:.5 R:.5
+57 | F5:.25 C5:.25 F5:.25 Eb5:.25 Eb5:.25 Bb4:.25 Eb5:.25 D5:.25 | R:2 | C5:.5 R:1.5 | Ab4:.75 A4:.25 Bb4:.5 R:.5 | G4:.5 R:.5 G4:.5 R:.5 | C4:.5 R:.5 D4:.5 R:.5
+58 | Bb4:.25 D5:.25 A4:.25 D5:.25 A4:.25 G4:.25 R:.5 | R:1.5 D4:.25 D4:.25 | R:2 | C5:1 Bb4:.5 R:.5 | F#4:1 D4:.5 R:.5 | D4:1 G3:.5 R:.5
+59 | C4:.25 D4:.25 D4:.25 D4:.25 C4:.25 D4:.25 F4:.25 A4:.25 | R:2 | Bb4:.5 R:.5 A4:.5 R:.5 | G4:.5 R:.5 F4:.5 R:.5 | R:2 | E3:.5 R:.5 F3:.5 R:.5
+60 | A4:.25 D4:.25 E4:.25 G4:.25 G4:.25 C4:.25 G4:.25 F4:.25 | R:2 | C5:.5 R:.5 C5:.75 C#5:.25 | C4:.5 R:.5 C4:.5 R:.5 | R:2 | Bb3:.5 R:.5 A3:.5 R:.5
+61 | E4:.25 Bb3:.25 Eb4:.25 D4:.25 D4:.25 A3:.25 D4:.25 C4:.25 | R:2 | D5:.75 F5:.25 A4:.5 R:.5 | Bb4:.5 R:1.5 | F4:.5 R:.5 F4:.5 R:.5 | Bb3:.5 R:.5 C4:.5 R:.5
+62 | C4:.25 D4:.25 Bb3:.25 C4:.25 A3:.5 R:.5 | R:1.5 F5:.1667 F5:.1667 F5:.1666 | C5:.5 R:.5 C5:.5 R:.5 | G4:.5 R:.5 C4:.5 R:.5 | E4:.5 R:.5 F4:.5 R:.5 | C4:.5 R:.5 F3:.5 R:.5
+63 | Eb5:1 C5:.3333 Bb4:.3333 A4:.3334 | R:1.75 F6:.0833 F6:.0833 F6:.0834 | Bb4:1 A4:.5 R:.5 | Bb3:1 C4:.5 R:.5 | Eb4:1 F4:.5 R:.5 | Gb3:1 F3:.5 R:.5
+64 | F6:.1 Eb6:.1 D6:.1 C6:.1 Bb5:.1 A5:.5 R:.5 F5:.1667 F5:.1667 F5:.1666 | F5:.1 Eb5:.1 D5:.1 C5:.1 Bb4:.1 A4:.5 R:.5 R:.5 | Bb5:1 A5:.5 R:.5 | Bb4:1 C5:.5 R:.5 | Eb5:1 F5:.5 R:.5 | G4:1 F4:.5 R:.5
+65 | Eb5:1 C5:.3333 Bb4:.3333 A4:.3334 | R:1.75 F6:.0833 F6:.0833 F6:.0834 | Bb4:1 A4:.5 R:.5 | Bb3:1 C4:.5 R:.5 | Eb4:1 F4:.5 R:.5 | Gb3:1 F3:.5 R:.5
+66 | F6:.1 Eb6:.1 D6:.1 C6:.1 Bb5:.1 A5:.5 R:.5 F5:.1667 F5:.1667 F5:.1666 | F5:.1 Eb5:.1 D5:.1 C5:.1 Bb4:.1 A4:.5 R:.5 R:.5 | Bb5:1 A5:.5 R:.5 | Bb4:1 C5:.5 R:.5 | Eb5:1 F5:.5 R:.5 | G4:1 F4:.5 R:.5
+67 | C5:.25 F5:.25 F5:.25 F5:.25 D5:.25 G5:.25 G5:.25 G5:.25 | C5:1 D5:1 | A4:1 D5:1 | F4:1 Gb4:1 | R:2 | G4:1 F#4:1
+68 | D5:.25 G5:.25 G5:.25 G5:.25 E5:.25 A5:.25 A5:.25 A5:.25 | D5:1 E5:1 | B4:1 C5:1 | G4:1 Ab4:1 | R:2 | E4:1 D4:1
+69 | E5:.25 Bb5:.25 Bb5:.25 Bb5:.25 F5:.25 C6:.25 C6:.25 C6:.25 | E5:.5 F5:.5 F5:.5 G5:.5 | C#5:.5 D5:.5 D#5:.5 E5:.5 | A4:.5 Bb4:.5 B4:.5 C5:.5 | F4:.5 E4:.5 R:1 | R:1 A4:.5 G4:.5
+70 | Ab5:.5 A5:.5 Bb5:.5 C6:.5 | R:2 | F5:.5 F#5:.5 G5:.5 A5:.5 | C#5:.5 D5:.5 Eb5:.5 F5:.5 | C5:.5 Bb4:.5 R:1 | R:2
