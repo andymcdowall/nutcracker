@@ -29,5 +29,10 @@ const TUNE_LOOK = {
   envFire: 0xb05a20,    //   and the fire itself
   envMap: .6,           // how strongly materials reflect it
   flicker: true,        // warm point lights flicker like candles and fire
+  halo: .16,            // a soft glow round each warm light, this much of the light's reach across
+  haloMax: 9,           //   and never wider than this
+  haloAlpha: .32,       //   at this strength
+  grain: true,          // a faint brush and wood grain on untextured painted surfaces
+  grade: 'sepia(.12) saturate(1.18) contrast(1.06)', // a warm colour grade over the whole picture ('' for none)
   flickAmt: .06
 };

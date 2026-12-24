@@ -18,9 +18,9 @@ Object.assign(sfx, { drum() { [0, .12, .24, .48].forEach(d => noise(.1, .35, 120
 const TYPES = LEVEL.types;
 const furMats = {}, pinkM = M(0xe99aac), eyeM = B(0xff2230), steelM = M(0xc8ccd6, { metalness: .7, roughness: .3 }), goldM = M(0xe8b84a, { metalness: .6, roughness: .35 }), capeM = M(0x5a1a7a), shakoM = M(0x1d2a5a);
 const G = {
-  body: new THREE.IcosahedronGeometry(.6, 0), head: new THREE.ConeGeometry(.38, .85, 6), ear: new THREE.CylinderGeometry(.26, .26, .06, 8),
-  eye: new THREE.SphereGeometry(.065, 5, 4), nose: new THREE.SphereGeometry(.09, 5, 4), tail: new THREE.CylinderGeometry(.025, .05, 1.3, 4),
-  foot: new THREE.SphereGeometry(.12, 5, 4), sword: new THREE.BoxGeometry(.04, .05, .7), crown: new THREE.CylinderGeometry(.24, .2, .22, 6, 1, true)
+  body: LOOK.ratBody(), head: LOOK.snout(.38, .85), ear: new THREE.CylinderGeometry(.26, .26, .06, 28),
+  eye: new THREE.SphereGeometry(.065, 16, 12), nose: new THREE.SphereGeometry(.09, 16, 12), tail: new THREE.CylinderGeometry(.025, .05, 1.3, 10),
+  foot: new THREE.SphereGeometry(.12, 16, 12), sword: LOOK.needle(.7), crown: new THREE.CylinderGeometry(.24, .2, .22, 24, 1, true)
 };
 G.head.rotateX(Math.PI / 2);
 function mouseHead(g, x, y, z, fur, crown) {

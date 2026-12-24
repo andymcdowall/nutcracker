@@ -491,13 +491,13 @@ function RG(type) {
   if (ratGeo[type]) return ratGeo[type];
   if ((TYPES[type].grunt || TYPES[type].brute || TYPES[type].shooter || TYPES[type].bomber) && !TYPES[type].archer) return ratGeo[type] = gruntGeo(TYPES[type]); // engine/bodies.js, merged so the horde stays cheap to draw
   const T = TYPES[type], fur = T.col, pink = 0xc98a98, tooth = 0xf3ead6;
-  const ico = new THREE.IcosahedronGeometry(.6, 0), rbody = new THREE.IcosahedronGeometry(.6, 1), cone = new THREE.ConeGeometry(.34, .95, 6), ear = new THREE.CylinderGeometry(.19, .19, .05, 7), sph = new THREE.SphereGeometry(.08, 5, 4), toothG = new THREE.BoxGeometry(.05, .09, .03);
+  const ico = LOOK.ratBody(), rbody = LOOK.ratBody(), cone = LOOK.snout(.34, .95), ear = new THREE.CylinderGeometry(.19, .19, .05, 28), sph = new THREE.SphereGeometry(.08, 16, 12), toothG = new THREE.BoxGeometry(.05, .09, .03);
   const b = new MB().add(rbody, fur, 0, .62, -.08, 0, 0, 0, .92, .8, 1.5) /* one rounded body, hips and all, so the rump never reads as a pack */
     .add(cone, fur, 0, .86, 1.04, Math.PI / 2).add(sph, pink, 0, .86, 1.52).add(toothG, tooth, -.03, .74, 1.36).add(toothG, tooth, .03, .74, 1.36);
   [-1, 1].forEach(s => { b.add(ear, fur, s * .23, 1.16, .74, Math.PI / 2); b.add(ear, pink, s * .23, 1.16, .775, Math.PI / 2, 0, 0, .62, 1, .62); });
   if (T.gun) {
     b.add(new THREE.CylinderGeometry(.06, .11, 1.1, 7), 0x3a3f4a, .4, 1.0, .65, Math.PI / 2 - .12).add(new THREE.BoxGeometry(.12, .14, .45), 0x6a3a1a, .4, .93, -.05).add(new THREE.TorusGeometry(.11, .03, 5, 8), 0xc9a040, .4, 1.07, 1.2);
-    b.add(new THREE.CylinderGeometry(.17, .21, .22, 8), 0x5a5f6a, 0, 1.24, .8).add(new THREE.CylinderGeometry(.26, .26, .03, 8), 0x5a5f6a, 0, 1.14, .8);
+    b.add(new THREE.CylinderGeometry(.17, .21, .22, 8), 0x5a5f6a, 0, 1.24, .8).add(new THREE.CylinderGeometry(.26, .26, .03, 28), 0x5a5f6a, 0, 1.14, .8);
   }
   if (T.collar) { b.add(new THREE.TorusGeometry(.36, .07, 5, 12), 0x5a1a2a, 0, .9, .45, 1.1); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; b.add(new THREE.ConeGeometry(.05, .18, 4), 0xc8ccd6, Math.cos(a) * .4, .95 + Math.sin(a) * .17, .45 + Math.sin(a) * .3); } }
   if (T.cav) { // a rat rider with a lance, on a mouse; rider and mount both wear the runner colour
@@ -517,8 +517,8 @@ function RG(type) {
   return ratGeo[type] = {
     body: b.build(), eyes, xs: xs.build(),
     tongue: new MB().add(new THREE.BoxGeometry(.12, .03, .34), 0xff6f8c, .08, .72, 1.5).build(),
-    foot: new MB().add(new THREE.CylinderGeometry(.05, .05, .28, 4), fur, 0, -.05, 0).add(new THREE.SphereGeometry(.12, 5, 4), pink, 0, -.17, 0).build(),
-    tail: new MB().add(new THREE.CylinderGeometry(.02, .05, 1.7, 4), pink, 0, .85, 0).build()
+    foot: new MB().add(new THREE.CylinderGeometry(.05, .05, .28, 10), fur, 0, -.05, 0).add(new THREE.SphereGeometry(.12, 16, 12), pink, 0, -.17, 0).build(),
+    tail: new MB().add(new THREE.CylinderGeometry(.02, .05, 1.7, 10), pink, 0, .85, 0).build()
   };
 }
 const eyeM = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });

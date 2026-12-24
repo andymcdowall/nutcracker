@@ -21,23 +21,24 @@ const cgroup = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g
 
 /* a person: S gives the build (in a figure 100 tall) and the clothes */
 function castPerson(S) {
+  const cloth = c => cmat(c, { map: LOOK.tex.weave, roughness: .85 }); // woven cloth for everything worn
   const g = new THREE.Group(), body = cgroup(g), f = { g, body, S };
   // legs: hip -> knee -> ankle, shoes pointing forward
   for (const s of [-1, 1]) {
-    const hip = cgroup(body, s * S.hw, S.hipY, 0); hip.add(new THREE.Mesh(ctube(S.lr, S.lr * .82, S.l1), cmat(S.thigh)));
-    const knee = cgroup(hip, 0, -S.l1, 0); knee.add(new THREE.Mesh(ctube(S.lr * .82, S.lr * .66, S.l2), cmat(S.shin)));
+    const hip = cgroup(body, s * S.hw, S.hipY, 0); hip.add(new THREE.Mesh(ctube(S.lr, S.lr * .82, S.l1), cloth(S.thigh)));
+    const knee = cgroup(hip, 0, -S.l1, 0); knee.add(new THREE.Mesh(ctube(S.lr * .82, S.lr * .66, S.l2), cloth(S.shin)));
     const shoe = cpart(csph(1, 10), S.shoe, 0, -S.l2 + 1.2, 2.2, knee, 0, 0, 0, S.lr * .95, S.lr * .6, S.lr * 1.9);
     f[s < 0 ? 'legL' : 'legR'] = hip; f[s < 0 ? 'kneeL' : 'kneeR'] = knee; f[s < 0 ? 'shoeL' : 'shoeR'] = shoe;
   }
   // the torso, turned on a lathe, and whatever is worn over it
-  cpart(clathe(S.torso), S.coat, 0, 0, 0, body, 0, 0, 0, 1, 1, S.depth || .78);
-  if (S.dress) for (const [pts, col, side] of S.dress) { const m = cpart(clathe(pts, 24), col, 0, 0, 0, body, 0, 0, 0, 1, 1, .9); if (side) m.material = cmat(col, { side: THREE.DoubleSide }); }
+  cpart(clathe(S.torso), cloth(S.coat), 0, 0, 0, body, 0, 0, 0, 1, 1, S.depth || .78);
+  if (S.dress) for (const [pts, col, side] of S.dress) { const m = cpart(clathe(pts, 40), cloth(col), 0, 0, 0, body, 0, 0, 0, 1, 1, .9); if (side) m.material = cmat(col, { side: THREE.DoubleSide, map: LOOK.tex.weave, roughness: .85 }); }
   if (S.extra) S.extra(body, f);
   // arms: shoulder -> elbow -> hand
   for (const s of [-1, 1]) {
-    const sh = cgroup(body, s * S.sw, S.shY, 0); sh.add(new THREE.Mesh(ctube(S.ar, S.ar * .85, S.a1), cmat(S.sleeve)));
+    const sh = cgroup(body, s * S.sw, S.shY, 0); sh.add(new THREE.Mesh(ctube(S.ar, S.ar * .85, S.a1), cloth(S.sleeve)));
     cpart(csph(S.ar * 1.25), S.shoulder || S.sleeve, 0, -S.ar * .3, 0, sh);
-    const el = cgroup(sh, 0, -S.a1, 0); el.add(new THREE.Mesh(ctube(S.ar * .85, S.ar * .7, S.a2), cmat(S.fore || S.sleeve)));
+    const el = cgroup(sh, 0, -S.a1, 0); el.add(new THREE.Mesh(ctube(S.ar * .85, S.ar * .7, S.a2), (S.fore ? cmat(S.fore) : cloth(S.sleeve))));
     if (S.cuff) cpart(new THREE.TorusGeometry(S.ar * .78, S.ar * .3, 6, 12), S.cuff, 0, -S.a2 + S.ar * .3, 0, el, Math.PI / 2);
     const hand = cpart(csph(S.ar * .95), S.hand || S.skin, 0, -S.a2 - S.ar * .5, 0, el, 0, 0, 0, .85, 1.1, .85);
     f[s < 0 ? 'armL' : 'armR'] = sh; f[s < 0 ? 'elbowL' : 'elbowR'] = el; f[s < 0 ? 'handL' : 'handR'] = hand;

@@ -68,6 +68,8 @@ function gruntMats(k, fur) {
   return _gruntMats[key] = { fur: M(fur, { roughness: 1, envMapIntensity: .3 }), pink: M(c.pink, { roughness: .55 }), tail: M(c.pink, { roughness: .5, map: LOOK.tex.scales }), tooth: M(c.tooth || 0xf3ead6, { roughness: .4 }),
     eye: B(c.eye, { fog: false }), x: B(c.x), tongue: M(c.tongue, { roughness: .5 }), brow: M(0x1c1012, { roughness: .8 }) };
 }
+const _thimbleGeo = { cup: new THREE.CylinderGeometry(.17, .2, .22, 28), rim: new THREE.TorusGeometry(.2, .018, 8, 28) };
+const _thimbleMat = M(0xd8a64e, { metalness: .9, roughness: .35, map: LOOK.tex.dimple, bumpMap: LOOK.tex.dimple, bumpScale: .02, envMapIntensity: 1.3 });
 function buildGrunt(T, o = {}) {
   const k = gruntBody(T), D = GRUNT_BODY[k], mats = Object.assign({}, gruntMats(k, T.col), o.eyeM ? { eye: o.eyeM } : {});
   const put = (parent, p) => {
@@ -85,6 +87,11 @@ function buildGrunt(T, o = {}) {
   const eyes = D.eyes.map(p => put(head, p));
   const xs = D.xs.map(([x, y, z, ry]) => { const xg = new THREE.Group(); xg.position.set(x, y, z); xg.rotation.y = ry; xg.visible = false; head.add(xg); [.785, -.785].forEach(a => put(xg, ['xbar', 'x', 0, 0, 0, 0, 0, a])); return xg; });
   const tongue = put(head, D.tongue); tongue.visible = false;
+  if (!o.bare) eyes.forEach(e => { const gl = glowSprite(mats.eye.color.getHex(), .38, .7); gl.position.z = .03; e.add(gl); }); // eyes that glow in the dark
+  if (o.helmet) { // a brass thimble for a helmet, worn at an angle, as the concept art has it
+    const h = new THREE.Group(); h.position.set(0, k === 'mouse' ? .3 : .28, .12); h.rotation.set(-.15, 0, .18); head.add(h);
+    mesh(_thimbleGeo.cup, _thimbleMat, 0, .1, 0, h); mesh(_thimbleGeo.rim, _thimbleMat, 0, 0, 0, h).rotation.x = Math.PI / 2;
+  }
   g.scale.setScalar(T.s); LOOK.cast(g);
   return { g, body, head, feet, tail, eyes, xs, tongue, bits: { eyes, xeyes: xs, tongue, feet } };
 }
@@ -141,7 +148,7 @@ function buildBrute(T, o = {}) {
 }
 /* any of the shared enemies (tuning/foes.js), whichever it is */
 const isShared = T => !!(T && (T.grunt || T.miner || T.brute || T.shooter || T.bomber));
-const buildShared = (T, o) => (T.miner ? buildMiner : T.brute ? buildBrute : T.shooter ? buildShooter : T.bomber ? buildBomber : buildGrunt)(T, o);
+const buildShared = (T, o = {}) => T.miner ? buildMiner(T, o) : T.brute ? buildBrute(T, Object.assign({ helmet: true }, o)) : T.shooter ? buildShooter(T, o) : T.bomber ? buildBomber(T, o) : buildGrunt(T, Object.assign({ helmet: true }, o));
 /* the musket mouse: shako and a carbine like yours (steel barrel, wooden stock, brass bands), held at the hip */
 const MUZZLE_Z = .78;
 const _shooterMats = { shako: M(0x1d2a5a, { roughness: .4 }), peak: M(0x10162e), plume: M(0xd4213a), gold: M(0xe8b84a, { metalness: .6, roughness: .35 }), yellow: M(0xffd60a, { roughness: .6 }),

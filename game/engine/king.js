@@ -69,7 +69,7 @@ function kingModel(o = {}) {
   const G = kingGeos(), C = THREE;
   const mats = {
     fur: M(o.fur != null ? o.fur : 0x3a3038, { roughness: 1, envMapIntensity: .3 }), belly: M(o.belly != null ? o.belly : 0x6a5a62, { roughness: 1, envMapIntensity: .3 }), pink: M(0xc98a98, { roughness: .55 }), erm: M(0xffffff, { map: LOOK.tex.ermine, roughness: .9 }),
-    tail: M(0xc98a98, { roughness: .5, map: LOOK.tex.scales }), brow: M(0x140a0c),
+    tail: M(0xc98a98, { roughness: .5, map: LOOK.tex.scales }), brow: M(0x140a0c), robe: M(0xffffff, { map: LOOK.tex.fleur, roughness: .75, side: C.DoubleSide }),
     cape: M(o.cape != null ? o.cape : 0x5a1a6a, { side: C.DoubleSide, emissive: o.capeGlow || 0, map: LOOK.tex.weave, roughness: .8 }), lining: M(0xb0203a),
     gold: M(0xe8b84a, { metalness: .85, roughness: .3, side: C.DoubleSide, emissive: 0x1a1000, envMapIntensity: 1.4 }), steel: M(0xe6ecf6, { metalness: .7, roughness: .25, emissive: 0x15161a, side: C.DoubleSide, envMapIntensity: 1.6 }),
     gem: M(0xd4213a, { emissive: 0x500010, roughness: .1, metalness: .2 }), tooth: M(0xf3ead6, { roughness: .4 }), eye: o.eye || B(0xff2020, { fog: false }), x: B(0xf4f4f4), tongue: M(0xff6f8c), grip: M(0x3a1a12), stump: M(0x8a1a2a)
@@ -80,6 +80,11 @@ function kingModel(o = {}) {
   K.legs = [-1, 1].map(s => { const l = new C.Group(); l.position.set(s * .75, 2.0, 0); rig.add(l); LOOK.fur(mesh(new C.CylinderGeometry(.45, .38, 2.0, 18), mats.fur, 0, -1.0, 0, l), undefined, 14, .1); const f = mesh(new C.SphereGeometry(.5, 18, 12), mats.pink, 0, -2.0, .35, l); f.scale.set(1, .5, 1.8); return l; });
   LOOK.fur(mesh(new C.SphereGeometry(1, 32, 24), mats.fur, 0, 3.4, 0, rig), undefined, 30, .08).scale.set(1.5, 2.0, 1.2);
   LOOK.fur(mesh(new C.SphereGeometry(1, 32, 24), mats.belly, 0, 3.2, .7, rig), undefined, 30, .06).scale.set(1.05, 1.45, .6);
+  // the royal robe from the concept art: purple velvet with gold fleurs over the body, open at the front to show the fur belly, a gold hem and gold edges
+  const robeG = new C.LatheGeometry([[1.62, 1.55], [1.66, 1.75], [1.68, 2.6], [1.62, 3.6], [1.48, 4.4], [1.25, 4.9], [.95, 5.12]].map(([a, b]) => new C.Vector2(a, b)), 40, .5, Math.PI * 2 - 1); robeG.scale(1, 1, .9);
+  K.robe = mesh(robeG, mats.robe, 0, 0, -.06, rig); K.robe.rotation.y = 0;
+  const hem = mesh(new C.TorusGeometry(1.64, .07, 8, 48, Math.PI * 2 - 1), mats.gold, 0, 1.58, -.06, rig); hem.rotation.set(Math.PI / 2, 0, Math.PI / 2 + .5); hem.scale.set(1, .9, 1);
+  for (const s of [-1, 1]) { const a = s < 0 ? .5 : -.5, edge = LOOK.tube([[1.64, 1.58], [1.68, 2.6], [1.62, 3.6], [1.48, 4.4], [1.25, 4.9], [.95, 5.12]].map(([r, y]) => [Math.sin(a) * r, y, Math.cos(a) * r * .9]), .06, .05, 30, 8); mesh(edge, mats.gold, 0, 0, -.06, rig); }
   mesh(new C.TorusGeometry(1.5, .1, 8, 40, 2.2), mats.gold, 0, 3.6, .2, rig).rotation.set(1.25, 0, -1.1 + Math.PI); // a gold chain across the chest
   const col = mesh(new C.TorusGeometry(1.2, .3, 14, 40), mats.erm, 0, 5.0, -.05, rig); col.rotation.x = Math.PI / 2;
   [-1, 1].forEach(s => mesh(new C.SphereGeometry(.2, 14, 10), mats.gold, s * 1.25, 4.95, -.9, rig)); // the cape's clasps
