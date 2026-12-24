@@ -9,3 +9,25 @@ const TUNE_RENDER = {
   pixelRatioPhone: 1.4, // and on a phone
   vmFov: 60             // the gun-in-hand camera
 };
+
+/* Tuning: the candlelit toybox look (engine/look.js). A mission can override any of these in LEVEL.look. */
+const TUNE_LOOK = {
+  exposure: .8,         // film-style colour: brighter or darker overall
+  fill: .7,             // the missions' flat sky-and-ground fill light, scaled down
+  warmBoost: 1.35,      // and their warm candle, lamp and fire lights, scaled up
+  vignette: .7,         // how dark the edges of the screen get (0 for none)
+  shadows: true,        // soft shadows from the main light, on a computer
+  shadowsPhone: false,  // and on a phone (costly)
+  shadowSize: 2048,     // shadow map size
+  shadowRange: 40,      // how far around you shadows reach
+  castMax: 30,          // things bigger than this (floors, walls) only receive shadows
+  fur: 10,              // fur shells on rats and mice on a computer
+  furPhone: 0,          // and on a phone
+  envBase: 0x1a1214,    // the little room that lacquer and gold reflect: its walls,
+  envWarm: 0x8a5a38,    //   a warm firelit wall,
+  envCool: 0x3a4a6a,    //   a cool moonlit window,
+  envFire: 0xb05a20,    //   and the fire itself
+  envMap: .6,           // how strongly materials reflect it
+  flicker: true,        // warm point lights flicker like candles and fire
+  flickAmt: .06
+};

@@ -8,13 +8,15 @@
    Limbs hang straight down at rotation 0; rotation.x < 0 swings an arm or leg forward. pose(f, {..}) sets several at once. */
 const CAST_TOY = 1.75 / 62; // Clara shrunk to the toys' size: as tall as a toy soldier's shoulder
 const _castMats = {};
-const cmat = (c, o) => { const k = c + (o ? JSON.stringify(o) : ''); return _castMats[k] || (_castMats[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .62, metalness: 0 }, o || {}))); };
+const cmat = (c, o) => { const k = c + (o ? JSON.stringify(o) : ''); return _castMats[k] || (_castMats[k] = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .62, metalness: 0, envMapIntensity: .5 }, o || {}))); };
+// lacquered paint over carved wood, for the toys (a clear coat that catches the candlelight)
+const clacq = c => _castMats['lq' + c] || (_castMats['lq' + c] = new THREE.MeshPhysicalMaterial({ color: c, roughness: .45, clearcoat: 1, clearcoatRoughness: .08, map: LOOK.tex.grain, envMapIntensity: .5 }));
 function cpart(geo, col, x, y, z, parent, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
   const m = new THREE.Mesh(geo, typeof col === 'number' ? cmat(col) : col); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); parent.add(m); return m;
 }
-const clathe = (pts, seg = 16) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
-const csph = (r, seg = 12) => new THREE.SphereGeometry(r, seg, Math.ceil(seg * .75));
-const ctube = (r0, r1, len, seg = 10) => { const g = new THREE.CylinderGeometry(r1, r0, len, seg); g.translate(0, -len / 2, 0); return g; }; // hangs down from its joint
+const clathe = (pts, seg = 32) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+const csph = (r, seg = 24) => new THREE.SphereGeometry(r, seg, Math.ceil(seg * .75));
+const ctube = (r0, r1, len, seg = 18) => { const g = new THREE.CylinderGeometry(r1, r0, len, seg); g.translate(0, -len / 2, 0); return g; }; // hangs down from its joint
 const cgroup = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
 
 /* a person: S gives the build (in a figure 100 tall) and the clothes */
@@ -45,7 +47,10 @@ function castPerson(S) {
   const head = cgroup(body, 0, S.headY, 0); f.head = head;
   cpart(csph(S.hr, 16), S.skin, 0, 0, 0, head, 0, 0, 0, .92, 1.04, .96);
   for (const s of [-1, 1]) {
-    cpart(csph(S.hr * .09, 8), 0x1a1410, s * S.hr * .34, S.hr * .08, S.hr * .86, head);
+    cpart(csph(S.hr * .13, 16), 0xfbf6ee, s * S.hr * .34, S.hr * .08, S.hr * .8, head, 0, 0, 0, 1, 1.1, .6);
+    cpart(csph(S.hr * .085, 14), S.iris || 0x5a3a22, s * S.hr * .34, S.hr * .07, S.hr * .865, head, 0, 0, 0, 1, 1, .5);
+    cpart(csph(S.hr * .045, 10), 0x0e0a08, s * S.hr * .34, S.hr * .07, S.hr * .9, head, 0, 0, 0, 1, 1, .5);
+    cpart(csph(S.hr * .022, 8), 0xffffff, s * S.hr * .34 - S.hr * .025, S.hr * .1, S.hr * .915, head);
     cpart(csph(S.hr * .14, 8), 0xe8a0a0, s * S.hr * .5, -S.hr * .25, S.hr * .74, head, 0, 0, 0, 1, .7, .4); // rosy cheeks
     cpart(new THREE.BoxGeometry(S.hr * .24, S.hr * .05, S.hr * .05), S.brow || S.hair, s * S.hr * .34, S.hr * .27, S.hr * .88, head, 0, 0, -s * .12);
   }
@@ -138,26 +143,26 @@ function castDrosselmeyer() {
 const NUT_H = 2.4;
 function castNutcracker() {
   const g = new THREE.Group(), body = cgroup(g), f = { g, body };
-  const RED = 0xb3122e, GOLD = cmat(0xe8b84a, { metalness: .6, roughness: .32 }), WHITE = 0xf3ead6, BLACK = 0x141018, SKIN = 0xf3d3b0;
+  const RED = clacq(0xa8102a), GOLD = cmat(0xe8b84a, { metalness: .85, roughness: .28, envMapIntensity: 1.3 }), WHITE = clacq(0xf3ead6), BLACK = clacq(0x141018), SKIN = clacq(0xf3d3b0);
   for (const s of [-1, 1]) { // legs: white trousers into tall black boots
-    const hip = cgroup(body, s * 5.4, 44, 0); hip.add(new THREE.Mesh(ctube(4.6, 4.3, 22), cmat(WHITE)));
-    const knee = cgroup(hip, 0, -22, 0); knee.add(new THREE.Mesh(ctube(4.6, 4.8, 19), cmat(BLACK, { roughness: .3 })));
-    cpart(new THREE.BoxGeometry(9.4, 4.4, 14), cmat(BLACK, { roughness: .3 }), 0, -19 + 2.2, 2.4, knee);
+    const hip = cgroup(body, s * 5.4, 44, 0); hip.add(new THREE.Mesh(ctube(4.6, 4.3, 22), WHITE));
+    const knee = cgroup(hip, 0, -22, 0); knee.add(new THREE.Mesh(ctube(4.6, 4.8, 19), BLACK));
+    cpart(new THREE.BoxGeometry(9.4, 4.4, 14), BLACK, 0, -19 + 2.2, 2.4, knee);
     cpart(new THREE.TorusGeometry(4.7, .7, 6, 14), GOLD, 0, -1.4, 0, knee, Math.PI / 2);
     f[s < 0 ? 'legL' : 'legR'] = hip; f[s < 0 ? 'kneeL' : 'kneeR'] = knee;
   }
   cpart(clathe([[0, 40], [11.6, 40], [12, 50], [11.4, 62], [11.8, 68], [10, 71.5], [6, 73], [0, 73.2]]), RED, 0, 0, 0, body, 0, 0, 0, 1, 1, .86); // the coat
-  cpart(clathe([[11.8, 50], [13, 44], [14.2, 36], [14.4, 34.4]], 18), cmat(RED, { side: THREE.DoubleSide }), 0, 0, 0, body, 0, 0, 0, 1, 1, .88); // its skirt
+  cpart(clathe([[11.8, 50], [13, 44], [14.2, 36], [14.4, 34.4]], 18), (RED.side = THREE.DoubleSide, RED), 0, 0, 0, body, 0, 0, 0, 1, 1, .88); // its skirt
   cpart(new THREE.TorusGeometry(14.2, .9, 6, 24), GOLD, 0, 34.6, 0, body, Math.PI / 2, 0, 0, 1, .88, 1); // gold hem
-  cpart(new THREE.TorusGeometry(11.9, 1.6, 6, 24), cmat(BLACK, { roughness: .3 }), 0, 50, 0, body, Math.PI / 2, 0, 0, 1, .86, 1); // black belt
+  cpart(new THREE.TorusGeometry(11.9, 1.6, 6, 24), BLACK, 0, 50, 0, body, Math.PI / 2, 0, 0, 1, .86, 1); // black belt
   cpart(new THREE.BoxGeometry(4.2, 3.6, 1.2), GOLD, 0, 50, 10.6, body); // buckle
   for (const y of [54, 59, 64, 69]) for (const s of [-1, 1]) cpart(csph(.9, 8), GOLD, s * 3, y, 10.2 - (y - 54) * .02, body);
-  cpart(new THREE.BoxGeometry(2.2, 22, .8), cmat(WHITE), 0, 61, 10.2, body); // white front panel
+  cpart(new THREE.BoxGeometry(2.2, 22, .8), WHITE, 0, 61, 10.2, body); // white front panel
   for (const s of [-1, 1]) { // arms: red sleeves, gold cuffs, white gloves, gold epaulettes with fringe
-    const sh = cgroup(body, s * 13, 68, 0); sh.add(new THREE.Mesh(ctube(4, 3.7, 15), cmat(RED)));
+    const sh = cgroup(body, s * 13, 68, 0); sh.add(new THREE.Mesh(ctube(4, 3.7, 15), RED));
     cpart(csph(5.4, 12), GOLD, 0, 2, 0, sh, 0, 0, 0, 1.1, .5, 1);
     for (let k = 0; k < 7; k++) cpart(new THREE.CylinderGeometry(.5, .5, 3, 4), GOLD, Math.cos(k) * 4.6, -.6, Math.sin(k) * 4.6, sh);
-    const el = cgroup(sh, 0, -15, 0); el.add(new THREE.Mesh(ctube(3.7, 3.4, 12), cmat(RED)));
+    const el = cgroup(sh, 0, -15, 0); el.add(new THREE.Mesh(ctube(3.7, 3.4, 12), RED));
     cpart(new THREE.CylinderGeometry(4, 4, 2.6, 12), GOLD, 0, -11, 0, el);
     const hand = cpart(csph(3.6, 10), WHITE, 0, -15.2, 0, el, 0, 0, 0, .9, 1.1, 1);
     f[s < 0 ? 'armL' : 'armR'] = sh; f[s < 0 ? 'elbowL' : 'elbowR'] = el; f[s < 0 ? 'handL' : 'handR'] = hand;
@@ -167,7 +172,7 @@ function castNutcracker() {
   const nut = cgroup(head); f.nutHead = nut;
   cpart(new THREE.CylinderGeometry(10.4, 10.8, 20, 16), SKIN, 0, 11, 0, nut);
   for (const s of [-1, 1]) {
-    cpart(csph(2.3, 10), WHITE, s * 4, 14, 9.6, nut, 0, 0, 0, 1, 1.1, .5); cpart(csph(1.3, 8), BLACK, s * 4, 14, 10.5, nut);
+    cpart(csph(2.4, 16), 0xfffaf0, s * 4, 14, 9.6, nut, 0, 0, 0, 1.15, 1, .5); cpart(csph(1.4, 14), 0x2c5fb6, s * 3.8, 13.9, 10.4, nut, 0, 0, 0, 1, 1, .4); cpart(csph(.75, 10), 0x0d0b12, s * 3.8, 13.9, 10.8, nut, 0, 0, 0, 1, 1, .4); cpart(csph(.35, 8), 0xffffff, s * 3.8 - .5, 14.5, 10.95, nut);
     cpart(new THREE.BoxGeometry(5, 1.3, 1), BLACK, s * 4, 17.6, 10.2, nut, 0, 0, s * -.25);
     cpart(csph(2, 8), 0xe07a7a, s * 6.4, 9.4, 9.4, nut, 0, 0, 0, 1, .7, .3);
     cpart(csph(4.4, 10), WHITE, s * 9.6, 13, -2, nut, 0, 0, 0, .7, 1.4, 1.2); // white hair at the sides
@@ -180,7 +185,7 @@ function castNutcracker() {
   cpart(new THREE.BoxGeometry(13.6, 5, 17), SKIN, 0, -2.6, 7.8, jaw);
   for (let k = 0; k < 5; k++) cpart(new THREE.BoxGeometry(1.8, 1.4, .6), WHITE, -4.4 + k * 2.2, -.6, 16.4, jaw);
   cpart(clathe([[0, -12], [3, -10], [6, -5], [7, 0], [0, 0.1]], 12), WHITE, 0, -4.2, 11, jaw, 0, 0, 0, 1, 1, .45); // the beard
-  const lever = cpart(new THREE.BoxGeometry(5, 3, 14), cmat(RED), 0, -1.4, -6, jaw); void lever; // the lever, down his back
+  const lever = cpart(new THREE.BoxGeometry(5, 3, 14), RED, 0, -1.4, -6, jaw); void lever; // the lever, down his back
   const band = cgroup(nut); band.visible = false; f.bandage = band; // Clara's handkerchief, tied round the mended jaw
   cpart(new THREE.CylinderGeometry(11.4, 11.6, 3.4, 18, 1, true), cmat(0xfbf8f2, { side: THREE.DoubleSide }), 0, 3.2, 0, band, .12);
   for (const s of [-1, 1]) cpart(csph(2, 8), 0xfbf8f2, 11.2, 3.6 + s * 1.2, -2.4, band, 0, 0, s * .6, 1, .6, 1.4); // the knot
@@ -193,11 +198,11 @@ function castNutcracker() {
   cpart(new THREE.TorusGeometry(10.2, .5, 4, 20, Math.PI), GOLD, 0, 1, 1, hat, 0, 0, Math.PI); // chin strap
   // the prince: a young man's face and a gold crown, the same coat
   const pr = cgroup(head); pr.visible = false; f.princeHead = pr;
-  cpart(new THREE.CylinderGeometry(3.2, 3.6, 6, 10), SKIN, 0, 2, 0, pr);
-  cpart(csph(8.2, 16), SKIN, 0, 11, 0, pr, 0, 0, 0, .92, 1.06, .96);
+  cpart(new THREE.CylinderGeometry(3.2, 3.6, 6, 10), 0xf3d3b0, 0, 2, 0, pr);
+  cpart(csph(8.2, 16), 0xf3d3b0, 0, 11, 0, pr, 0, 0, 0, .92, 1.06, .96);
   cpart(csph(8.6, 16), 0x5a3418, 0, 13, -1.4, pr, -.45, 0, 0, .98, .95, 1);
   for (const s of [-1, 1]) { cpart(csph(.8, 8), 0x1a1410, s * 2.8, 12, 7.4, pr); cpart(new THREE.BoxGeometry(2.4, .5, .5), 0x5a3418, s * 2.8, 14, 7.6, pr); }
-  cpart(csph(1, 8), SKIN, 0, 10.6, 8, pr); cpart(new THREE.BoxGeometry(3, .6, .6), 0xb84050, 0, 7.6, 7.4, pr);
+  cpart(csph(1, 8), 0xf3d3b0, 0, 10.6, 8, pr); cpart(new THREE.BoxGeometry(3, .6, .6), 0xb84050, 0, 7.6, 7.4, pr);
   const crown = cgroup(pr, 0, 19.6, 0);
   cpart(new THREE.CylinderGeometry(6.4, 6, 3.2, 16, 1, true), cmat(0xe8b84a, { metalness: .7, roughness: .3, side: THREE.DoubleSide }), 0, 0, 0, crown);
   for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; cpart(new THREE.ConeGeometry(1.1, 3.4, 4), GOLD, Math.sin(a) * 6.2, 3, Math.cos(a) * 6.2, crown); }

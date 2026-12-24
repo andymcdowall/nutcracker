@@ -1,5 +1,5 @@
 /* engine/materials.js: material and mesh helpers used to build every mission's toys and rooms. */
-const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .85, metalness: 0, flatShading: true }, o));
+const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .7, metalness: 0, envMapIntensity: TUNE_LOOK.envMap }, o)); // smooth, with a soft lacquer sheen (engine/look.js)
 const L = (c, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o));
 const B = (c, o = {}) => new THREE.MeshBasicMaterial(Object.assign({ color: c }, o));
 function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; }

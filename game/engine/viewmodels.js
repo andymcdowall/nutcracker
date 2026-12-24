@@ -3,14 +3,15 @@
 const GUNPOS = new THREE.Vector3(.3, -.3, -.55), SABREPOS = new THREE.Vector3(.36, -.38, -.5);
 const VM = {};
 const vmMat = {
-  wood: M(0x6a2a18), steel: M(0x2b2f3a, { metalness: .6, roughness: .35 }), bright: M(0xdfe6f2, { metalness: .8, roughness: .2 }),
-  gold: M(0xe8b84a, { metalness: .7, roughness: .3 }), red: M(0xb3122e, { flatShading: false, roughness: .45 }), cuff: M(0xf3ead6, { flatShading: false })
+  wood: M(0x6a2a18, { roughness: .45, map: LOOK.tex.grain }), steel: M(0x2b2f3a, { metalness: .75, roughness: .3, envMapIntensity: 1.3 }), bright: M(0xdfe6f2, { metalness: .85, roughness: .18, envMapIntensity: 1.5 }),
+  gold: M(0xe8b84a, { metalness: .9, roughness: .28, envMapIntensity: 1.4 }),
+  red: new THREE.MeshPhysicalMaterial({ color: 0xa8102a, roughness: .45, clearcoat: 1, clearcoatRoughness: .08, map: LOOK.tex.grain, envMapIntensity: .6 }), cuff: M(0xf3ead6, { roughness: .8 }) // lacquered sleeve, cotton glove
 };
 function vmArm(g) { // the nutcracker's arm: a round red wooden sleeve with gold braid at the cuff, and a white glove on the grip
-  const sl = mesh(new THREE.CylinderGeometry(.09, .11, .5, 12), vmMat.red, .08, -.1, .3, g); sl.rotation.x = Math.PI / 2 + .3;
+  const sl = mesh(new THREE.CylinderGeometry(.09, .11, .5, 24), vmMat.red, .08, -.1, .3, g); sl.rotation.x = Math.PI / 2 + .3;
   const br = mesh(new THREE.CylinderGeometry(.1, .1, .07, 12), vmMat.gold, .055, -.04, .08, g); br.rotation.x = Math.PI / 2 + .3;
   const st = mesh(new THREE.TorusGeometry(.095, .014, 5, 14), vmMat.gold, .065, -.07, .18, g); st.rotation.x = .3; // a stripe of braid
-  const gl = mesh(new THREE.SphereGeometry(.075, 10, 8), vmMat.cuff, .03, -.01, .0, g); gl.scale.set(1, .85, 1.25);
+  const gl = mesh(new THREE.SphereGeometry(.075, 20, 14), vmMat.cuff, .03, -.01, .0, g); gl.scale.set(1, .85, 1.25);
 }
 function vmGroup(name, pos = GUNPOS) { const g = new THREE.Group(); g.position.copy(pos); g.visible = false; vmScene.add(g); VM[name] = g; return g; }
 // musket with a bayonet
