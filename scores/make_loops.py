@@ -7,7 +7,7 @@ SAME = 'Loop: no notes changed. The last bar already leads back to the first (it
 # name: (note, {bar number: {voice name: new column}} or None, bars to keep (first, last) or None)
 PLAN = {
  'overture': (SAME, None, None),
- 'march': (SAME, None, None), 'sugarplum': (SAME, None, None),
+ 'march': (SAME, None, None), 'sugarplum': ('Loop: no notes changed. The flutes and bassoons run down C B A G at the end of bar 36, which leads into the E minor of bar 1.', None, None),
  'trepak': ('Loop: no notes changed. The last chord leads back to the opening G chord of bar 1.', None, None),
  'arabian': ('Loop: starts at bar 5, where the clarinets and cor anglais come in, so the four bars of ostinato alone are not heard '
              'every time round (the game starts the piece there too). It ends on bar 47, the held D that comes before the theme.', None, (5, 47)),
