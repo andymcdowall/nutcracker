@@ -90,32 +90,6 @@ const LOOK = (() => {
   }
   /* a turned shape: [radius, height] points from bottom to top, spun round the y axis, its seam at the back */
   const lathe = (pts, seg = 24) => new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), seg, Math.PI);
-  /* shared shapes for the missions' own rats and mice: drop-in for the old faceted parts, tagged so they get fur, brows and whiskers */
-  const snoutCache = {}, bodyGeo = new THREE.SphereGeometry(.6, 28, 20); bodyGeo.userData.fur = { rep: 26, len: .05 };
-  function snout(r, l) { // a rounded head running into a long snout, the size of ConeGeometry(r, l) and pointing +y like it
-    const k = r + ':' + l; if (snoutCache[k]) return snoutCache[k].clone();
-    const g = lathe([[0, -l * .53], [r * .7, -l * .5], [r * .97, -l * .4], [r, -l * .26], [r * .88, -l * .05], [r * .64, l * .16], [r * .38, l * .35], [r * .17, l * .47], [0, l * .51]], 24);
-    g.userData.fur = { rep: 20, len: .03, snout: { r, l } }; snoutCache[k] = g; return g.clone();
-  }
-  const ratBody = () => bodyGeo;
-  function needle(len) { // a sewing needle for a rat's sword: a steel shaft along +z with a sharp point and an eye at the back
-    const parts = [[new THREE.CylinderGeometry(.018, .022, len * .8, 12), 0, len * -.05], [new THREE.ConeGeometry(.018, len * .22, 12), 0, len * .45]];
-    const out = parts.map(([g, x, z]) => { g.rotateX(Math.PI / 2); g.translate(x, 0, z); return g.toNonIndexed(); });
-    const eye = new THREE.TorusGeometry(.025, .008, 6, 16); eye.scale(1, 2, 1); eye.rotateY(Math.PI / 2); eye.translate(0, 0, -len * .48); out.push(eye.toNonIndexed());
-    let n = 0; out.forEach(g => n += g.attributes.position.count);
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0;
-    out.forEach(g => { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); return g;
-  }
-  /* brows and whiskers on a tagged snout, placed in the snout's own frame (it points +z once a mission turns it) */
-  const browG = new THREE.BoxGeometry(.13, .032, .05), whiskG = new THREE.CylinderGeometry(.004, .002, .36, 4), browM = new THREE.MeshStandardMaterial({ color: 0x1c1012, roughness: .8 }), whiskM = new THREE.MeshStandardMaterial({ color: 0xf0e6d0, roughness: .5 });
-  function face(m) {
-    const sn = m.geometry.userData.fur.snout, z0 = sn.l * .1, s = sn.r / .36;
-    for (const sd of [-1, 1]) {
-      const b = new THREE.Mesh(browG, browM); b.position.set(sd * .14 * s, .2 * s, z0); b.rotation.set(.2, 0, sd * .38); b.userData.look = 1; m.add(b);
-      for (const k of [-1, 0, 1]) { const w = new THREE.Mesh(whiskG, whiskM); w.position.set(sd * .2 * s, -.03 + k * .03, sn.l * .4); w.rotation.set(0, sd * .3, Math.PI / 2 + sd * k * .18); w.userData.look = 1; m.add(w); }
-    }
-  }
   /* smoother versions of the round parts that missions build with few sides (cylinders, cones, spheres, rings).
      A shape that was moved or turned after it was made keeps its old self, since rebuilding it would lose that. */
   const smoothCache = new Map(), box1 = new THREE.Box3(), box2 = new THREE.Box3();
@@ -148,12 +122,6 @@ const LOOK = (() => {
       o.userData.look = 1;
       if (!o.isInstancedMesh && o.geometry) { const n = smoother(o.geometry); if (n) o.geometry = n; }
       [].concat(o.material).forEach(grain);
-      const fu = o.geometry && o.geometry.userData.fur;
-      if (fu) {
-        if (o.material && o.material.isMeshStandardMaterial && !o.material.userData.furred) { o.material.userData.furred = 1; o.material.roughness = 1; o.material.envMapIntensity = .3; }
-        fur(o, undefined, fu.rep, fu.len); if (fu.snout) face(o);
-        if (shadows) { o.castShadow = true; o.receiveShadow = true; }
-      }
     });
   }
   function cast(o) { if (!shadows) return o; o.traverse(m => { if (m.isMesh && !m.userData.shell) { m.castShadow = true; m.receiveShadow = true; } }); return o; }
@@ -212,5 +180,5 @@ const LOOK = (() => {
     }
   });
 
-  return { T, tex, fur, cast, tube, lathe, snout, ratBody, needle, dress, env, phone, furN, shadows };
+  return { T, tex, fur, cast, tube, lathe, dress, env, phone, furN, shadows };
 })();

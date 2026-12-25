@@ -69,44 +69,8 @@ const TYPES = {
   captain: captainType({ pdmg: 1 }), // its captain: some musket mice once two idols are broken
   brute:  bruteType({ pdmg: 3 }) // the brute rat (tuning/foes.js)
 };
-const furMats = {}, pinkM = M(0xc98a98), eyeM = B(0xff3030, { fog: false }), toothM = M(0xf3ead6), xM = B(0xf4f4f4), tongueM = M(0xff6f8c, { roughness: .5 }), shakoM = M(0x1d2a5a), collarM = M(0x5a1a2a), spikeM = M(0xc8ccd6, { metalness: .7, roughness: .3 }), goldM = M(0xe8b84a, { metalness: .6, roughness: .35 }), hexEyeM = B(0x9dff6a, { fog: false });
-const G = {
-  body: LOOK.ratBody(), ratBody: LOOK.ratBody(), head: LOOK.snout(.34, .95), ear: new THREE.CylinderGeometry(.19, .19, .05, 28),
-  eye: new THREE.SphereGeometry(.08, 16, 12), nose: new THREE.SphereGeometry(.08, 16, 12), tail: new THREE.CylinderGeometry(.02, .05, 1.7, 10),
-  foot: new THREE.SphereGeometry(.12, 16, 12), leg: new THREE.CylinderGeometry(.05, .05, .28, 10), tooth: new THREE.BoxGeometry(.05, .09, .03),
-  xbar: new THREE.BoxGeometry(.2, .035, .03), tongue: new THREE.BoxGeometry(.12, .03, .34), crown: new THREE.CylinderGeometry(.24, .2, .22, 24, 1, true)
-};
-G.head.rotateX(Math.PI / 2);
-function ratHead(parent, x, y, z, fur, eyeMat, crown) {
-  const head = new THREE.Group(); head.position.set(x, y, z); parent.add(head);
-  mesh(G.head, fur, 0, 0, .32, head); mesh(G.nose, pinkM, 0, 0, .8, head);
-  [-1, 1].forEach(s => mesh(G.tooth, toothM, s * .03, -.12, .64, head));
-  const eyes = [], xs = [];
-  [-1, 1].forEach(s => {
-    const e = mesh(G.ear, fur, s * .23, .3, .02, head); e.rotation.x = Math.PI / 2;
-    const ei = mesh(G.ear, pinkM, s * .23, .3, .055, head); ei.rotation.x = Math.PI / 2; ei.scale.set(.62, 1, .62);
-    eyes.push(mesh(G.eye, eyeMat, s * .14, .12, .4, head));
-    const xx = new THREE.Group(); xx.position.set(s * .15, .13, .45); head.add(xx); xx.visible = false;
-    mesh(G.xbar, xM, 0, 0, 0, xx).rotation.z = .785; mesh(G.xbar, xM, 0, 0, 0, xx).rotation.z = -.785; xx.rotation.y = s * .35; xs.push(xx);
-  });
-  const tongue = mesh(G.tongue, tongueM, .08, -.14, .76, head); tongue.visible = false;
-  if (crown) { mesh(G.crown, goldM, 0, .3, .05, head); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; mesh(new THREE.ConeGeometry(.05, .14, 4), goldM, Math.cos(a) * .22, .47, .05 + Math.sin(a) * .22, head); } }
-  return { head, eyes, xs, tongue };
-}
-function buildRat(type) {
-  if (isShared(TYPES[type])) return buildShared(TYPES[type], { eyeM }); // engine/bodies.js
-  const T = TYPES[type], fur = furMats[type] || (furMats[type] = M(T.col));
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  mesh(G.ratBody, fur, 0, .62, -.08, body).scale.set(.92, .8, 1.5); // one rounded body, hips and all, so the rump never reads as a pack
-  const tail = mesh(G.tail, pinkM, 0, .45, -1.5, body); tail.rotation.x = -1.35;
-  const feet = [[-.32, .4], [.32, .4], [-.32, -.42], [.32, -.42]].map(([x, z]) => { const f = new THREE.Group(); f.position.set(x, .26, z); body.add(f); mesh(G.leg, fur, 0, -.05, 0, f); mesh(G.foot, pinkM, 0, -.17, 0, f); return f; });
-  const h = ratHead(body, 0, .86, .72, fur, eyeM, false);
-  if (type === 'gunner') { mesh(new THREE.CylinderGeometry(.2, .22, .34, 6), shakoM, 0, 1.25, .62, body); mesh(new THREE.BoxGeometry(.06, .06, .8), M(0x5a3418), .38, .78, .55, body); }
-  if (type === 'brute') { const c = mesh(new THREE.TorusGeometry(.36, .07, 5, 12), collarM, 0, .9, .45, body); c.rotation.x = 1.1; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; const sp = mesh(new THREE.ConeGeometry(.05, .16, 4), spikeM, Math.cos(a) * .4, .9 + Math.sin(a) * .18, .45 + Math.sin(a) * .3, body); sp.lookAt(sp.position.x * 3, sp.position.y * 1.2, 2); sp.rotateX(Math.PI / 2); } }
-  if (type === 'runner') mesh(new THREE.ConeGeometry(.12, .3, 4), B(0x9dff6a), 0, 1.2, .1, body); // a little hex flame: it goes for the portal
-  g.scale.setScalar(T.s);
-  return { g, body, head: h.head, feet, tail, eyes: h.eyes, xs: h.xs, tongue: h.tongue };
-}
+const eyeM = B(0xff3030, { fog: false }), hexEyeM = B(0x9dff6a, { fog: false });
+const buildRat = type => buildShared(TYPES[type], { eyeM }); // every rat here is one of the shared enemies (engine/bodies.js)
 
 /* ---------- the Rat King, raised again ---------- */
 function buildKing() { // the shared seven-headed king (engine/king.js), in this mission's colours, with his green aura
@@ -272,11 +236,10 @@ function updateRats(dt) {
       e.dying -= dt;
       const age = 2.6 - e.dying, roll = Math.min(1, age / .45);
       e.vy -= 20 * dt; e.py += e.vy * dt; if (e.py < 0) { e.py = 0; e.vy = Math.abs(e.vy) > 2 ? -e.vy * .3 : 0; }
-      e.g.rotation.z = e.rollDir * Math.PI * (1 - Math.pow(1 - roll, 3));
-      e.g.position.set(e.x, e.py + roll * .98 * s, e.z);
-      e.body.position.set(0, 0, 0); e.body.scale.setScalar(1);
+      e.g.position.set(e.x, e.py, e.z);
+      critterFall(e.body, 1 - Math.pow(1 - roll, 3), e.rollDir * .25 * roll); e.body.scale.setScalar(1); // over onto its back (engine/bodies.js)
       e.feet.forEach((f, k) => { f.rotation.x = Math.sin(age * 22 + k * 1.7) * .5 * Math.max(0, 1 - age / 1.6); f.rotation.z = (k % 2 ? 1 : -1) * .5; });
-      e.tail.rotation.x = -1.35 + Math.sin(age * 9) * .2 * Math.max(0, 1 - age / 1.2);
+      e.tail.rotation.x = Math.sin(age * 9) * .2 * Math.max(0, 1 - age / 1.2);
       e.head.rotation.x = -.25 * roll;
       if (e.dying < .8) { const op = Math.max(0, e.dying / .8); e.g.traverse(o => { if (o.isMesh) o.material.opacity = op; }); }
       if (e.dying <= 0) { scene.remove(e.g); rats.splice(i, 1); }
@@ -308,7 +271,6 @@ function updateRats(dt) {
     e.body.position.z = e.lunge > 0 ? Math.sin(e.lunge / .3 * Math.PI) * .5 : 0;
     if (e.lunge > 0) e.lunge -= dt;
     if (e.hitT > 0) { e.hitT -= dt; e.body.scale.setScalar(1 + e.hitT * 1.5); } else e.body.scale.setScalar(1);
-    e.feet.forEach((f, k) => f.rotation.x = Math.sin(e.ph + k * Math.PI / 2 + (k > 1 ? Math.PI : 0)) * .6);
     e.atk -= dt;
     if (atPortal) {
       if (dist < e.r + .6 && (e.gnaw -= dt) <= 0) { e.gnaw = 1.4; e.lunge = .3; hurtPortal(T.pdmg); burst(new THREE.Vector3(tx, 1, tz), 0xe8b84a, 4, 3, .5); if (state !== 'play') return; }
@@ -508,7 +470,7 @@ function playIntro() {
       run(t) { const e = smooth(t); camAt(PX, lerp(PY, 2.6, e), lerp(PZ + 1.2, PZ - 13, e), PX, 2.4, PZ - 40); portalL.intensity = lerp(4, 2, t); } },
     { d: 4.6, text: 'But before she can cross, the last of the rats creep back. They dance around a ring of green fire.', run(t, dt) {
         const a = lerp(.5, 1.25, t); camAt(CX + Math.sin(a) * 26, 9 - t * 2, CZ + Math.cos(a) * 26, CX, 2, CZ);
-        cutRats.forEach((r, i) => { r.a += dt * .9; const x = CX + Math.cos(r.a) * 9.5, z = CZ + Math.sin(r.a) * 9.5; r.g.position.set(x, Math.abs(Math.sin(r.a * 6 + i)) * .5, z); r.g.rotation.y = -r.a; r.feet.forEach((f, k) => f.rotation.x = Math.sin(r.a * 12 + k * 1.6) * .6); r.head.rotation.x = -.5 + Math.sin(r.a * 8) * .3; });
+        cutRats.forEach((r, i) => { r.a += dt * .9; const x = CX + Math.cos(r.a) * 9.5, z = CZ + Math.sin(r.a) * 9.5; r.g.position.set(x, Math.abs(Math.sin(r.a * 6 + i)) * .5, z); r.g.rotation.y = -r.a; r.head.rotation.x = -.5 + Math.sin(r.a * 8) * .3; });
       } },
     { d: 5, text: 'With evil rat magic they have raised the Rat King from his ashes.', run(t, dt) {
         king.g.position.y = lerp(-9, 0, smooth(t / .7));
