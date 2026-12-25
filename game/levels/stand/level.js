@@ -298,42 +298,22 @@ const TYPES = {
   snuffer: minerType({ creep: 3.9, eyes: 1, snuff: 1, as: { rush: 'spd' } }), // the miner (tuning/foes.js); here it snuffs the torches
   brute: bruteType({ creep: 2.8, eyes: 1, as: { rush: 'spd' } }) // the brute rat (tuning/foes.js)
 };
-const furMats = {}, pinkM = M(0xc98a98), eyeM = B(0xff3030, { fog: false }), darkEyeM = B(0x050505), toothM = M(0xf3ead6), xM = B(0xf4f4f4), tongueM = M(0xff6f8c, { roughness: .5 }), tinM = M(0x8a929e, { metalness: .5, roughness: .4 }), collarM = M(0x5a1a2a), spikeM = M(0xc8ccd6, { metalness: .7, roughness: .3 });
-const G = {
-  body: LOOK.ratBody(), ratBody: LOOK.ratBody(), head: LOOK.snout(.34, .95), ear: new THREE.CylinderGeometry(.19, .19, .05, 28),
-  eye: new THREE.SphereGeometry(.08, 16, 12), nose: new THREE.SphereGeometry(.08, 16, 12), tail: new THREE.CylinderGeometry(.02, .05, 1.7, 10),
-  foot: new THREE.SphereGeometry(.12, 16, 12), leg: new THREE.CylinderGeometry(.05, .05, .28, 10), tooth: new THREE.BoxGeometry(.05, .09, .03),
-  xbar: new THREE.BoxGeometry(.2, .035, .03), tongue: new THREE.BoxGeometry(.12, .03, .34)
-};
-G.head.rotateX(Math.PI / 2);
+const eyeM = B(0xff3030, { fog: false }), darkEyeM = B(0x050505), tinM = M(0x8a929e, { metalness: .5, roughness: .4 });
+
 const shTex = canvasTex(64, 128, (g) => {
   const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(0,0,0,.95)'); gr.addColorStop(.6, 'rgba(0,0,0,.7)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.filter = 'blur(3px)'; g.beginPath(); g.moveTo(32, 4); g.bezierCurveTo(62, 10, 52, 70, 36, 122); g.lineTo(28, 122); g.bezierCurveTo(12, 70, 2, 10, 32, 4); g.fill();
 });
 const shGeo = new THREE.PlaneGeometry(1, 1); shGeo.rotateX(-Math.PI / 2); shGeo.translate(0, 0, .5);
-function buildRat(type) {
-  if (isShared(TYPES[type])) { const R = buildShared(TYPES[type], { eyeM }); return Object.assign(R, { sh: ratShadow() }); } // engine/bodies.js
-  const T = TYPES[type], fur = furMats[type] || (furMats[type] = M(T.col));
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const b = mesh(G.ratBody, fur, 0, .62, -.08, body); b.scale.set(.92, .8, 1.5); // one rounded body, hips and all, so the rump never reads as a pack
-  const tail = mesh(G.tail, pinkM, 0, .45, -1.5, body); tail.rotation.x = -1.35;
-  const feet = [[-.32, .4], [.32, .4], [-.32, -.42], [.32, -.42]].map(([x, z]) => { const f = new THREE.Group(); f.position.set(x, .26, z); body.add(f); mesh(G.leg, fur, 0, -.05, 0, f); mesh(G.foot, pinkM, 0, -.17, 0, f); return f; });
-  const head = new THREE.Group(); head.position.set(0, .86, .72); body.add(head);
-  mesh(G.head, fur, 0, 0, .32, head); mesh(G.nose, pinkM, 0, 0, .8, head);
-  [-1, 1].forEach(s => mesh(G.tooth, toothM, s * .03, -.12, .64, head));
-  const eyes = [], xs = [];
-  [-1, 1].forEach(s => {
-    const e = mesh(G.ear, fur, s * .23, .3, .02, head); e.rotation.x = Math.PI / 2;
-    const ei = mesh(G.ear, pinkM, s * .23, .3, .055, head); ei.rotation.x = Math.PI / 2; ei.scale.set(.62, 1, .62);
-    eyes.push(mesh(G.eye, T.eyes ? eyeM : darkEyeM, s * .14, .12, .4, head));
-    const x = new THREE.Group(); x.position.set(s * .15, .13, .45); head.add(x); x.visible = false;
-    mesh(G.xbar, xM, 0, 0, 0, x).rotation.z = .785; mesh(G.xbar, xM, 0, 0, 0, x).rotation.z = -.785; x.rotation.y = s * .35; xs.push(x);
-  });
-  const tongue = mesh(G.tongue, tongueM, .08, -.14, .76, head); tongue.visible = false;
-  if (type === 'snuffer') { const tin = mesh(new THREE.CylinderGeometry(.2, .15, .32, 8), tinM, 0, 1.28, -.2, body); mesh(new THREE.CylinderGeometry(.18, .18, .04, 8), B(0xe8eef8), 0, 1.44, -.2, body); tin.rotation.z = .15; }
-  if (type === 'brute') { const c = mesh(new THREE.TorusGeometry(.36, .07, 5, 12), collarM, 0, .9, .45, body); c.rotation.x = 1.1; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; const sp = mesh(new THREE.ConeGeometry(.05, .16, 4), spikeM, Math.cos(a) * .4, .9 + Math.sin(a) * .18, .45 + Math.sin(a) * .3, body); sp.lookAt(sp.position.x * 3, sp.position.y * 1.2, 2); sp.rotateX(Math.PI / 2); } }
-  g.scale.setScalar(T.s);
-  return { g, body, head, feet, tail, eyes, xs, tongue, sh: ratShadow() };
+function buildRat(type) { // every body comes from engine/bodies.js; this mission adds only its own rats' kit
+  const T = TYPES[type];
+  if (isShared(T)) { const R = buildShared(T, { eyeM }); if (type === 'snuffer') tinCan(R); return Object.assign(R, { sh: ratShadow() }); }
+  const R = critter('rat', { col: T.col, s: T.s, eyeM: T.eyes ? eyeM : darkEyeM }); // the creeper: dark eyes, so it comes out of the night unseen
+  return Object.assign(R, { sh: ratShadow() });
+}
+function tinCan(R) { // the snuffer carries a tin cup to snuff the torches with
+  const c = new THREE.Group(); c.rotation.set(.6, 0, 0); R.handL.add(c);
+  mesh(new THREE.CylinderGeometry(.13, .1, .2, 20), tinM, 0, -.06, .02, c); mesh(new THREE.CylinderGeometry(.12, .12, .02, 20), B(0xe8eef8), 0, .04, .02, c);
 }
 function ratShadow() {
   const sh = new THREE.Mesh(shGeo, new THREE.MeshBasicMaterial({ map: shTex, color: 0x000000, transparent: true, opacity: 0, depthWrite: false, fog: false }));
@@ -511,11 +491,10 @@ function updateRats(dt) {
       e.dying -= dt;
       const age = 2.6 - e.dying, roll = Math.min(1, age / .45);
       e.vy -= 20 * dt; e.py += e.vy * dt; if (e.py < 0) { e.py = 0; e.vy = Math.abs(e.vy) > 2 ? -e.vy * .3 : 0; }
-      e.g.rotation.z = e.rollDir * Math.PI * (1 - Math.pow(1 - roll, 3));
-      e.g.position.set(e.x, e.py + roll * .98 * s, e.z);
-      e.body.position.set(0, 0, 0); e.body.scale.setScalar(1);
+      critterFall(e.body, 1 - Math.pow(1 - roll, 3), e.rollDir * .25 * roll); e.body.scale.setScalar(1);
+      e.g.position.set(e.x, e.py, e.z);
       e.feet.forEach((f, k) => { f.rotation.x = Math.sin(age * 22 + k * 1.7) * .5 * Math.max(0, 1 - age / 1.6); f.rotation.z = (k % 2 ? 1 : -1) * .5; });
-      e.tail.rotation.x = -1.35 + Math.sin(age * 9) * .2 * Math.max(0, 1 - age / 1.2);
+      e.tail.rotation.x = Math.sin(age * 9) * .2 * Math.max(0, 1 - age / 1.2);
       e.head.rotation.x = -.25 * roll;
       if (e.dying < .8) { const op = Math.max(0, e.dying / .8); e.g.traverse(o => { if (o.isMesh) o.material.opacity = op; }); }
       if (e.dying <= 0) { scene.remove(e.g); scene.remove(e.sh); rats.splice(i, 1); }
@@ -561,7 +540,6 @@ function updateRats(dt) {
     e.head.rotation.x = e.mode === 'lurk' ? Math.sin(e.ph * 3) * .12 - .1 : 0; // sniffing
     if (e.lunge > 0) e.lunge -= dt;
     if (e.hitT > 0) { e.hitT -= dt; e.body.scale.setScalar(1 + e.hitT * 1.5); } else e.body.scale.setScalar(1);
-    e.feet.forEach((f, k) => f.rotation.x = sp > 0 ? Math.sin(e.ph + k * Math.PI / 2 + (k > 1 ? Math.PI : 0)) * .6 : 0);
     // blinking eyes in the dark
     if ((e.blink -= dt) <= 0) e.blink = rnd(1.5, 5);
     const eyesOpen = e.blink > .12; e.eyes.forEach(m => m.visible = eyesOpen);

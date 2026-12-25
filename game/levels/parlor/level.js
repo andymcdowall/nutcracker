@@ -16,38 +16,14 @@ Object.assign(sfx, { drum() { [0, .12, .24, .48].forEach(d => noise(.1, .35, 120
 
 /* ---------- mice ---------- */
 const TYPES = LEVEL.types;
-const furMats = {}, pinkM = M(0xe99aac), eyeM = B(0xff2230), steelM = M(0xc8ccd6, { metalness: .7, roughness: .3 }), goldM = M(0xe8b84a, { metalness: .6, roughness: .35 }), capeM = M(0x5a1a7a), shakoM = M(0x1d2a5a);
-const G = {
-  body: LOOK.ratBody(), head: LOOK.snout(.38, .85), ear: new THREE.CylinderGeometry(.26, .26, .06, 28),
-  eye: new THREE.SphereGeometry(.065, 16, 12), nose: new THREE.SphereGeometry(.09, 16, 12), tail: new THREE.CylinderGeometry(.025, .05, 1.3, 10),
-  foot: new THREE.SphereGeometry(.12, 16, 12), sword: LOOK.needle(.7), crown: new THREE.CylinderGeometry(.24, .2, .22, 24, 1, true)
-};
-G.head.rotateX(Math.PI / 2);
-function mouseHead(g, x, y, z, fur, crown) {
-  const h = new THREE.Group(); h.position.set(x, y, z); g.add(h);
-  mesh(G.head, fur, 0, 0, .3, h); mesh(G.nose, pinkM, 0, 0, .74, h);
-  [-1, 1].forEach(s => { const e = mesh(G.ear, fur, s * .24, .3, .05, h); e.rotation.x = Math.PI / 2; const ei = mesh(G.ear, pinkM, s * .24, .3, .09, h); ei.rotation.x = Math.PI / 2; ei.scale.set(.65, 1, .65); mesh(G.eye, eyeM, s * .14, .11, .38, h); });
-  if (crown) { const c = mesh(G.crown, goldM, 0, .32, .05, h); c.material = goldM; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; mesh(new THREE.ConeGeometry(.05, .14, 4), goldM, Math.cos(a) * .22, .49, .05 + Math.sin(a) * .22, h); } }
-  return h;
-}
-function buildMouse(type) {
-  if (isShared(TYPES[type])) { const R = buildShared(TYPES[type]); return { g: R.g, body: R.body, bits: R.bits }; } // engine/bodies.js
+function buildMouse(type) { // every body comes from engine/bodies.js; this mission adds only its own enemies' kit
+  if (isShared(TYPES[type])) { const R = buildShared(TYPES[type]); return { g: R.g, body: R.body, bits: R.bits }; }
   if (type === 'king') { // the Mouse King: the Rat King's model (engine/king.js) with one crowned head
     const K = kingModel({ heads: 1, scale: .22, fur: TYPES.king.col, cape: 0x5a1a7a });
     K.g.scale.setScalar(TYPES.king.s); return { g: K.g, body: K.body, K };
   }
-  const T = TYPES[type], fur = furMats[type] || (furMats[type] = M(T.col));
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const b = mesh(G.body, fur, 0, .62, 0, body); b.scale.set(.85, .8, 1.2);
-  const tail = mesh(G.tail, pinkM, 0, .5, -1.15, body); tail.rotation.x = -1.2;
-  [[-.3, .3], [.3, .3], [-.3, -.35], [.3, -.35]].forEach(([x, z]) => mesh(G.foot, pinkM, x, .1, z, body));
-  {
-    mouseHead(body, 0, .95, .62, fur, false);
-    if (type === 'gunner') { mesh(new THREE.CylinderGeometry(.2, .22, .34, 6), shakoM, 0, 1.36, .62, body); const m = mesh(G.sword, M(0x5a3418), .38, .78, .55, body); m.scale.set(1.4, 1.4, 1.2); }
-    else mesh(G.sword, steelM, .42, .72, .6, body);
-  }
-  g.scale.setScalar(T.s);
-  return { g, body };
+  const T = TYPES[type], R = critter(gruntBody(T), { col: T.col, s: T.s }); gearNeedle(R, 1.2); // the scout: a quick little mouse with a sewing-needle spear
+  return { g: R.g, body: R.body, bits: R.bits };
 }
 const mice = [];
 function spawn(type, at) {

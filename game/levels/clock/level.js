@@ -504,28 +504,7 @@ const TYPES = {
   bench: { hp: 8, spd: 0, dmg: 0, pts: 500, s: 1, col: 0x7a5230, fixed: 1 },
   lash: { hp: 3, spd: 0, dmg: 0, pts: 250, s: 1, col: 0xb3122e, fixed: 1 }
 };
-const furMats = {}, pinkM = M(0xe99aac), eyeM = B(0xff2230), steelM = M(0xc8ccd6, { metalness: .7, roughness: .3 }), shakoM = M(0x1d2a5a);
-const G = {
-  body: LOOK.ratBody(), head: LOOK.snout(.38, .85), ear: new THREE.CylinderGeometry(.26, .26, .06, 28),
-  eye: new THREE.SphereGeometry(.065, 16, 12), nose: new THREE.SphereGeometry(.09, 16, 12), tail: new THREE.CylinderGeometry(.025, .05, 1.3, 10),
-  foot: new THREE.SphereGeometry(.12, 16, 12), sword: LOOK.needle(.7),
-  xbar: new THREE.BoxGeometry(.04, .19, .04), tongue: new THREE.BoxGeometry(.13, .38, .04).translate(0, .19, 0)
-};
-const xM = B(0x140808), tongueM = M(0xff5f86, { roughness: .5 });
-G.head.rotateX(Math.PI / 2);
-function mouseHead(g, x, y, z, fur, bits) {
-  const h = new THREE.Group(); h.position.set(x, y, z); g.add(h);
-  mesh(G.head, fur, 0, 0, .3, h); mesh(G.nose, pinkM, 0, 0, .74, h);
-  [-1, 1].forEach(s => {
-    const e = mesh(G.ear, fur, s * .24, .3, .05, h); e.rotation.x = Math.PI / 2; const ei = mesh(G.ear, pinkM, s * .24, .3, .09, h); ei.rotation.x = Math.PI / 2; ei.scale.set(.65, 1, .65);
-    bits.eyes.push(mesh(G.eye, eyeM, s * .14, .11, .38, h));
-    const xe = new THREE.Group(); xe.position.set(s * .15, .12, .4); xe.rotation.y = s * .45; h.add(xe); xe.visible = false; // cartoon X eyes for the death pose
-    [.785, -.785].forEach(a => { mesh(G.xbar, xM, 0, 0, 0, xe).rotation.z = a; });
-    bits.xeyes.push(xe);
-  });
-  const tongue = mesh(G.tongue, tongueM, .07, -.12, .6, h); tongue.visible = false; bits.tongue = tongue;
-  return h;
-}
+const steelM = M(0xc8ccd6, { metalness: .7, roughness: .3 });
 function buildFixed(type) { // things you shoot that aren't mice: the wind-up bench and the barricade lashings
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const bits = { eyes: [], xeyes: [], tongue: new THREE.Object3D(), feet: [] };
@@ -542,37 +521,30 @@ function buildFixed(type) { // things you shoot that aren't mice: the wind-up be
   }
   return { g, body, bits };
 }
-function buildMouse(type) {
+function buildMouse(type) { // every body comes from engine/bodies.js; this mission adds only its own enemies' kit
   if (TYPES[type].fixed) return buildFixed(type);
-  if (isShared(TYPES[type])) { const R = buildShared(TYPES[type]); return { g: R.g, body: R.body, bits: R.bits }; } // engine/bodies.js
-  const T_ = TYPES[type], fur = furMats[type] || (furMats[type] = M(T_.col));
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const b = mesh(G.body, fur, 0, .62, 0, body); b.scale.set(.85, .8, 1.2);
-  const tail = mesh(G.tail, pinkM, 0, .5, -1.15, body); tail.rotation.x = -1.2;
-  const bits = { eyes: [], xeyes: [], tongue: null, feet: [] };
-  [[-.3, .3], [.3, .3], [-.3, -.35], [.3, -.35]].forEach(([x, z]) => bits.feet.push(mesh(G.foot, pinkM, x, .1, z, body)));
-  mouseHead(body, 0, .95, .62, fur, bits);
-  if (type === 'gunner') { mesh(new THREE.CylinderGeometry(.2, .22, .34, 6), shakoM, 0, 1.36, .62, body); const m = mesh(G.sword, M(0x5a3418), .38, .78, .55, body); m.scale.set(1.4, 1.4, 1.2); }
-  else if (type === 'tinker') { // goggles, a wrench, and a big wind-up key in its back
-    [-1, 1].forEach(s => { const r = mesh(new THREE.TorusGeometry(.09, .03, 5, 10), goldM, s * .15, 1.08, .98, body); void r; });
-    mesh(new THREE.BoxGeometry(.4, .04, .04), goldM, 0, 1.08, .96, body);
-    const wr = mesh(G.sword, steelM, .5, .8, .6, body); wr.scale.set(2.2, 2.2, 1.4);
-    const key = new THREE.Group(); key.position.set(0, .8, -.75); body.add(key); bits.key = key;
-    mesh(new THREE.CylinderGeometry(.06, .06, .5, 6), goldM, 0, 0, -.2, key).rotation.x = Math.PI / 2;
-    [-1, 1].forEach(s => mesh(new THREE.TorusGeometry(.2, .06, 5, 10), goldM, s * .22, 0, -.48, key));
-    mesh(new THREE.BoxGeometry(.9, .55, .08), M(0x4a2a14), 0, .62, .1, body); // leather apron
+  if (isShared(TYPES[type])) { const R = buildShared(TYPES[type]); return { g: R.g, body: R.body, bits: R.bits }; }
+  const T_ = TYPES[type], R = critter(gruntBody(T_), { col: T_.col, s: T_.s }), bits = R.bits;
+  if (type === 'tinker') { // goggles, a big wrench, a leather apron and a wind-up key in its back
+    [-1, 1].forEach(s => mesh(new THREE.TorusGeometry(.07, .022, 8, 20), goldM, s * .11, .16, .25, R.head));
+    mesh(new THREE.BoxGeometry(.3, .03, .03), goldM, 0, .16, .24, R.head);
+    const wr = new THREE.Group(); wr.rotation.set(.5, 0, 0); R.handR.add(wr);
+    mesh(new THREE.BoxGeometry(.06, .7, .04), steelM, 0, .3, 0, wr); mesh(new THREE.TorusGeometry(.08, .03, 8, 18, Math.PI * 1.5), steelM, 0, .68, 0, wr);
+    const key = new THREE.Group(); key.position.set(0, 0, -.12); R.back.add(key); bits.key = key;
+    mesh(new THREE.CylinderGeometry(.04, .04, .3, 12), goldM, 0, 0, -.1, key).rotation.x = Math.PI / 2;
+    [-1, 1].forEach(s => mesh(new THREE.TorusGeometry(.13, .04, 8, 20), goldM, s * .15, 0, -.28, key));
+    mesh(new THREE.BoxGeometry(.5, .5, .04), M(0x4a2a14, { roughness: .8 }), 0, -.08, 0, R.chest); // leather apron
   } else if (type === 'windup') { // a tin clockwork mouse with a key in its back: it runs at you and goes off
-    const key = new THREE.Group(); key.position.set(0, .95, -.35); body.add(key); bits.key = key;
-    mesh(new THREE.CylinderGeometry(.05, .05, .4, 6), goldM, 0, 0, 0, key);
-    [-1, 1].forEach(s => mesh(new THREE.TorusGeometry(.16, .05, 5, 10), goldM, s * .17, .22, 0, key));
-    const fuse = mesh(new THREE.SphereGeometry(.12, 6, 4), B(0xff6a3a), 0, .7, .95, body); bits.fuse = fuse;
+    const key = new THREE.Group(); key.position.set(0, 0, -.06); R.back.add(key); bits.key = key;
+    mesh(new THREE.CylinderGeometry(.035, .035, .26, 12), goldM, 0, 0, -.08, key).rotation.x = Math.PI / 2;
+    [-1, 1].forEach(s => mesh(new THREE.TorusGeometry(.11, .035, 8, 20), goldM, s * .12, 0, -.22, key));
+    bits.fuse = mesh(new THREE.SphereGeometry(.07, 12, 10), B(0xff6a3a), 0, .26, .1, R.hatAt);
   } else if (type === 'roller') { // a mouse running inside a cog, like a hamster wheel
-    const wheel = new THREE.Group(); wheel.position.y = .95; body.add(wheel); bits.wheel = wheel;
-    const ring = mesh(gearGeo(1.05, 16, .2, 0), darkBrass, 0, 0, 0, wheel); ring.rotation.y = Math.PI / 2;
-    [-.35, .35].forEach(x => { const r = mesh(new THREE.TorusGeometry(.9, .06, 4, 16), brass, x, 0, 0, wheel); r.rotation.y = Math.PI / 2; });
-  } else mesh(G.sword, steelM, .42, .72, .6, body);
-  g.scale.setScalar(T_.s);
-  return { g, body, bits };
+    const wheel = new THREE.Group(); wheel.position.y = .82; R.g.add(wheel); bits.wheel = wheel;
+    const ring = mesh(gearGeo(.95, 16, .18, 0), darkBrass, 0, 0, 0, wheel); ring.rotation.y = Math.PI / 2;
+    [-.3, .3].forEach(x => { const r = mesh(new THREE.TorusGeometry(.82, .05, 8, 32), brass, x, 0, 0, wheel); r.rotation.y = Math.PI / 2; });
+  } else gearNeedle(R, 1.2); // the scout: a quick little mouse with a sewing-needle spear
+  return { g: R.g, body: R.body, bits };
 }
 const chuteTex = canvasTex(64, 64, (g) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.fillStyle = (i + j) % 2 ? '#d4213a' : '#f6f0e4'; g.fillRect(i * 8, j * 8, 8, 8); } });
 const chuteMat = new THREE.MeshStandardMaterial({ map: chuteTex, side: THREE.DoubleSide, roughness: .9 });
@@ -585,7 +557,7 @@ function spawn(type, x, y, z, mode = 'sentry', zone = '') {
     bits, dt: 0, mode, zone, face: rnd(0, 6.28), alertIn: -1, losT: rnd(0, .2), see: false, exT: 0, ex: null, zz: null, kb: null, edgeT: 0, chute: null, bobCD: 0 };
   g.position.set(x, y, z); g.rotation.y = e.face; mice.push(e);
   if (!T_.fixed) { STEALTH.join(e, { mode, yaw: e.face }); STEALTH.mark(e, 1.9); } // sight, hearing and the ? / ! / z (engine/stealth.js)
-  if (mode === 'sleep') { body.rotation.z = 1.35; body.position.y = -.25; }
+  if (mode === 'sleep') critterLie(body, true);
   return e;
 }
 function addChute(e) { // a handkerchief parachute
@@ -619,7 +591,7 @@ STEALTH.use({
   ignore: e => !!e.T.fixed, walk: stepTo, lookout: false, muffle: .6,
   keepAlert: e => e.type === 'tinker' || e.zone === 'para' || e.zone === 'base' || phase === 'ride',
   mates: e => e.grp ? mice.filter(o => o.grp === e.grp && !o.T.fixed && Math.hypot(o.x - e.x, o.y - e.y, o.z - e.z) < 12 && los(e.x, e.y + 1, e.z, o.x, o.y + 1, o.z)) : [],
-  onAlert: onMouseAlert, onWake: e => { e.body.rotation.z = 0; e.body.position.y = 0; }, hideName: 'in cover'
+  onAlert: onMouseAlert, onWake: e => critterLie(e.body, false), hideName: 'in cover'
 });
 // cartoon death: hop up, flip onto the back with feet in the air, X eyes and tongue out, then fade away
 const DEATH = 2.7;
@@ -628,8 +600,8 @@ function deathPose(e, dt) {
   const t = (e.dt += dt), hop = Math.min(t / .5, 1), f = hop * hop * (3 - 2 * hop);
   e.g.position.set(e.x, e.y + (t < .5 ? (6 * t - 12 * t * t) * (1.6 / (1 + e.T.s * .6)) : 0), e.z);
   const land = t > .5 && t < .75 ? Math.sin((t - .5) / .25 * Math.PI) * .12 : 0; // little bounce on landing
-  e.body.rotation.set(0, 0, f * Math.PI + (t > .5 ? Math.sin(t * 9) * .05 * Math.max(0, 1.6 - t) : 0));
-  e.body.position.set(0, f * 1.22 + land, 0);
+  critterFall(e.body, f, t > .5 ? Math.sin(t * 9) * .05 * Math.max(0, 1.6 - t) : 0);
+  e.body.position.y = f * .32 + land;
   e.bits.feet.forEach((ft, k) => { ft.position.y = (ft.userData.y0 ?? .1) - (t > .45 && t < 1.9 ? Math.max(0, Math.sin(t * 26 + k * 1.9)) * .09 : 0); });
   const tg = e.bits.tongue; tg.scale.y = Math.min(1, Math.max(.01, (t - .35) * 4)); tg.rotation.z = Math.sin(t * 5) * .18; tg.rotation.x = .25;
   if (t > 1.9) { const op = Math.max(0, 1 - (t - 1.9) / .8); e.g.traverse(o => { if (o.material && !o.isSprite) o.material.opacity = op; }); }

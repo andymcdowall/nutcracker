@@ -305,33 +305,12 @@ function blast(p, r, color) {
 }
 
 /* ---------- rats ---------- */
-const pinkM = M(0xe99aac), eyeM = B(0xff2230), steelM = M(0xc8ccd6, { metalness: .7, roughness: .3 }), shakoM = M(0x1d2a5a);
-const cranM = M(0xc0102a, { roughness: .35, emissive: 0x3a0008 }), sugarM = M(0xffffff);
-const furMats = {};
-const G = {
-  body: LOOK.ratBody(), head: LOOK.snout(.38, .85), ear: new THREE.CylinderGeometry(.26, .26, .06, 28),
-  eye: new THREE.SphereGeometry(.065, 16, 12), nose: new THREE.SphereGeometry(.09, 16, 12), tail: new THREE.CylinderGeometry(.025, .05, 1.3, 10),
-  foot: new THREE.SphereGeometry(.12, 16, 12), sword: LOOK.needle(.7), bomb: new THREE.IcosahedronGeometry(.32, 1),
-  xbar: new THREE.BoxGeometry(.2, .045, .03), tongue: new THREE.BoxGeometry(.13, .04, .32).translate(0, 0, .16)
-};
-const xM = B(0x111111), tongueM = M(0xff5a7a);
-G.head.rotateX(Math.PI / 2);
-function buildRat(col, role) {
-  const fur = furMats[col] || (furMats[col] = M(col));
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const b = mesh(G.body, fur, 0, .62, 0, body); b.scale.set(.85, .85, 1.1);
-  const tail = mesh(G.tail, pinkM, 0, .5, -1.1, body); tail.rotation.x = -1.2;
-  [[-.3, .3], [.3, .3], [-.3, -.35], [.3, -.35]].forEach(([x, z]) => mesh(G.foot, pinkM, x, .1, z, body));
-  const h = new THREE.Group(); h.position.set(0, 1.0, .55); body.add(h);
-  mesh(G.head, fur, 0, 0, .3, h); mesh(G.nose, pinkM, 0, 0, .74, h);
-  const eyes = [], xs = [];
-  [-1, 1].forEach(s => { const e = mesh(G.ear, fur, s * .24, .3, .05, h); e.rotation.x = Math.PI / 2; const ei = mesh(G.ear, pinkM, s * .24, .3, .09, h); ei.rotation.x = Math.PI / 2; ei.scale.set(.65, 1, .65); eyes.push(mesh(G.eye, eyeM, s * .14, .11, .38, h));
-    [-1, 1].forEach(t => { const x = mesh(G.xbar, xM, s * .15, .12, .43, h); x.rotation.z = t * .785; x.rotation.y = s * .35; x.visible = false; xs.push(x); }); });
-  const tongue = mesh(G.tongue, tongueM, .05, -.13, .72, h); tongue.rotation.x = .9; tongue.visible = false;
-  if (role === 'gunner' || role === 'bomber') { mesh(new THREE.CylinderGeometry(.2, .22, .34, 6), shakoM, 0, 1.42, .55, body); const c = mesh(G.bomb, cranM, .46, .95, .45, body); c.scale.setScalar(.8); }
-  else mesh(G.sword, steelM, .42, .72, .6, body);
-  g.userData.dead = { eyes, xs, tongue, body };
-  return { g, body };
+const eyeM = B(0xff2230), cranM = M(0xc0102a, { roughness: .35, emissive: 0x3a0008 });
+const G = { bomb: new THREE.IcosahedronGeometry(.32, 1) };
+function buildRat(col) { // a sled rider: the rat from engine/bodies.js with a sewing-needle sword
+  const R = critter('rat', { col, eyeM }); gearNeedle(R, 1);
+  R.g.userData.dead = { eyes: R.eyes, xs: R.xs, tongue: R.tongue, body: R.body };
+  return { g: R.g, body: R.body };
 }
 // death: pop up, flip onto the back with feet in the air, X eyes, tongue out, then fade away
 const corpses = [];
@@ -343,18 +322,18 @@ function ratDeath(g, vx = 0, vz = 0, ground = null) {
   const mats = [];
   g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); } });
   const sc = g.scale.x;
-  corpses.push({ g, mats, sc, ground, vx: vx + rnd(-2, 2), vz: vz + rnd(-2, 2), vy: rnd(6.5, 8), t: 0, roll: Math.random() < .5 ? -1 : 1, rest: 1.05 * sc, ph: Math.random() * 6, feet: u.body.children.filter(c => c.geometry === G.foot) });
+  corpses.push({ g, mats, sc, ground, vx: vx + rnd(-2, 2), vz: vz + rnd(-2, 2), vy: rnd(6.5, 8), t: 0, roll: Math.random() < .5 ? -1 : 1, rest: 1.05 * sc, ph: Math.random() * 6, body: u.body, feet: u.body.children.filter(c => c.userData.y0 !== undefined) }); // the legs (engine/bodies.js)
 }
 function updateCorpses(dt) {
   for (let i = corpses.length - 1; i >= 0; i--) {
     const c = corpses[i]; c.t += dt; const g = c.g;
     const flip = Math.min(1, c.t / .55);
-    g.rotation.z = c.roll * Math.PI * (1 - Math.pow(1 - flip, 3));
-    const floor = (c.ground ? c.ground(g.position.x, g.position.z) : 0) + c.rest * flip;
+    critterFall(c.body, 1 - Math.pow(1 - flip, 3), c.roll * .25 * flip); // over onto its back (engine/bodies.js)
+    const floor = c.ground ? c.ground(g.position.x, g.position.z) : 0;
     c.vy -= 22 * dt; g.position.y += c.vy * dt;
     if (g.position.y <= floor) { g.position.y = floor; if (c.vy < -3) { c.vy *= -.25; } else c.vy = 0; c.vx *= .8; c.vz *= .8; }
     g.position.x += c.vx * dt; g.position.z += c.vz * dt;
-    if (c.t > .6 && c.t < 1.6) c.feet.forEach((f, k) => f.position.y = .1 - Math.abs(Math.sin(c.t * 18 + k)) * .08 * (1.6 - c.t));
+    if (c.t > .6 && c.t < 1.6) c.feet.forEach((f, k) => f.rotation.x = Math.sin(c.t * 18 + k * 1.7) * .5 * (1.6 - c.t));
     if (c.t > 1.7) { const o = Math.max(0, 1 - (c.t - 1.7) / .9); c.mats.forEach(m => m.opacity = o); }
     if (c.t > 2.6) { scene.remove(g); c.mats.forEach(m => m.dispose()); corpses.splice(i, 1); }
   }
@@ -420,7 +399,7 @@ function addRider(sled, role, lx, lz, sc, hp = 1) {
   if (role === 'gunner') return addGunner(sled, lx, lz);
   if (role === 'bomber') return addBomber(sled, lx, lz);
   const col = role === 'driver' ? ROLE_COL.grunt : role === 'ram' || role === 'bomber' ? ROLE_COL.bomber : ROLE_COL.shooter; // fur by role (tuning/roles.js)
-  const { g, body } = buildRat(col, role === 'ram' ? 'driver' : role);
+  const { g, body } = buildRat(col);
   g.scale.setScalar(sc); g.position.set(lx, .72, lz); sled.tilt.add(g);
   const r = { role, g, body, hp, alive: true, sc, lx, lz, shoot: rnd(1.8, 3.2), ph: Math.random() * 6 };
   sled.riders.push(r); return r;

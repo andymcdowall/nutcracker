@@ -591,76 +591,52 @@ const TYPES = {
   brute: bruteType({ walk: 1.8, as: { rush: 'spd' } }), // the brute rat (tuning/foes.js)
   captain: { hp: 14, walk: 2.0, rush: 7.2, dmg: 14, pts: 2000, s: 1.7, col: 0x3a2f2a }
 };
-const furMats = {}, pinkM = M(0xc98a98), eyeM = B(0xff3030, { fog: false }), toothM = M(0xf3ead6), xM = B(0xf4f4f4), tongueM = M(0xff6f8c, { roughness: .5 }), collarM = M(0x5a1a2a), spikeM = M(0xc8ccd6, { metalness: .7, roughness: .3 }), brassM = M(0xd8a040, { metalness: .7, roughness: .3 }), redM = M(0xb3122e);
-const G = {
-  body: LOOK.ratBody(), ratBody: LOOK.ratBody(), head: LOOK.snout(.34, .95), ear: new THREE.CylinderGeometry(.19, .19, .05, 28),
-  eye: new THREE.SphereGeometry(.08, 16, 12), nose: new THREE.SphereGeometry(.08, 16, 12), tail: new THREE.CylinderGeometry(.02, .05, 1.7, 10),
-  foot: new THREE.SphereGeometry(.12, 16, 12), leg: new THREE.CylinderGeometry(.05, .05, .28, 10), tooth: new THREE.BoxGeometry(.05, .09, .03),
-  xbar: new THREE.BoxGeometry(.2, .035, .03), tongue: new THREE.BoxGeometry(.12, .03, .34)
-};
-G.head.rotateX(Math.PI / 2);
-function buildRat(type, o) {
-  if (isShared(TYPES[type])) { const R = buildShared(TYPES[type], { eyeM }); R.bits = { glint: R.bits.glint, muzzle: R.bits.muzzle }; return ratKit(TYPES[type], R, o); } // engine/bodies.js
-  const T = TYPES[type], fur = furMats[type] || (furMats[type] = M(T.col));
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const b = mesh(G.ratBody, fur, 0, .62, -.08, body); b.scale.set(.92, .8, 1.5); // one rounded body, hips and all, so the rump never reads as a pack
-  const tail = mesh(G.tail, pinkM, 0, .45, -1.5, body); tail.rotation.x = -1.35;
-  const feet = [[-.32, .4], [.32, .4], [-.32, -.42], [.32, -.42]].map(([x, z]) => { const f = new THREE.Group(); f.position.set(x, .26, z); body.add(f); mesh(G.leg, fur, 0, -.05, 0, f); mesh(G.foot, pinkM, 0, -.17, 0, f); return f; });
-  const head = new THREE.Group(); head.position.set(0, .86, .72); body.add(head);
-  mesh(G.head, fur, 0, 0, .32, head); mesh(G.nose, pinkM, 0, 0, .8, head);
-  [-1, 1].forEach(s => mesh(G.tooth, toothM, s * .03, -.12, .64, head));
-  const eyes = [], xs = [];
-  [-1, 1].forEach(s => {
-    const e = mesh(G.ear, fur, s * .23, .3, .02, head); e.rotation.x = Math.PI / 2;
-    const ei = mesh(G.ear, pinkM, s * .23, .3, .055, head); ei.rotation.x = Math.PI / 2; ei.scale.set(.62, 1, .62);
-    eyes.push(mesh(G.eye, eyeM, s * .14, .12, .4, head));
-    const x = new THREE.Group(); x.position.set(s * .15, .13, .45); head.add(x); x.visible = false;
-    mesh(G.xbar, xM, 0, 0, 0, x).rotation.z = .785; mesh(G.xbar, xM, 0, 0, 0, x).rotation.z = -.785; x.rotation.y = s * .35; xs.push(x);
-  });
-  const tongue = mesh(G.tongue, tongueM, .08, -.14, .76, head); tongue.visible = false;
-  const bits = {};
-  if (T.gun) { // a rat-sized blunderbuss held at the hip
-    const gg = new THREE.Group(); gg.position.set(.36, .72, .45); body.add(gg);
-    const bl = mesh(new THREE.CylinderGeometry(.06, .045, .95, 8), steelM, 0, 0, .35, gg); bl.rotation.x = Math.PI / 2;
-    const bell = mesh(new THREE.CylinderGeometry(.1, .06, .14, 8), brassM, 0, 0, .86, gg); bell.rotation.x = Math.PI / 2;
-    mesh(new THREE.BoxGeometry(.1, .16, .45), M(0x5a3418), 0, -.05, -.25, gg);
-    const gl = glowSprite(0xff5a3c, .7, 1); gl.position.set(0, 0, .95); gl.visible = false; gg.add(gl); bits.glint = gl; bits.muzzle = gg;
-  }
+const eyeM = B(0xff3030, { fog: false }), redM = M(0xb3122e);
+function buildRat(type, o = {}) { // every body comes from engine/bodies.js; this mission adds only its own enemies' kit
+  const T = TYPES[type];
+  if (isShared(T)) { const R = buildShared(T, { eyeM, shield: !o.lantern }); R.bits = { glint: R.bits.glint, muzzle: R.bits.muzzle }; return ratKit(T, R, o); } // a lantern bearer holds the lantern instead of a shield
+  const R = critter('rat', { col: T.col, s: T.s, eyeM }), bits = R.bits = {};
   if (T.horn) { // a round brass bugle held to its mouth, with a ribbon hanging down, and a gold sash so you can pick it out
     // hn pivots at the mouthpiece, at the left of the snout tip: the horn call tips the bell up to blow, then lets it droop again
-    const hn = new THREE.Group(); hn.position.set(-.12, .76, 1.3); hn.rotation.x = Math.PI / 2 + .3; body.add(hn); bits.horn = hn;
+    const hn = new THREE.Group(); hn.position.set(-.05, -.1, .55); hn.rotation.x = Math.PI / 2 + .3; R.head.add(hn); bits.horn = hn;
     const bm = buildRat.bugleM || (buildRat.bugleM = M(0xe0aa48, { metalness: .25, roughness: .4 })); // bright brass that still reads in the dark
-    const bu = new THREE.Group(); bu.rotation.x = -.3 - (Math.PI / 2 - .6); bu.scale.setScalar(1.3); hn.add(bu); // built level, bell forward; blowing tilts it .3 up
-    const tube = (a, b, r) => { const d = new THREE.Vector3().subVectors(b, a), c = mesh(new THREE.CylinderGeometry(r, r, d.length(), 6), bm, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, bu); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return c; };
+    const bu = new THREE.Group(); bu.rotation.x = -.3 - (Math.PI / 2 - .6); bu.scale.setScalar(.9); hn.add(bu); // built level, bell forward; blowing tilts it .3 up
+    const tube = (a, b, r) => { const d = new THREE.Vector3().subVectors(b, a), c = mesh(new THREE.CylinderGeometry(r, r, d.length(), 10), bm, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, bu); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); };
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     tube(V(0, 0, -.04), V(0, 0, .1), .03);                                                   // mouthpiece
     tube(V(0, 0, .1), V(-.14, -.04, .2), .026);                                               // lead pipe into the coil
-    const coil = mesh(new THREE.TorusGeometry(.17, .03, 5, 14), bm, -.14, .04, .34, bu); coil.rotation.y = Math.PI / 2; // the round coil
+    const coil = mesh(new THREE.TorusGeometry(.17, .03, 10, 28), bm, -.14, .04, .34, bu); coil.rotation.y = Math.PI / 2; // the round coil
     tube(V(-.14, .04, .51), V(-.14, .04, .64), .03);                                          // out of the coil to the bell
-    const bell = mesh(new THREE.ConeGeometry(.14, .24, 10, 1, true), bm, -.14, .04, .75, bu); bell.rotation.x = -Math.PI / 2; bell.material = buildRat.bellM2 || (buildRat.bellM2 = Object.assign(bm.clone(), { side: THREE.DoubleSide })); // open bell, seen from inside too
-    mesh(new THREE.TorusGeometry(.14, .015, 4, 10), goldM, -.14, .04, .87, bu);              // bell rim
+    const bell = mesh(new THREE.ConeGeometry(.14, .24, 20, 1, true), bm, -.14, .04, .75, bu); bell.rotation.x = -Math.PI / 2; bell.material = buildRat.bellM2 || (buildRat.bellM2 = Object.assign(bm.clone(), { side: THREE.DoubleSide })); // open bell
+    mesh(new THREE.TorusGeometry(.14, .015, 6, 24), goldM, -.14, .04, .87, bu);              // bell rim
     [-.045, .045].forEach((dx, i) => { const rb = mesh(new THREE.BoxGeometry(.08, .42, .015), redM, -.14 + dx, -.33, .34, bu); rb.rotation.z = i ? -.12 : .12; rb.rotation.y = Math.PI / 2; }); // ribbon tails hanging from the coil
     mesh(new THREE.BoxGeometry(.2, .06, .03), goldM, -.14, -.13, .34, bu).rotation.y = Math.PI / 2; // the knot where the ribbon ties on
-    const sash = mesh(new THREE.TorusGeometry(.55, .05, 4, 12), goldM, 0, .72, 0, body); sash.rotation.set(1.2, 0, .5);
+    R.arms[0].rotation.set(-1.25, 0, .55); // the left paw up at the bugle
+    mesh(new THREE.TorusGeometry(.43, .045, 8, 36), goldM, 0, .82, .02, R.body).rotation.set(Math.PI / 2, .6, 0); // the sash over one shoulder
   }
-  if (type === 'brute') { const c = mesh(new THREE.TorusGeometry(.36, .07, 5, 12), collarM, 0, .9, .45, body); c.rotation.x = 1.1; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; const sp = mesh(new THREE.ConeGeometry(.05, .16, 4), spikeM, Math.cos(a) * .4, .9 + Math.sin(a) * .18, .45 + Math.sin(a) * .3, body); sp.lookAt(sp.position.x * 3, sp.position.y * 1.2, 2); sp.rotateX(Math.PI / 2); } }
-  if (type === 'captain') { // bicorne hat, red coat flap and a big sabre
-    const hat = mesh(new THREE.CylinderGeometry(.45, .45, .16, 3, 1), M(0x16161c), 0, .42, .05, head); hat.rotation.set(Math.PI / 2, 0, Math.PI / 2); hat.scale.set(1, 1, .5);
-    mesh(new THREE.SphereGeometry(.06, 5, 4), goldM, 0, .55, .12, head);
-    mesh(new THREE.ConeGeometry(.7, 1.0, 7), redM, 0, .8, -.2, body).scale.z = .8;
-    const sw = mesh(new THREE.BoxGeometry(.04, .05, 1.2), M(0xdfe6f2, { metalness: .8, roughness: .2 }), .45, .75, .8, body); bits.sword = sw;
+  if (type === 'captain') { // bicorne hat, red coat with gold buttons and a big sabre
+    const hat = mesh(new THREE.CylinderGeometry(.44, .44, .12, 32, 1, false, -Math.PI / 2, Math.PI), M(0x16161c, { roughness: .7 }), 0, -.06, 0, R.hatAt); hat.rotation.x = -Math.PI / 2; hat.scale.set(1, .62, 1); // a half-moon bicorne, side to side
+    mesh(new THREE.TorusGeometry(.43, .015, 6, 40, Math.PI), goldM, 0, -.06, .062, R.hatAt).scale.set(1, .62, 1); mesh(new THREE.SphereGeometry(.06, 12, 8), goldM, .16, .1, .07, R.hatAt);
+    const coat = new THREE.Group(); coat.position.set(0, .78, 0); coat.rotation.x = .38; R.body.add(coat); // follows the hunch of the body
+    const cm = buildRat.coatM || (buildRat.coatM = M(0xb3122e, { roughness: .6, side: THREE.DoubleSide }));
+    mesh(new THREE.CylinderGeometry(.37, .55, .78, 28, 1, true, Math.PI * .18, Math.PI * 1.64), cm, 0, -.12, -.02, coat); // open at the front
+    for (const k of [-1, 1]) for (let i = 0; i < 3; i++) mesh(new THREE.SphereGeometry(.03, 8, 6), goldM, k * .16, .12 - i * .16, .34 + i * .03, coat);
+    R.arms.forEach(a => mesh(new THREE.CylinderGeometry(.1, .1, .04, 18), goldM, 0, .03, 0, a)); // epaulettes
+    const sw = new THREE.Group(); sw.rotation.set(.55, 0, -.1); R.handR.add(sw); bits.sword = sw; // the sabre held upright as the arm hangs
+    mesh(new THREE.BoxGeometry(.03, 1.0, .06), M(0xdfe6f2, { metalness: .85, roughness: .2, envMapIntensity: 1.5 }), 0, .55, .02, sw);
+    mesh(new THREE.BoxGeometry(.2, .03, .06), goldM, 0, .04, 0, sw); mesh(new THREE.CylinderGeometry(.025, .025, .14, 8), M(0x3a2a1a), 0, -.04, 0, sw);
   }
-  g.scale.setScalar(T.s);
-  return ratKit(T, { g, body, head, feet, tail, eyes, xs, tongue, bits }, o);
+  return ratKit(T, R, o);
 }
 /* what a rat carries on the trail: a lantern on patrol, and the ? / ! mark over its head */
 function ratKit(T, R, o) {
   const { g, body, bits } = R;
-  if (o.lantern) { // a lantern held out front
-    const lg = new THREE.Group(); lg.position.set(-.38, .8, .75); body.add(lg);
-    mesh(new THREE.BoxGeometry(.2, .26, .2), M(0x2b2f3a, { metalness: .5 }), 0, 0, 0, lg);
-    mesh(new THREE.BoxGeometry(.15, .18, .21), B(0xffd27a), 0, 0, 0, lg);
-    const lgl = glowSprite(0xffb050, 2.4, .8); lg.add(lgl); bits.lantern = lg;
+  if (o.lantern) { // a lantern: held out in the free paw, or hung at the belt when both paws are busy
+    const lg = new THREE.Group(); if (R.handL && !R.shield && !T.shooter) { lg.position.set(0, -.14, .04); R.handL.add(lg); } else { lg.position.set(-.34, .62, .12); body.add(lg); }
+    mesh(new THREE.TorusGeometry(.05, .008, 6, 16), steelM, 0, .14, 0, lg);
+    mesh(new THREE.BoxGeometry(.13, .02, .13), steelM, 0, .09, 0, lg); mesh(new THREE.BoxGeometry(.13, .02, .13), steelM, 0, -.09, 0, lg);
+    mesh(new THREE.BoxGeometry(.1, .16, .1), B(0xffd27a), 0, 0, 0, lg);
+    const lgl = glowSprite(0xffb050, 2.0, .8); lg.add(lgl); bits.lantern = lg;
   }
   const mark = STEALTH.markSprite(T.s); g.add(mark); // the ? / ! / z (engine/stealth.js)
   R.mark = mark; return R;
@@ -936,11 +912,10 @@ function updateRats(dt, cut) {
       e.dying -= dt;
       const age = 2.6 - e.dying, roll = Math.min(1, age / .45);
       e.vy -= 20 * dt; e.py += e.vy * dt; if (e.py < 0) { e.py = 0; e.vy = Math.abs(e.vy) > 2 ? -e.vy * .3 : 0; }
-      e.g.rotation.z = e.rollDir * Math.PI * (1 - Math.pow(1 - roll, 3)); e.g.rotation.x = 0;
-      e.g.position.set(e.x, e.py + roll * .98 * s, e.z);
-      e.body.position.set(0, 0, 0); e.body.rotation.set(0, 0, 0); e.body.scale.setScalar(1);
+      e.g.rotation.x = 0; e.g.position.set(e.x, e.py, e.z);
+      critterFall(e.body, 1 - Math.pow(1 - roll, 3), e.rollDir * .25 * roll); e.body.scale.setScalar(1); // over onto its back (engine/bodies.js)
       e.feet.forEach((f, k) => { f.rotation.x = Math.sin(age * 22 + k * 1.7) * .5 * Math.max(0, 1 - age / 1.6); f.rotation.z = (k % 2 ? 1 : -1) * .5; });
-      e.tail.rotation.x = -1.35 + Math.sin(age * 9) * .2 * Math.max(0, 1 - age / 1.2);
+      e.tail.rotation.x = Math.sin(age * 9) * .2 * Math.max(0, 1 - age / 1.2);
       e.head.rotation.x = -.25 * roll;
       if (e.dying < .8) { const op = Math.max(0, e.dying / .8); e.g.traverse(o => { if (o.isMesh) o.material.opacity = op; }); }
       if (e.dying <= 0) { scene.remove(e.g); rats.splice(i, 1); if (e.zone) { const j = e.zone.rats.indexOf(e); if (j >= 0) e.zone.rats.splice(j, 1); } }
@@ -995,15 +970,14 @@ function updateRats(dt, cut) {
     // pose
     e.g.position.set(e.x, e.y, e.z); e.g.rotation.y = e.yaw;
     e.ph += dt * Math.max(sp, 1.2) * 2.4;
-    if (lying) { e.body.rotation.z = 1.35; e.body.position.y = .15 + Math.sin(time * 1.6 + e.ph) * .02; e.eyes.forEach(m => m.visible = false); }
+    if (lying) { critterLie(e.body, true); e.body.position.y += Math.sin(time * 1.6 + e.ph) * .02; e.eyes.forEach(m => m.visible = false); }
     else {
-      e.body.rotation.z = sp > 0 ? Math.sin(e.ph) * .1 : 0; e.body.position.y = sp > 0 ? Math.abs(Math.sin(e.ph)) * .14 : Math.sin(e.ph * .5) * .03;
+      e.body.rotation.set(0, 0, sp > 0 ? Math.sin(e.ph) * .1 : 0); e.body.position.x = 0; e.body.position.y = sp > 0 ? Math.abs(Math.sin(e.ph)) * .14 : Math.sin(e.ph * .5) * .03;
       e.eyes.forEach(m => m.visible = true);
     }
     e.body.position.z = e.lunge > 0 ? Math.sin(e.lunge / .3 * Math.PI) * .5 : 0; if (e.lunge > 0) e.lunge -= dt;
     e.head.rotation.x = e.mode === 'sus' || e.mode === 'search' ? Math.sin(e.ph * 3) * .15 - .1 : 0;
     if (e.hitT > 0) { e.hitT -= dt; e.body.scale.setScalar(1 + e.hitT * 1.5); } else e.body.scale.setScalar(1);
-    e.feet.forEach((f, k) => f.rotation.x = sp > 0 ? Math.sin(e.ph + k * Math.PI / 2 + (k > 1 ? Math.PI : 0)) * .6 : 0);
     STEALTH.showMark(e, d); // the ? / ! / z over its head
     // danger arrows for rats charging you from outside your view
     if (e.mode === 'alert' && !T.gun && d < 12) threat(e.x, e.z, 1 - d / 12);
