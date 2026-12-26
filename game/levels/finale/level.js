@@ -208,7 +208,7 @@ function spawnRat(type, at, goPortal) {
   const T = TYPES[type], pr = buildRat(type); scene.add(pr.g);
   let sp = at;
   if (!sp) { const cand = spawnPts.slice().sort(() => Math.random() - .5); sp = cand.find(s => Math.hypot(s.x - P.x, s.z - P.z) > 22) || cand[0]; }
-  const e = Object.assign(pr, { type, T, x: sp.x + rnd(-1, 1), z: sp.z + rnd(-1, 1), hp: T.hp, r: .55 * T.s, atk: .6, shoot: rnd(1.5, 3), goal: goPortal ? 'portal' : 'player', ph: Math.random() * 6, lunge: 0, hitT: 0, stuck: 0, side: 0, sideT: 0, dying: 0, vy: 0, py: 0, kb: null, gnaw: .6 });
+  const e = Object.assign(pr, { type, T, x: sp.x + rnd(-1, 1), z: sp.z + rnd(-1, 1), hp: T.hp, r: .55 * T.s, atk: .6, shoot: rnd(1.5, 3), goal: goPortal && phase === 'idols' ? 'portal' : 'player', ph: Math.random() * 6, lunge: 0, hitT: 0, stuck: 0, side: 0, sideT: 0, dying: 0, vy: 0, py: 0, kb: null, gnaw: .6 });
   e.g.position.set(e.x, 0, e.z); rats.push(e);
   return e;
 }
@@ -330,6 +330,7 @@ function updBoss() {
 }
 function wardBreak() {
   phase = 'boss'; sfx.shatter(); sfx.roar(); whiteFlash(.5);
+  for (const e of rats) e.goal = 'player'; // once the idols fall, the rats leave the portal alone and come for you
   burst(new THREE.Vector3(CX, 4, CZ), 0x9dff6a, 40, 12, 1.4);
   ward.visible = wardWire.visible = false;
   banner('The ward is broken!', 'Now bring down the Rat King', 3.2);
@@ -413,7 +414,7 @@ function updateKing(dt) {
       k.atk = k.enraged ? rnd(1.7, 2.3) : rnd(2.4, 3.1);
     }
     if ((k.orb -= dt) <= 0) { k.orb = k.enraged ? 3.6 : 5.2; launchOrb(k.x, k.s * 1.7, k.z); k.K.cast(.6); }
-    if ((k.summon -= dt) <= 0) { k.summon = k.enraged ? 9 : 12; ['rat', 'runner', 'gunner'].forEach((ty, i) => { const a = k.g.rotation.y + (i - 1) * 1.2; const e = spawnRat(ty, { x: k.x + Math.sin(a) * 4, z: k.z + Math.cos(a) * 4 }, ty === 'runner'); e.summoned = true; }); sfx.roar(); k.K.roar(.9); }
+    if ((k.summon -= dt) <= 0) { k.summon = k.enraged ? 9 : 12; ['rat', 'rat', 'gunner'].forEach((ty, i) => { const a = k.g.rotation.y + (i - 1) * 1.2; const e = spawnRat(ty, { x: k.x + Math.sin(a) * 4, z: k.z + Math.cos(a) * 4 }, false); e.summoned = true; }); sfx.roar(); k.K.roar(.9); }
     if (k.enraged && (k.tele -= dt) <= 0) { k.tele = rnd(8, 11); teleportKing(); }
     k.swipe -= dt;
     if (d < k.s * .7 + 1.8 && P.y < k.s * 1.6 && k.swipe <= 0) { k.swipe = 1.4; hurtPlayer(18, 'swipe'); P.x += dx / d * 3; P.z += dz / d * 3; k.K.swing(.4); k.K.snap(); }
@@ -435,7 +436,7 @@ function director(dt) {
     }
     for (const d of idols) if (d.hp > 0 && (d.spawnT -= dt) <= 0) { d.spawnT = rnd(11, 15); if (alive < cap + 2) spawnRat('rat', { x: d.x + rnd(-3, 3), z: d.z + rnd(-3, 3) }, false); }
   } else if (king && !king.down) {
-    if ((trickleT -= dt) <= 0 && living() < 6) { trickleT = king.enraged ? 3.4 : 4.6; spawnRat(Math.random() < .55 ? 'runner' : 'rat', null, true); }
+    if ((trickleT -= dt) <= 0 && living() < 6) { trickleT = king.enraged ? 3.4 : 4.6; spawnRat('rat', null, false); }
   }
 }
 
