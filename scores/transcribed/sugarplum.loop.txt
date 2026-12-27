@@ -1,6 +1,6 @@
-# Dance of the Sugar Plum Fairy (Danse de la Fee-Dragee), Op. 71 No. 14 Var. 2 / Op. 71a No. 3 - score bars 1-20 - looping version for the game
+# Dance of the Sugar Plum Fairy (Danse de la Fee-Dragee), Op. 71 No. 14 Var. 2 / Op. 71a No. 3 - score bars 1-36 - looping version for the game
 # Source: suite score pp. 48-50 (same engraving as the full ballet score pp. 451-453). Read part by part at 500 dpi, Dec 24.
-# Loop: no notes changed. The last bar already leads back to the first (it ends on the chord that resolves into bar 1).
+# Loop: no notes changed. The flutes and bassoons run down C B A G at the end of bar 36, which leads into the E minor of bar 1.
 # Every note is written at the pitch it SOUNDS, except the celesta, which sounds an octave above its written notes; the game plays it
 # as written so it does not get shrill. The bass clarinet in B flat (treble clef) sounds a ninth lower, converted here.
 #   cel  = celesta right hand (bars 5-16 the tune with its lower note in bars 5-8; bars 17-20 its chords)
@@ -13,31 +13,64 @@
 #   with the cellos' and basses' B on beat 2 of bar 20.
 # Left out in bars 17-20: the winds' descending chromatic line (cor anglais, clarinets, bassoons) and the divided violins.
 # Not certain: the celesta chord after the arpeggio in bar 20 (E6 B5, a third note may be missing), and the inner celesta notes in
-# bars 9-16 (the tune alone is played there). The rest of the dance (bars 21 on, the cadenza and the reprise) is not done yet.
+# bars 9-16 (the tune alone is played there).
+# Bars 21-36 (suite pp. 50-53), the middle section, all at sounding pitch (clarinets in A sound a minor third lower, the cor
+#   anglais a fifth lower, the bass clarinet a ninth lower; converted). Every part was read with the staff measured next to it.
+#   str = violins, violas and cellos holding B in octaves (B2 to B5), with the short accented B's of the whole orchestra
+#   vla = the violas' quick repeated notes in triplet 16ths      ww = Clarinets I-II and Bassoon I in three-part chords
+#   ca  = cor anglais      bcl = bass clarinet (its B in the accented chords)      bass = double basses
+#   Bars 21-22: the celesta's 16th chords, hand against hand, climbing C sharp diminished / D sharp diminished, with the winds
+#   on the same chords, over the held B; bar 22 falls back E minor, C sharp diminished, B. Bars 23-24: the cor anglais answers
+#   (D sharp E B, then C sharp D B) over the violas, ending on the orchestra's accented B. Bars 25-28 repeat bars 21-24 (checked
+#   part by part; the violins and violas swap who holds which B, which sounds the same). Bars 29-32: the same chords climb a
+#   step each bar with the accented B on every bar, to A minor and B in bar 32 and the celesta's D7 run (ff). Bars 33-36: the
+#   celesta's cadenza, two-octave arpeggios in 64th notes swinging between chords a half step apart (D sharp diminished and D7,
+#   then B7 and F-A-C-E), then B and D7 with an 8va line in bars 35-36; the flutes and bassoons lead into letter B (bar 37).
+# Left out in bars 21-36: the horns' soft syncopated notes and some doublings of the accented B's. The flutes' and bassoons'
+#   run at the end of bar 36 is played as four 32nds (the printed beaming may mean 64ths after a rest).
+# Not certain in bars 21-36: the violas' last triplet notes in bars 23 and 27 (read C, A), the right hand's fourth note in the
+#   second arpeggio of bar 35 (read F sharp; it may be G), and the 8va line's reach (read as covering only the right hand).
+# The reprise (letter B on) is not done yet; this file stops at bar 36, before letter B.
 key: E minor
 time: 2/4
 tempo: Andante non troppo
 bpm: 72
-bars: score 1-20 (suite pp. 48-50)
-voices: cel/bell/.075/-1 celL/bell/.05/-1 pizz/pluck/.05 bcl/triangle/.06 bass/pluck/.11
-# bar | cel | celL | pizz | bcl | bass
-1  | R:2 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
-2  | R:2 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 D#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
-3  | R:2 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
-4  | R:2 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 D#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
-5  | R:.5 G6+B5:.25 E6:.25 G6+B5:.5 F#6+A5:.5 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
-6  | D#6+F#5:.5 E6+G5:.5 D6+G5:.25 D6+G5:.25 D6+G5:.5 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 G#4+D4+B3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
-7  | C#6+G5:.25 C#6+G5:.25 C#6+G5:.5 C6+F#5:.25 C6+F#5:.25 C6+F#5:.5 | R:2 | R:.5 A#4+E4+C#4:.5 R:.5 C5+F#4+D#4:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
-8  | B5+E5:.25 E6+G5:.25 C6+E5:.25 E6+G5:.25 B5+E5:.5 R:.5 | R:2 | B4+G4+B3:.5 C5+F#4+A3:.5 B4+G4+B3:.5 R:.5 | R:1.5 E4:.125 D4:.125 C4:.125 B3:.125 | E4:.5 E4:.5 E4:.5 R:.5
-9  | R:.5 G5:.25 E5:.25 G5:.5 F#5:.5 | R:2 | R:.5 C4+G3+E3:.5 R:.5 D#4+C4+F#3:.5 | Bb3:1 A3:1 | A#2:.5 R:.5 A2:.5 R:.5
-10 | C#6:.5 B5:.5 G6:.25 G6:.25 G6:.5 | R:2 | R:.5 E4+B3+E3:.5 R:.5 C#4+A#3+F#3:.5 | G3:1 F#3:1 | G2:.5 R:.5 F#2:.5 R:.5
-11 | F6:.25 F6:.25 F6:.5 E6:.25 E6:.25 E6:.5 | R:2 | R:.5 F4+D4+A3:.5 R:.5 E4+C#4+G3:.5 | F#3:.5 R:1.5 | B2:.5 R:.5 B1:.5 R:.5
-12 | D#6:.25 F#6:.25 E6:.25 F#6:.25 D#6:.5 R:.5 | R:2 | D#4+A3+F#3:.5 E4+A3+F#3:.5 D#4+A3+F#3:.5 R:.5 | R:2 | B2:.5 C3:.5 B2:.5 R:.5
-13 | R:.5 G6+B5:.25 E6:.25 G6+B5:.5 F#6+A5:.5 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
-14 | D#6+F#5:.5 E6+G5:.5 D6+G5:.25 D6+G5:.25 D6+G5:.5 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 G#4+D4+B3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
-15 | C#6+G5:.25 C#6+G5:.25 C#6+G5:.5 C6+F#5:.25 C6+F#5:.25 C6+F#5:.5 | R:2 | R:.5 A#4+E4+C#4:.5 R:.5 C5+F#4+D#4:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5
-16 | B5+E5:.25 E6+G5:.25 C6+E5:.25 E6+G5:.25 B5+E5:.5 R:.5 | R:2 | B4+G4+B3:.5 C5+F#4+A3:.5 B4+G4+B3:.5 R:.5 | R:2 | E4:.5 E4:.5 E4:.5 R:.5
-17 | R:.5 E6+A#5:.25 C#6+F#5:.25 E6+A#5:.5 D#6+B5:.5 | R:.5 C#5+F#4:.25 E5+A#4:.25 C#5+F#4:.5 F#5+B4:.5 | R:2 | R:2 | R:2
-18 | R:.5 D6+G#5:.25 B5+E5:.25 D6+G#5:.5 C6+A5:.5 | R:.5 B4+E4:.25 D5+G#4:.25 B4+E4:.5 E5+A4:.5 | R:2 | R:2 | R:2
-19 | R:.5 C6+F#5:.25 A5+D5:.25 C6+F#5:.5 B5+G5:.5 | R:.5 A4+D4:.25 C5+F#4:.25 A4+D4:.5 D5+G4:.5 | R:2 | R:2 | R:2
-20 | R:.5 B5:.125 D#6:.125 F#6:.125 B6:.125 E6+B5:.5 R:.5 | R:.5 B5:.125 G5:.125 E5:.125 B4:.125 G5+E5:.5 R:.5 | R:2 | R:2 | R:1.5 B2>:.5
+bars: score 1-36 (suite pp. 48-53)
+voices: cel/bell/.075/-1 celL/bell/.05/-1 pizz/pluck/.05 bcl/triangle/.06 bass/pluck/.11 str/sine/.03 vla/triangle/.035 ww/sine/.03 ca/triangle/.06
+# bar | cel | celL | pizz | bcl | bass | str | vla | ww | ca
+1  | R:2 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+2  | R:2 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 D#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+3  | R:2 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+4  | R:2 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 D#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+5  | R:.5 G6+B5:.25 E6:.25 G6+B5:.5 F#6+A5:.5 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+6  | D#6+F#5:.5 E6+G5:.5 D6+G5:.25 D6+G5:.25 D6+G5:.5 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 G#4+D4+B3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+7  | C#6+G5:.25 C#6+G5:.25 C#6+G5:.5 C6+F#5:.25 C6+F#5:.25 C6+F#5:.5 | R:2 | R:.5 A#4+E4+C#4:.5 R:.5 C5+F#4+D#4:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+8  | B5+E5:.25 E6+G5:.25 C6+E5:.25 E6+G5:.25 B5+E5:.5 R:.5 | R:2 | B4+G4+B3:.5 C5+F#4+A3:.5 B4+G4+B3:.5 R:.5 | R:1.5 E4:.125 D4:.125 C4:.125 B3:.125 | E4:.5 E4:.5 E4:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+9  | R:.5 G5:.25 E5:.25 G5:.5 F#5:.5 | R:2 | R:.5 C4+G3+E3:.5 R:.5 D#4+C4+F#3:.5 | Bb3:1 A3:1 | A#2:.5 R:.5 A2:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+10 | C#6:.5 B5:.5 G6:.25 G6:.25 G6:.5 | R:2 | R:.5 E4+B3+E3:.5 R:.5 C#4+A#3+F#3:.5 | G3:1 F#3:1 | G2:.5 R:.5 F#2:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+11 | F6:.25 F6:.25 F6:.5 E6:.25 E6:.25 E6:.5 | R:2 | R:.5 F4+D4+A3:.5 R:.5 E4+C#4+G3:.5 | F#3:.5 R:1.5 | B2:.5 R:.5 B1:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+12 | D#6:.25 F#6:.25 E6:.25 F#6:.25 D#6:.5 R:.5 | R:2 | D#4+A3+F#3:.5 E4+A3+F#3:.5 D#4+A3+F#3:.5 R:.5 | R:2 | B2:.5 C3:.5 B2:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+13 | R:.5 G6+B5:.25 E6:.25 G6+B5:.5 F#6+A5:.5 | R:2 | R:.5 E4+B3+G3:.5 R:.5 F#4+C4+A3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+14 | D#6+F#5:.5 E6+G5:.5 D6+G5:.25 D6+G5:.25 D6+G5:.5 | R:2 | R:.5 G4+C#4+A#3:.5 R:.5 G#4+D4+B3:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+15 | C#6+G5:.25 C#6+G5:.25 C#6+G5:.5 C6+F#5:.25 C6+F#5:.25 C6+F#5:.5 | R:2 | R:.5 A#4+E4+C#4:.5 R:.5 C5+F#4+D#4:.5 | R:2 | E3:.5 R:.5 E3:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+16 | B5+E5:.25 E6+G5:.25 C6+E5:.25 E6+G5:.25 B5+E5:.5 R:.5 | R:2 | B4+G4+B3:.5 C5+F#4+A3:.5 B4+G4+B3:.5 R:.5 | R:2 | E4:.5 E4:.5 E4:.5 R:.5 | R:2 | R:2 | R:2 | R:2
+17 | R:.5 E6+A#5:.25 C#6+F#5:.25 E6+A#5:.5 D#6+B5:.5 | R:.5 C#5+F#4:.25 E5+A#4:.25 C#5+F#4:.5 F#5+B4:.5 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2
+18 | R:.5 D6+G#5:.25 B5+E5:.25 D6+G#5:.5 C6+A5:.5 | R:.5 B4+E4:.25 D5+G#4:.25 B4+E4:.5 E5+A4:.5 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2
+19 | R:.5 C6+F#5:.25 A5+D5:.25 C6+F#5:.5 B5+G5:.5 | R:.5 A4+D4:.25 C5+F#4:.25 A4+D4:.5 D5+G4:.5 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2
+20 | R:.5 B5:.125 D#6:.125 F#6:.125 B6:.125 E6+B5:.5 R:.5 | R:.5 B5:.125 G5:.125 E5:.125 B4:.125 G5+E5:.5 R:.5 | R:2 | R:2 | R:1.5 B2>:.5 | R:2 | R:2 | R:2 | R:2
+21 | R:.25 E5+G5+C#6:.25 R:.25 F#5+A5+D#6:.25 R:.25 G5+C#6+E6:.25 R:.25 A5+D#6+F#6:.25 | E4+G4+C#5:.25 R:.25 F#4+A4+D#5:.25 R:.25 G4+C#5+E5:.25 R:.25 A4+D#5+F#5:.25 R:.25 | R:2 | R:2 | R:2 | B2+B3+B4+B5:2 | R:2 | C#4+E3+G3:.5 D#4+F#3+A3:.5 E4+G3+C#4:.5 F#4+A3+D#4:.5 | R:2
+22 | R:.25 B5+E6+G6:.25 R:.25 G5+C#6+E6:.25 R:.25 F#5+B5+D#6:.25 R:.5 | B4+E5+G5:.25 R:.25 G4+C#5+E5:.25 R:.25 F#4+B4+D#5:.25 R:.75 | R:2 | R:2 | R:2 | B2+B3+B4+B5:1.5 R:.5 | R:1.5 B3:.1667 C#4:.1667 B3:.1666 | G4+B3+E4:.5 E4+G3+C#4:.5 D#4+F#3+B3:.5 R:.5 | R:2
+23 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2 | A3:.1667 G3:.1667 G3:.1666 G3:.1667 G3:.1667 G3:.1666 G3:.1667 G3:.1667 G3:.1666 G3:.1667 C4:.1667 A3:.1666 | R:2 | R:.5 D#4:.5 E4:.5 B3:.25 R:.25
+24 | R:2 | R:2 | R:2 | R:1.5 B2:.5 | R:1.5 B1>:.5 | R:1.5 B2+B3+B4+B5>:.5 | A3:.1667 G3:.1667 G3:.1666 G3:.1667 G3:.1667 G3:.1666 R:1 | R:2 | R:.5 C#4:.5 D4:.5 B3:.5
+25 | R:.25 E5+G5+C#6:.25 R:.25 F#5+A5+D#6:.25 R:.25 G5+C#6+E6:.25 R:.25 A5+D#6+F#6:.25 | E4+G4+C#5:.25 R:.25 F#4+A4+D#5:.25 R:.25 G4+C#5+E5:.25 R:.25 A4+D#5+F#5:.25 R:.25 | R:2 | R:2 | R:2 | B2+B3+B4+B5:2 | R:2 | C#4+E3+G3:.5 D#4+F#3+A3:.5 E4+G3+C#4:.5 F#4+A3+D#4:.5 | R:2
+26 | R:.25 B5+E6+G6:.25 R:.25 G5+C#6+E6:.25 R:.25 F#5+B5+D#6:.25 R:.5 | B4+E5+G5:.25 R:.25 G4+C#5+E5:.25 R:.25 F#4+B4+D#5:.25 R:.75 | R:2 | R:2 | R:2 | B2+B3+B4+B5:1.5 R:.5 | R:1.5 B3:.1667 C#4:.1667 B3:.1666 | G4+B3+E4:.5 E4+G3+C#4:.5 D#4+F#3+B3:.5 R:.5 | R:2
+27 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2 | A3:.1667 G3:.1667 G3:.1666 G3:.1667 G3:.1667 G3:.1666 G3:.1667 G3:.1667 G3:.1666 G3:.1667 C4:.1667 A3:.1666 | R:2 | R:.5 D#4:.5 E4:.5 B3:.25 R:.25
+28 | R:2 | R:2 | R:2 | R:1.5 B2:.5 | R:1.5 B1>:.5 | R:1.5 B2+B3+B4+B5>:.5 | A3:.1667 G3:.1667 G3:.1666 G3:.1667 G3:.1667 G3:.1666 G3:.1667 G3:.1667 G3:.1666 R:.5 | R:2 | R:.5 C#4:.5 D4:.5 B3:.5
+29 | R:.25 E5+G5+C#6:.25 R:.25 F#5+A5+D#6:.25 R:.25 G5+C#6+E6:.25 R:.5 | E4+G4+C#5:.25 R:.25 F#4+A4+D#5:.25 R:.25 G4+C#5+E5:.25 R:.75 | R:2 | R:1.5 B2:.5 | R:1.5 B1>:.5 | B2+B3+B4+B5:1.5 B2+B3+B4+B5>:.5 | R:2 | C#4+E3+G3:.5 D#4+F#3+A3:.5 E4+G3+C#4:.5 R:.5 | R:2
+30 | R:.25 F#5+A5+D#6:.25 R:.25 G5+C#6+E6:.25 R:.25 A5+D#6+F#6:.25 R:.5 | F#4+A4+D#5:.25 R:.25 G4+C#5+E5:.25 R:.25 A4+D#5+F#5:.25 R:.75 | R:2 | R:1.5 B2:.5 | R:1.5 B1>:.5 | B2+B3+B4+B5:1.5 B2+B3+B4+B5>:.5 | R:2 | D#4+F#3+A3:.5 E4+G3+C#4:.5 F#4+A3+D#4:.5 R:.5 | R:2
+31 | R:.25 G5+C#6+E6:.25 R:.25 A5+D#6+F#6:.25 R:.25 B5+E6+G6:.25 R:.25 B5+E6+G6:.25 | G4+C#5+E5:.25 R:.25 A4+D#5+F#5:.25 R:.25 B4+E5+G5:.25 R:.5 B4+E5+G5:.25 | R:2 | R:1.5 B2:.5 | R:1.5 B1>:.5 | B2+B3+B4+B5:1.5 B2+B3+B4+B5>:.5 | R:2 | E4+G3+C#4:.5 F#4+A3+D#4:.5 G4+B3+E4:.5 R:.25 G4+B3+E4:.25 | R:2
+32 | A5+C6+E6:.25 A5+C6+E6:.25 R:.25 A5+C6+E6:.25 B5+D#6+F#6:.5 R:.25 D5:.0625 F#5:.0625 A5:.0625 C6:.0625 | C5+E5+A5:.25 C5+E5+A5:.25 R:.25 C5+E5+A5:.25 B4+D#5+F#5:.5 D4:.0625 F#4:.0625 A4:.0625 C5:.0625 R:.25 | R:2 | R:.5 B2:.5 R:1 | R:.5 B1>:.5 R:1 | B2+B3+B4+B5:.5 B2+B3+B4+B5>:.5 B2+B3+B4+B5:.5 R:.5 | R:2 | A4+C4+E4:.5 R:.25 A4+C4+E4:.25 B4+D#4+F#4:.5 R:.5 | R:2
+33 | R:.25 D#5:.0625 F#5:.0625 A5:.0625 C6:.0625 R:.25 D5:.0625 F#5:.0625 A5:.0625 C6:.0625 R:.25 D#5:.0625 F#5:.0625 A5:.0625 C6:.0625 R:.25 F5:.0625 A5:.0625 C6:.0625 E6:.0625 | D#4:.0625 F#4:.0625 A4:.0625 C5:.0625 R:.25 D4:.0625 F#4:.0625 A4:.0625 C5:.0625 R:.25 D#4:.0625 F#4:.0625 A4:.0625 C5:.0625 R:.25 F4:.0625 A4:.0625 C5:.0625 E5:.0625 R:.25 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2
+34 | R:.25 F#5:.0625 A5:.0625 B5:.0625 D#6:.0625 R:.25 F5:.0625 A5:.0625 C6:.0625 E6:.0625 R:.25 F#5:.0625 A5:.0625 B5:.0625 D#6:.0625 R:.25 A5:.0625 C6:.0625 D6:.0625 F#6:.0625 | F#4:.0625 A4:.0625 B4:.0625 D#5:.0625 R:.25 F4:.0625 A4:.0625 C5:.0625 E5:.0625 R:.25 F#4:.0625 A4:.0625 B4:.0625 D#5:.0625 R:.25 A4:.0625 C5:.0625 D5:.0625 F#5:.0625 R:.25 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2
+35 | R:.25 B5:.0833 D#6:.0833 F#6:.0834 R:.25 A5:.0625 C6:.0625 D6:.0625 F#6:.0625 R:.25 B5:.0833 D#6:.0833 F#6:.0834 R:.25 D6:.0625 F#6:.0625 A6:.0625 C7:.0625 | B4:.0833 D#5:.0833 F#5:.0834 R:.25 A4:.0625 C5:.0625 D5:.0625 F#5:.0625 R:.25 B4:.0833 D#5:.0833 F#5:.0834 R:.25 D5:.0625 F#5:.0625 A5:.0625 C6:.0625 R:.25 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2 | R:2
+36 | R:.25 D#6:.0625 F#6:.0625 A6:.0625 B6:.0625 R:.25 D6:.0625 F#6:.0625 A6:.0625 C7:.0625 R:.25 D#6:.0625 F#6:.0625 A6:.0625 B6:.0625 R:.5 | D#5:.0625 F#5:.0625 A5:.0625 B5:.0625 R:.25 D5:.0625 F#5:.0625 A5:.0625 C6:.0625 R:.25 D#5:.0625 F#5:.0625 A5:.0625 B5:.0625 R:.25 R:.5 | R:2 | R:2 | R:2 | R:2 | R:2 | R:1.5 C5+C4:.125 B4+B3:.125 A4+A3:.125 G4+G3:.125 | R:2
